@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fareen &amp; Hamza — 27th-to-27th Family Budget Sync</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 0.6; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight text-slate-900 truncate">Family Budget Sync (27th → 27th)</h1>
+            <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="syncBadgeText">Live Sync On</span>
+            </span>
+          </div>
+          <p id="syncMeta" class="text-xs text-slate-500 truncate">v1 · Local + Multi-Tab Sync · Fareen &amp; Hamza</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Active User Switcher -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
+          <button id="btnActorFareen" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium transition bg-white text-indigo-700 shadow-sm">Fareen (27th)</button>
+          <button id="btnActorHamza" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium transition text-slate-600 hover:text-slate-900">Hamza (1st)</button>
+        </div>
+
+        <button id="btnOpenDrive" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+          <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i>
+          <span>Google Drive</span>
+        </button>
+
+        <button id="btnMoreMenu" type="button" aria-label="More options" class="p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
+          <i data-lucide="more-vertical" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto custom-scroll border-t border-slate-100 bg-slate-50/60">
+      <button data-tab="summary" class="tab-btn px-3.5 py-2.5 text-xs font-semibold border-b-2 border-indigo-600 text-indigo-700 whitespace-nowrap">5. Summary &amp; Checklist</button>
+      <button data-tab="income" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">1. Salary &amp; Extra Income</button>
+      <button data-tab="tabby" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">2. Tabby &amp; Tamara</button>
+      <button data-tab="committees" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">3. PK Committees (1st)</button>
+      <button data-tab="bills" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">4. Bills &amp; Living</button>
+    </nav>
+
+    <!-- More Dropdown -->
+    <div id="moreMenu" class="hidden absolute right-4 sm:right-6 top-14 mt-1 w-56 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-40">
+      <button id="btnExportJson" type="button" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+        <i data-lucide="download" class="w-4 h-4 text-slate-400"></i>
+        <span>Export Budget JSON</span>
+      </button>
+      <label class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+        <i data-lucide="upload" class="w-4 h-4 text-slate-400"></i>
+        <span>Import Budget JSON</span>
+        <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+      </label>
+      <button id="btnCopySnapshot" type="button" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+        <i data-lucide="link" class="w-4 h-4 text-slate-400"></i>
+        <span>Copy Shareable Snapshot</span>
+      </button>
+      <div class="border-t border-slate-100 my-1"></div>
+      <button id="btnResetBudget" type="button" class="w-full text-left px-4 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2">
+        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        <span>Reset to Workbook Data</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- TAB 5: SUMMARY, DEBT & CHECKLIST -->
+    <section id="tab-summary" class="tab-panel space-y-6">
+      <!-- Cycle Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+        <div class="flex items-center gap-3 flex-wrap">
+          <label for="cycleSelect" class="text-xs font-semibold text-slate-600">Active 27th–27th Cycle:</label>
+          <select id="cycleSelect" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-amber-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="27 Dec 2026">27 Dec 2026 → 27 Jan 2027</option>
+            <option value="27 Jan 2027">27 Jan 2027 → 27 Feb 2027</option>
+            <option value="27 Feb 2027">27 Feb 2027 → 27 Mar 2027</option>
+            <option value="27 Mar 2027">27 Mar 2027 → 27 Apr 2027</option>
+            <option value="27 Apr 2027">27 Apr 2027 → 27 May 2027</option>
+            <option value="27 May 2027">27 May 2027 → 27 Jun 2027</option>
+          </select>
+        </div>
+        <div id="cycleProgressBanner" class="text-xs font-medium text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100"></div>
+      </div>
+
+      <!-- Top KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <p class="text-xs font-medium text-slate-500">Total Cycle Income</p>
+          <p id="kpiIncome" class="text-2xl font-bold text-slate-900 mt-1">AED 0.00</p>
+          <p class="text-[11px] text-slate-400 mt-1">Fareen 27th + Hamza 1st + Extra</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <p class="text-xs font-medium text-slate-500">Total Cycle Outflows</p>
+          <p id="kpiOutflows" class="text-2xl font-bold text-rose-600 mt-1">AED 0.00</p>
+          <p id="kpiOutflowSplit" class="text-[11px] text-slate-400 mt-1">Bills + EMIs + PK Committees</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <p class="text-xs font-medium text-slate-500">Net Remaining / Savings</p>
+          <p id="kpiNet" class="text-2xl font-bold text-emerald-600 mt-1">AED 0.00</p>
+          <p id="kpiSavingsRate" class="text-[11px] text-slate-500 mt-1">Savings Rate: 0.0%</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <p class="text-xs font-medium text-slate-500">Total Remaining Debt</p>
+          <p id="kpiTotalDebt" class="text-2xl font-bold text-amber-600 mt-1">AED 0.00</p>
+          <p id="kpiDebtBreakdown" class="text-[11px] text-slate-400 mt-1">Tabby/Tamara + PK Comm.</p>
+        </div>
+      </div>
+
+      <!-- Live Bank Account Tracker -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900">Live Bank Account Tracker (Updates as You Tick Checkboxes)</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5 font-semibold">Payday Account</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Income (AED)</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Auto-Loan 1st</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Total Bills</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Paid So Far</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Still Unpaid</th>
+                <th class="px-4 py-2.5 font-semibold text-right">Cash Left After Paid</th>
+              </tr>
+            </thead>
+            <tbody id="bankTrackerBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Master Payment Checklist + 12-Cycle Projection -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Checklist -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900">Master 27th–27th Payment Checklist</h2>
+              <p class="text-[11px] text-slate-500">Tick items as paid — syncs live with partner</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="checklistFilter" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs bg-white">
+                <option value="all">All Items</option>
+                <option value="unpaid">Unpaid Only</option>
+                <option value="paid">Paid Only</option>
+                <option value="27th (Fareen)">27th (Fareen)</option>
+                <option value="1st (Hamza)">1st (Hamza)</option>
+              </select>
+            </div>
+          </div>
+          <div id="checklistContainer" class="divide-y divide-slate-100 max-h-[520px] overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <!-- 12-Cycle Projection Chart & Table -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+            <h2 class="text-sm font-semibold text-slate-900 mb-1">12-Cycle Savings Growth (AED)</h2>
+            <p class="text-[11px] text-slate-500 mb-3">Shows cash freed up as Tabby/Tamara &amp; PK Committees finish</p>
+            <div class="relative h-60">
+              <canvas id="projectionChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200">
+              <h3 class="text-xs font-semibold text-slate-900">12-Cycle Projection Table</h3>
+            </div>
+            <div class="overflow-x-auto max-h-60 custom-scroll">
+              <table class="w-full text-[11px] text-left">
+                <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 sticky top-0">
+                  <tr>
+                    <th class="px-3 py-2">Cycle</th>
+                    <th class="px-3 py-2 text-right">EMIs</th>
+                    <th class="px-3 py-2 text-right">PK Comm.</th>
+                    <th class="px-3 py-2 text-right">Left Over</th>
+                    <th class="px-3 py-2 text-right">Cumulative</th>
+                  </tr>
+                </thead>
+                <tbody id="projectionTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: SALARY & EXTRA INCOME -->
+    <section id="tab-income" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">A. Regular Monthly Salaries</h2>
+            <p class="text-[11px] text-slate-500">27th (Fareen) → 1st (Hamza)</p>
+          </div>
+          <span id="baseSalaryTotalBadge" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">Base: AED 18,200</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5">Who</th>
+                <th class="px-4 py-2.5">Description</th>
+                <th class="px-4 py-2.5">Payday</th>
+                <th class="px-4 py-2.5 text-right">Amount (AED)</th>
+                <th class="px-4 py-2.5 text-right">Share %</th>
+              </tr>
+            </thead>
+            <tbody id="baseSalaryBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">B. Overtime, Part-Time &amp; Extra Income</h2>
+            <p class="text-[11px] text-slate-500">Any extra earnings entered here update Sheet 5 automatically</p>
+          </div>
+          <button id="btnAddExtraIncome" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Extra Income</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5">Who</th>
+                <th class="px-4 py-2.5">Source</th>
+                <th class="px-4 py-2.5">When</th>
+                <th class="px-4 py-2.5">Type</th>
+                <th class="px-4 py-2.5 text-right">Amount (AED)</th>
+                <th class="px-4 py-2.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="extraIncomeBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TABBY & TAMARA -->
+    <section id="tab-tabby" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <p class="text-xs text-slate-500">Fareen Monthly EMIs</p>
+          <p id="tabbyFareenTotal" class="text-xl font-bold text-slate-900 mt-1">AED 0.00</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <p class="text-xs text-slate-500">Hamza Monthly EMIs</p>
+          <p id="tabbyHamzaTotal" class="text-xl font-bold text-slate-900 mt-1">AED 0.00</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <p class="text-xs text-slate-500">Total Remaining Balance</p>
+          <p id="tabbyRemainingTotal" class="text-xl font-bold text-amber-600 mt-1">AED 0.00</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">All Tabby &amp; Tamara Plans</h2>
+            <p class="text-[11px] text-slate-500">Tap +1 Paid after each cycle to reduce remaining balance</p>
+          </div>
+          <button id="btnAddTabby" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Plan</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-2.5">Who</th>
+                <th class="px-3 py-2.5">App &amp; Store</th>
+                <th class="px-3 py-2.5">Due</th>
+                <th class="px-3 py-2.5 text-right">Monthly (AED)</th>
+                <th class="px-3 py-2.5 text-center">Paid / Total</th>
+                <th class="px-3 py-2.5 text-right">Left</th>
+                <th class="px-3 py-2.5 text-right">Remaining (AED)</th>
+                <th class="px-3 py-2.5">Salary</th>
+                <th class="px-3 py-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tabbyBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PK COMMITTEES -->
+    <section id="tab-committees" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-4">
+          <div>
+            <label for="pkrRateInput" class="block text-[11px] font-medium text-slate-500 mb-1">1 PKR in AED</label>
+            <input id="pkrRateInput" type="number" step="0.00001" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-amber-50" />
+          </div>
+          <div>
+            <span class="block text-[11px] font-medium text-slate-500 mb-1">PKR per 1 AED</span>
+            <span id="pkrPerAedLabel" class="inline-block px-2.5 py-1.5 text-xs font-semibold text-slate-700">75.24</span>
+          </div>
+          <div>
+            <label for="defaultFeeInput" class="block text-[11px] font-medium text-slate-500 mb-1">Default Fee (AED)</label>
+            <input id="defaultFeeInput" type="number" step="1" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-amber-50" />
+          </div>
+        </div>
+        <div class="text-right">
+          <p class="text-[11px] text-slate-500">Est. Remaining Commitment (incl. fees)</p>
+          <p id="pkRemainingCommitment" class="text-lg font-bold text-indigo-700">AED 0.00</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Pakistan Committees Sent Every 1st</h2>
+            <p class="text-[11px] text-slate-500">Auto-converts PKR to AED + transfer fee</p>
+          </div>
+          <button id="btnAddCommittee" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Committee</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-2.5">Committee Name</th>
+                <th class="px-3 py-2.5 text-right">Monthly (PKR)</th>
+                <th class="px-3 py-2.5 text-right">Total Mos</th>
+                <th class="px-3 py-2.5 text-right">Months Left</th>
+                <th class="px-3 py-2.5 text-right">Fee (AED)</th>
+                <th class="px-3 py-2.5 text-right">Outflow This 1st (AED)</th>
+                <th class="px-3 py-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="committeesBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BILLS & LIVING EXPENSES -->
+    <section id="tab-bills" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Monthly Bills &amp; Living Expenses</h2>
+            <p id="billsSummarySubtitle" class="text-[11px] text-slate-500">Total: AED 0.00</p>
+          </div>
+          <button id="btnAddBill" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Expense</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-2.5">Category</th>
+                <th class="px-3 py-2.5">Expense / Bill Name</th>
+                <th class="px-3 py-2.5">Due Day</th>
+                <th class="px-3 py-2.5 text-right">Monthly (AED)</th>
+                <th class="px-3 py-2.5">Paid From</th>
+                <th class="px-3 py-2.5">Notes</th>
+                <th class="px-3 py-2.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="billsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Sync Activity Log -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+          <i data-lucide="activity" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span>Recent Sync Activity</span>
+        </h3>
+        <button id="btnClearActivity" type="button" class="text-[11px] text-slate-500 hover:text-slate-800">Clear</button>
+      </div>
+      <ul id="activityList" class="space-y-1 max-h-28 overflow-y-auto custom-scroll text-xs text-slate-600"></ul>
+    </section>
+
+  </main>
+
+  <!-- Google Drive Sync Modal -->
+  <div id="driveModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-lg w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="hard-drive" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-slate-900">Google Drive Auto-Sync</h3>
+            <p class="text-xs text-slate-500">Sync Fareen &amp; Hamza's budget across devices</p>
+          </div>
+        </div>
+        <button id="btnCloseDrive" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-xs">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-slate-700">
+          <strong>Status:</strong> <span id="driveStatusText">Not connected (using local + multi-tab sync)</span>
+        </div>
+        <div>
+          <label for="driveClientId" class="block font-medium text-slate-700 mb-1">Google OAuth 2.0 Client ID</label>
+          <input id="driveClientId" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200" placeholder="1234567890-abcdef.apps.googleusercontent.com" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="driveFileId" class="block font-medium text-slate-700 mb-1">Shared Drive File ID (optional)</label>
+            <input id="driveFileId" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200" placeholder="Leave blank to create new" />
+          </div>
+          <div>
+            <label for="drivePollSec" class="block font-medium text-slate-700 mb-1">Poll Interval</label>
+            <select id="drivePollSec" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="3">Every 3s</option>
+              <option value="5" selected>Every 5s</option>
+              <option value="10">Every 10s</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button id="btnConnectDrive" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Authorize &amp; Sync</button>
+          <button id="btnDisconnectDrive" type="button" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Disconnect</button>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          Host this HTML file on any HTTPS URL (e.g., GitHub Pages or Netlify), add that origin to your Google Cloud OAuth Client ID, authorize once to create <code>family-budget-sync.json</code>, and share that File ID with your partner.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'family_budget_27to27_v1';
+    const DRIVE_KEY = 'family_budget_drive_cfg_v1';
+    const CHANNEL_NAME = 'family_budget_sync_channel';
+
+    const INITIAL_DATA = {
+      cycleStart: '27 Dec 2026',
+      pkrRate: 0.01329,
+      defaultFeeAed: 15,
+      salaries: {
+        fareen: 5000,
+        hamza: 13200
+      },
+      extraIncome: [
+        { id: 'ex1', who: 'HAMZA', source: 'Hamza Monthly Overtime', when: '1st', type: 'Overtime', amount: 0 },
+        { id: 'ex2', who: 'HAMZA', source: 'Part-Time / Print Studio / Side Income', when: 'Any', type: 'Part-Time', amount: 0 },
+        { id: 'ex3', who: 'FAREEN', source: 'Fareen Extra / Bonus Income', when: '27th', type: 'Bonus', amount: 0 }
+      ],
+      tabbyPlans: [
+        { id: 'tb1', who: 'FAREEN', name: 'Tamara — ELEGANT HOOPOE', due: 29, monthly: 287, paid: 1, total: 9, salary: '27th (Fareen)' },
+        { id: 'tb2', who: 'HAMZA', name: 'Tamara — DYSON', due: 31, monthly: 339, paid: 2, total: 9, salary: '27th (Fareen)' },
+        { id: 'tb3', who: 'FAREEN', name: 'Tabby — NAMSHI', due: 7, monthly: 48.12, paid: 1, total: 6, salary: '1st (Hamza)' },
+        { id: 'tb4', who: 'HAMZA', name: 'Tabby — ELEGANT HOOPOE', due: 11, monthly: 177.6, paid: 2, total: 12, salary: '1st (Hamza)' },
+        { id: 'tb5', who: 'FAREEN', name: 'Tabby — DYSON', due: 22, monthly: 263.16, paid: 1, total: 12, salary: '27th (Fareen)' },
+        { id: 'tb6', who: 'FAREEN', name: 'Tabby — CENTERPOINT', due: 23, monthly: 52.6, paid: 1, total: 8, salary: '27th (Fareen)' },
+        { id: 'tb7', who: 'FAREEN', name: 'Tabby — EROS', due: 26, monthly: 451.33, paid: 5, total: 12, salary: '27th (Fareen)' }
+      ],
+      committees: [
+        { id: 'pk1', name: 'Aunty Committee - 1', pkr: 40000, totalMos: 8, monthsLeft: 3, fee: 15 },
+        { id: 'pk2', name: 'Aunty Committee - 2', pkr: 60000, totalMos: 16, monthsLeft: 8, fee: 15 },
+        { id: 'pk3', name: 'Marium Committee - 1', pkr: 20000, totalMos: 10, monthsLeft: 3, fee: null },
+        { id: 'pk4', name: 'Marium Committee - 2', pkr: 25000, totalMos: 12, monthsLeft: 9, fee: null },
+        { id: 'pk5', name: 'Aunty Friends Committee - 1', pkr: 30000, totalMos: 10, monthsLeft: 4, fee: null }
+      ],
+      bills: [
+        { id: 'b1', category: 'Loan (Auto)', name: 'Buy Out Loan', due: '1st', amount: 4200, salary: '1st (Hamza)', notes: "AUTO-DEDUCTED on 1st from Hamza's salary" },
+        { id: 'b2', category: 'Housing', name: 'House Rent', due: '1st', amount: 1810, salary: '1st (Hamza)', notes: 'Monthly house rent' },
+        { id: 'b3', category: 'Credit', name: 'Talabat — Hamza', due: '1st', amount: 382.27, salary: '1st (Hamza)', notes: 'Hamza Talabat monthly bill' },
+        { id: 'b4', category: 'Credit', name: 'Talabat — Fareen', due: '1st', amount: 138.03, salary: '27th (Fareen)', notes: 'Fareen Talabat monthly bill' },
+        { id: 'b5', category: 'Subscription', name: 'YouTube Premium', due: '2nd', amount: 48.99, salary: '1st (Hamza)', notes: 'Monthly subscription' },
+        { id: 'b6', category: 'Subscription', name: 'Microsoft 365', due: '12th', amount: 40, salary: '1st (Hamza)', notes: 'Monthly subscription' },
+        { id: 'b7', category: 'Subscription', name: 'Google One', due: '30th', amount: 36.99, salary: '1st (Hamza)', notes: 'Monthly subscription' },
+        { id: 'b8', category: 'Transport', name: 'Fuel & Car Expenses', due: 'Monthly', amount: 2000, salary: '27th (Fareen)', notes: 'Fuel & car upkeep' },
+        { id: 'b9', category: 'Family', name: 'Childcare & Baby Supplies', due: 'Monthly', amount: 1500, salary: '1st (Hamza)', notes: 'Baby & family essentials' },
+        { id: 'b10', category: 'Household', name: 'Grocery & Supermarket', due: 'Monthly', amount: 1000, salary: '27th (Fareen)', notes: 'Home groceries' },
+        { id: 'b11', category: 'Lifestyle', name: 'Dining Out & Food Delivery', due: 'Monthly', amount: 1000, salary: '1st (Hamza)', notes: 'Dining & weekend delivery' },
+        { id: 'b12', category: 'Telecom', name: 'Mobile Bills & Subscriptions', due: 'Monthly', amount: 750, salary: '1st (Hamza)', notes: 'Phone & internet packages' },
+        { id: 'b13', category: 'Shopping', name: 'Tabby Cards Spending', due: 'Monthly', amount: 712.87, salary: '1st (Hamza)', notes: 'Tabby Card monthly spend' },
+        { id: 'b14', category: 'Household', name: 'Cleaner / Maid Payment', due: 'Monthly', amount: 250, salary: '1st (Hamza)', notes: 'Monthly household help' },
+        { id: 'b15', category: 'Utilities', name: 'DEWA / ADDC / Internet', due: 'Monthly', amount: 80, salary: '27th (Fareen)', notes: 'Utilities & home internet' },
+        { id: 'b16', category: 'Subscription', name: 'Smiles / Smart Membership', due: 'Monthly', amount: 19, salary: '1st (Hamza)', notes: 'Loyalty membership' }
+      ],
+      paidMap: { b1: true },
+      version: 1,
+      lastSynced: new Date().toISOString(),
+      activity: [
+        { actor: 'System', action: 'Loaded 5-sheet family budget (27th–27th cycle)', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
+      ]
+    };
+
+    let state = loadState();
+    let activeActor = 'Fareen';
+    let activeTab = 'summary';
+    let projectionChart = null;
+    let driveToken = null;
+    let drivePollTimer = null;
+    let driveCfg = loadDriveCfg();
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+    function loadState() {
+      try {
+        if (window.location.hash && window.location.hash.startsWith('#budget=')) {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(window.location.hash.slice(8)))));
+          if (decoded && decoded.salaries) return decoded;
+        }
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.salaries) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_DATA));
+    }
+
+    function loadDriveCfg() {
+      try {
+        const raw = localStorage.getItem(DRIVE_KEY);
+        return raw ? JSON.parse(raw) : { clientId: '', fileId: '', pollSec: 5 };
+      } catch (e) {
+        return { clientId: '', fileId: '', pollSec: 5 };
+      }
+    }
+
+    function fmt(n) {
+      return 'AED ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function commit(actionText) {
+      state.version = (state.version || 0) + 1;
+      state.lastSynced = new Date().toISOString();
+      if (actionText) {
+        state.activity = [{
+          actor: activeActor,
+          action: actionText,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        }, ...(state.activity || [])].slice(0, 25);
+      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (channel) channel.postMessage({ type: 'BUDGET_SYNC', state });
+      if (driveToken && driveCfg.fileId) pushToDrive();
+      renderAll();
+    }
+
+    function computeMetrics() {
+      const baseFareen = Number(state.salaries.fareen) || 0;
+      const baseHamza = Number(state.salaries.hamza) || 0;
+      const baseTotal = baseFareen + baseHamza;
+
+      const extraFareen = state.extraIncome.filter(x => x.who === 'FAREEN' && x.source.trim()).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const extraHamza = state.extraIncome.filter(x => x.who === 'HAMZA' && x.source.trim()).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const extraTotal = extraFareen + extraHamza;
+      const grandIncome = baseTotal + extraTotal;
+
+      const tabbyActive = state.tabbyPlans.map(p => {
+        const left = Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0));
+        const rem = left * (Number(p.monthly) || 0);
+        return { ...p, left, rem };
+      });
+      const tabbyMonthlyTotal = tabbyActive.filter(p => p.name.trim() && p.left > 0).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
+      const tabbyFareenMonthly = tabbyActive.filter(p => p.who === 'FAREEN' && p.name.trim() && p.left > 0).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
+      const tabbyHamzaMonthly = tabbyActive.filter(p => p.who === 'HAMZA' && p.name.trim() && p.left > 0).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
+      const tabbyRemTotal = tabbyActive.filter(p => p.name.trim()).reduce((s, p) => s + p.rem, 0);
+
+      const rate = Number(state.pkrRate) || 0;
+      const defFee = Number(state.defaultFeeAed) || 0;
+      const commActive = state.committees.map(c => {
+        const fee = c.fee !== null && c.fee !== '' && !isNaN(Number(c.fee)) ? Number(c.fee) : defFee;
+        const active = c.name.trim() && (Number(c.monthsLeft) || 0) > 0;
+        const outflow = active ? (Number(c.pkr) || 0) * rate + fee : 0;
+        const remOutflow = active ? outflow * (Number(c.monthsLeft) || 0) : 0;
+        return { ...c, effectiveFee: fee, active, outflow, remOutflow };
+      });
+      const pkMonthlyTotal = commActive.reduce((s, c) => s + c.outflow, 0);
+      const pkRemTotal = commActive.reduce((s, c) => s + c.remOutflow, 0);
+
+      const billsTotal = state.bills.filter(b => b.name.trim()).reduce((s, b) => s + (Number(b.amount) || 0), 0);
+      const buyOutLoan = state.bills.filter(b => b.name === 'Buy Out Loan').reduce((s, b) => s + (Number(b.amount) || 0), 0);
+      const otherBills = billsTotal - buyOutLoan;
+
+      const totalOutflows = billsTotal + tabbyMonthlyTotal + pkMonthlyTotal;
+      const netRemaining = grandIncome - totalOutflows;
+      const savingsRate = grandIncome > 0 ? (netRemaining / grandIncome) * 100 : 0;
+
+      // Master checklist items
+      const checklist = [
+        ...state.bills.filter(b => b.name.trim()).map(b => ({
+          key: b.id, type: 'Bill', name: b.name, due: b.due, salary: b.salary, amount: Number(b.amount) || 0
+        })),
+        ...tabbyActive.filter(p => p.name.trim() && p.left > 0).map(p => ({
+          key: p.id, type: 'Tabby/Tamara', name: `${p.name} (${p.left} mo left)`, due: String(p.due), salary: p.salary, amount: Number(p.monthly) || 0
+        })),
+        ...commActive.filter(c => c.active).map(c => ({
+          key: c.id, type: 'PK Committee', name: `${c.name} (${c.monthsLeft} mo left)`, due: '1st', salary: '1st (Hamza)', amount: c.outflow
+        }))
+      ];
+
+      // 12-cycle projection
+      const cycleLabels = [
+        '27 Dec – 27 Jan (C1)', '27 Jan – 27 Feb (C2)', '27 Feb – 27 Mar (C3)',
+        '27 Mar – 27 Apr (C4)', '27 Apr – 27 May (C5)', '27 May – 27 Jun (C6)',
+        '27 Jun – 27 Jul (C7)', '27 Jul – 27 Aug (C8)', '27 Aug – 27 Sep (C9)',
+        '27 Sep – 27 Oct (C10)', '27 Oct – 27 Nov (C11)', '27 Nov – 27 Dec (C12)'
+      ];
+      let cumSavings = 0;
+      const projection = cycleLabels.map((label, idx) => {
+        const cNum = idx + 1;
+        const emi = tabbyActive.filter(p => p.name.trim() && p.left >= cNum).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
+        const pk = commActive.filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum).reduce((s, c) => s + c.outflow, 0);
+        const leftOver = baseTotal - emi - pk - billsTotal;
+        cumSavings += leftOver;
+        return { label, baseTotal, emi, pk, billsTotal, leftOver, cumSavings };
+      });
+
+      return {
+        baseFareen, baseHamza, baseTotal, extraFareen, extraHamza, grandIncome,
+        tabbyActive, tabbyMonthlyTotal, tabbyFareenMonthly, tabbyHamzaMonthly, tabbyRemTotal,
+        commActive, pkMonthlyTotal, pkRemTotal,
+        billsTotal, buyOutLoan, otherBills, totalOutflows, netRemaining, savingsRate,
+        checklist, projection
+      };
+    }
+
+    function renderAll() {
+      const m = computeMetrics();
+      const driveOn = driveToken && driveCfg.fileId;
+      document.getElementById('syncMeta').textContent = `v${state.version} · ${driveOn ? 'Google Drive Sync' : 'Local + Multi-Tab Sync'} · ${new Date(state.lastSynced).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
+      // Summary KPIs
+      document.getElementById('kpiIncome').textContent = fmt(m.grandIncome);
+      document.getElementById('kpiOutflows').textContent = fmt(m.totalOutflows);
+      document.getElementById('kpiOutflowSplit').textContent = `Bills ${fmtNum(m.billsTotal)} · EMIs ${fmtNum(m.tabbyMonthlyTotal)} · PK ${fmtNum(m.pkMonthlyTotal)}`;
+      const netEl = document.getElementById('kpiNet');
+      netEl.textContent = fmt(m.netRemaining);
+      netEl.className = `text-2xl font-bold mt-1 ${m.netRemaining >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      document.getElementById('kpiSavingsRate').textContent = `Savings Rate: ${m.savingsRate.toFixed(1)}%`;
+      document.getElementById('kpiTotalDebt').textContent = fmt(m.tabbyRemTotal + m.pkRemTotal);
+      document.getElementById('kpiDebtBreakdown').textContent = `Tabby/Tamara ${fmtNum(m.tabbyRemTotal)} · PK ${fmtNum(m.pkRemTotal)}`;
+
+      // Cycle Progress Banner
+      const paidItems = m.checklist.filter(i => !!state.paidMap[i.key]);
+      const unpaidItems = m.checklist.filter(i => !state.paidMap[i.key]);
+      const unpaidSum = unpaidItems.reduce((s, i) => s + i.amount, 0);
+      document.getElementById('cycleSelect').value = state.cycleStart;
+      document.getElementById('cycleProgressBanner').textContent = `${paidItems.length} of ${m.checklist.length} paid · ${fmt(unpaidSum)} unpaid`;
+
+      // Bank Account Tracker
+      const fIncome = m.baseFareen + m.extraFareen;
+      const hIncome = m.baseHamza + m.extraHamza;
+      const fItems = m.checklist.filter(i => i.salary === '27th (Fareen)');
+      const hItems = m.checklist.filter(i => i.salary === '1st (Hamza)');
+      const fTotal = fItems.reduce((s, i) => s + i.amount, 0);
+      const hTotal = hItems.reduce((s, i) => s + i.amount, 0);
+      const fPaid = fItems.filter(i => state.paidMap[i.key]).reduce((s, i) => s + i.amount, 0);
+      const hPaid = hItems.filter(i => state.paidMap[i.key]).reduce((s, i) => s + i.amount, 0);
+
+      document.getElementById('bankTrackerBody').innerHTML = `
+        <tr>
+          <td class="px-4 py-2.5 font-semibold text-indigo-700">1st Salary: Fareen (27th)</td>
+          <td class="px-4 py-2.5 text-right">${fmtNum(fIncome)}</td>
+          <td class="px-4 py-2.5 text-right">0.00</td>
+          <td class="px-4 py-2.5 text-right">${fmtNum(fTotal)}</td>
+          <td class="px-4 py-2.5 text-right text-emerald-600 font-medium">${fmtNum(fPaid)}</td>
+          <td class="px-4 py-2.5 text-right text-amber-600 font-medium">${fmtNum(fTotal - fPaid)}</td>
+          <td class="px-4 py-2.5 text-right font-bold">${fmtNum(fIncome - fPaid)}</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-2.5 font-semibold text-emerald-700">2nd Salary: Hamza (1st)</td>
+          <td class="px-4 py-2.5 text-right">${fmtNum(hIncome)}</td>
+          <td class="px-4 py-2.5 text-right">${fmtNum(m.buyOutLoan)}</td>
+          <td class="px-4 py-2.5 text-right">${fmtNum(hTotal)}</td>
+          <td class="px-4 py-2.5 text-right text-emerald-600 font-medium">${fmtNum(hPaid)}</td>
+          <td class="px-4 py-2.5 text-right text-amber-600 font-medium">${fmtNum(hTotal - hPaid)}</td>
+          <td class="px-4 py-2.5 text-right font-bold">${fmtNum(hIncome - hPaid)}</td>
+        </tr>
+        <tr class="bg-slate-50 font-bold">
+          <td class="px-4 py-2.5">COMBINED CYCLE TOTAL</td>
+          <td class="px-4 py-2.5 text-right">${fmtNum(fIncome + hIncome)}</td>
+          <td class="px-4 py-2.5 text-right">${fmtNum(m.buyOutLoan)}</td>
+          <td class="px-4 py-2.5 text-right">${fmtNum(fTotal + hTotal)}</td>
+          <td class="px-4 py-2.5 text-right text-emerald-700">${fmtNum(fPaid + hPaid)}</td>
+          <td class="px-4 py-2.5 text-right text-amber-700">${fmtNum((fTotal - fPaid) + (hTotal - hPaid))}</td>
+          <td class="px-4 py-2.5 text-right">${fmtNum((fIncome + hIncome) - (fPaid + hPaid))}</td>
+        </tr>
+      `;
+
+      // Checklist
+      const filter = document.getElementById('checklistFilter').value;
+      const filteredChecklist = m.checklist.filter(item => {
+        const isPaid = !!state.paidMap[item.key];
+        if (filter === 'paid') return isPaid;
+        if (filter === 'unpaid') return !isPaid;
+        if (filter === '27th (Fareen)' || filter === '1st (Hamza)') return item.salary === filter;
+        return true;
+      });
+      const clContainer = document.getElementById('checklistContainer');
+      clContainer.innerHTML = '';
+      filteredChecklist.forEach(item => {
+        const checked = !!state.paidMap[item.key];
+        const row = document.createElement('label');
+        row.className = `flex items-center justify-between gap-3 px-5 py-2.5 cursor-pointer hover:bg-slate-50 transition ${checked ? 'bg-emerald-50/30' : ''}`;
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <input type="checkbox" ${checked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" />
+            <div class="min-w-0">
+              <p class="text-xs font-medium truncate ${checked ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(item.name)}</p>
+              <p class="text-[11px] text-slate-400">${escapeHtml(item.type)} · Due ${escapeHtml(item.due)} · ${escapeHtml(item.salary)}</p>
+            </div>
+          </div>
+          <span class="text-xs font-semibold shrink-0 ${checked ? 'text-emerald-600' : 'text-slate-800'}">${fmtNum(item.amount)}</span>
+        `;
+        row.querySelector('input').addEventListener('change', e => {
+          state.paidMap[item.key] = e.target.checked;
+          commit(`${e.target.checked ? 'Marked paid' : 'Marked unpaid'}: ${item.name}`);
+        });
+        clContainer.appendChild(row);
+      });
+
+      // Projection Table & Chart
+      document.getElementById('projectionTableBody').innerHTML = m.projection.map(p => `
+        <tr>
+          <td class="px-3 py-1.5 font-medium text-slate-700 whitespace-nowrap">${p.label}</td>
+          <td class="px-3 py-1.5 text-right">${fmtNum(p.emi)}</td>
+          <td class="px-3 py-1.5 text-right">${fmtNum(p.pk)}</td>
+          <td class="px-3 py-1.5 text-right font-semibold ${p.leftOver >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtNum(p.leftOver)}</td>
+          <td class="px-3 py-1.5 text-right font-bold text-indigo-700">${fmtNum(p.cumSavings)}</td>
+        </tr>
+      `).join('');
+      renderProjectionChart(m.projection);
+
+      // Sheet 1: Salaries & Extra Income
+      document.getElementById('baseSalaryTotalBadge').textContent = `Base: ${fmt(m.baseTotal)}`;
+      const fShare = m.baseTotal > 0 ? ((m.baseFareen / m.baseTotal) * 100).toFixed(1) : '0.0';
+      const hShare = m.baseTotal > 0 ? ((m.baseHamza / m.baseTotal) * 100).toFixed(1) : '0.0';
+      document.getElementById('baseSalaryBody').innerHTML = `
+        <tr>
+          <td class="px-4 py-2.5 font-semibold text-indigo-700">FAREEN</td>
+          <td class="px-4 py-2.5">Fareen Monthly Salary (Starts 27th→27th Cycle)</td>
+          <td class="px-4 py-2.5">27th</td>
+          <td class="px-4 py-2.5 text-right"><input id="inpSalaryFareen" type="number" value="${m.baseFareen}" class="w-28 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
+          <td class="px-4 py-2.5 text-right">${fShare}%</td>
+        </tr>
+        <tr>
+          <td class="px-4 py-2.5 font-semibold text-emerald-700">HAMZA</td>
+          <td class="px-4 py-2.5">Hamza Gross Monthly Salary</td>
+          <td class="px-4 py-2.5">1st</td>
+          <td class="px-4 py-2.5 text-right"><input id="inpSalaryHamza" type="number" value="${m.baseHamza}" class="w-28 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
+          <td class="px-4 py-2.5 text-right">${hShare}%</td>
+        </tr>
+      `;
+      document.getElementById('inpSalaryFareen').addEventListener('change', e => {
+        state.salaries.fareen = Number(e.target.value) || 0;
+        commit(`Updated Fareen salary to AED ${state.salaries.fareen}`);
+      });
+      document.getElementById('inpSalaryHamza').addEventListener('change', e => {
+        state.salaries.hamza = Number(e.target.value) || 0;
+        commit(`Updated Hamza salary to AED ${state.salaries.hamza}`);
+      });
+
+      const extraBody = document.getElementById('extraIncomeBody');
+      extraBody.innerHTML = '';
+      state.extraIncome.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-4 py-2"><select class="who-sel px-2 py-1 rounded border border-slate-200 bg-white"><option value="HAMZA" ${item.who === 'HAMZA' ? 'selected' : ''}>HAMZA</option><option value="FAREEN" ${item.who === 'FAREEN' ? 'selected' : ''}>FAREEN</option></select></td>
+          <td class="px-4 py-2"><input type="text" value="${escapeHtml(item.source)}" class="src-inp w-full px-2 py-1 rounded border border-slate-200 bg-amber-50" /></td>
+          <td class="px-4 py-2"><input type="text" value="${escapeHtml(item.when)}" class="when-inp w-20 px-2 py-1 rounded border border-slate-200" /></td>
+          <td class="px-4 py-2"><input type="text" value="${escapeHtml(item.type)}" class="type-inp w-24 px-2 py-1 rounded border border-slate-200" /></td>
+          <td class="px-4 py-2 text-right"><input type="number" value="${item.amount}" class="amt-inp w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
+          <td class="px-4 py-2 text-right"><button type="button" class="del-btn text-rose-500 hover:text-rose-700 font-medium">Delete</button></td>
+        `;
+        tr.querySelector('.who-sel').addEventListener('change', e => { item.who = e.target.value; commit('Updated extra income owner'); });
+        tr.querySelector('.src-inp').addEventListener('change', e => { item.source = e.target.value; commit('Updated extra income source'); });
+        tr.querySelector('.when-inp').addEventListener('change', e => { item.when = e.target.value; commit('Updated extra income timing'); });
+        tr.querySelector('.type-inp').addEventListener('change', e => { item.type = e.target.value; commit('Updated extra income type'); });
+        tr.querySelector('.amt-inp').addEventListener('change', e => { item.amount = Number(e.target.value) || 0; commit(`Updated ${item.source} to AED ${item.amount}`); });
+        tr.querySelector('.del-btn').addEventListener('click', () => { state.extraIncome = state.extraIncome.filter(x => x.id !== item.id); commit(`Removed ${item.source}`); });
+        extraBody.appendChild(tr);
+      });
+
+      // Sheet 2: Tabby & Tamara
+      document.getElementById('tabbyFareenTotal').textContent = fmt(m.tabbyFareenMonthly);
+      document.getElementById('tabbyHamzaTotal').textContent = fmt(m.tabbyHamzaMonthly);
+      document.getElementById('tabbyRemainingTotal').textContent = fmt(m.tabbyRemTotal);
+      const tabbyBody = document.getElementById('tabbyBody');
+      tabbyBody.innerHTML = '';
+      m.tabbyActive.forEach(p => {
+        const orig = state.tabbyPlans.find(x => x.id === p.id);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-3 py-2"><select class="who-sel px-1.5 py-1 rounded border border-slate-200 bg-white"><option value="FAREEN" ${p.who === 'FAREEN' ? 'selected' : ''}>FAREEN</option><option value="HAMZA" ${p.who === 'HAMZA' ? 'selected' : ''}>HAMZA</option></select></td>
+          <td class="px-3 py-2"><input type="text" value="${escapeHtml(p.name)}" class="name-inp w-44 px-2 py-1 rounded border border-slate-200 bg-amber-50 font-medium" /></td>
+          <td class="px-3 py-2"><input type="number" value="${p.due}" class="due-inp w-14 px-2 py-1 rounded border border-slate-200" /></td>
+          <td class="px-3 py-2 text-right"><input type="number" step="0.01" value="${p.monthly}" class="mon-inp w-20 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
+          <td class="px-3 py-2 text-center whitespace-nowrap">
+            <input type="number" value="${p.paid}" class="paid-inp w-12 text-center px-1 py-1 rounded border border-slate-200 bg-amber-50" /> /
+            <input type="number" value="${p.total}" class="tot-inp w-12 text-center px-1 py-1 rounded border border-slate-200" />
+          </td>
+          <td class="px-3 py-2 text-right font-semibold">${p.left}</td>
+          <td class="px-3 py-2 text-right font-semibold text-amber-700">${fmtNum(p.rem)}</td>
+          <td class="px-3 py-2"><select class="sal-sel px-1.5 py-1 rounded border border-slate-200 bg-white"><option value="27th (Fareen)" ${p.salary === '27th (Fareen)' ? 'selected' : ''}>27th (Fareen)</option><option value="1st (Hamza)" ${p.salary === '1st (Hamza)' ? 'selected' : ''}>1st (Hamza)</option></select></td>
+          <td class="px-3 py-2 text-right whitespace-nowrap space-x-1">
+            <button type="button" class="plus1-btn px-2 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold">+1 Paid</button>
+            <button type="button" class="del-btn px-2 py-1 rounded text-rose-500 hover:bg-rose-50">Del</button>
+          </td>
+        `;
+        tr.querySelector('.who-sel').addEventListener('change', e => { orig.who = e.target.value; commit(`Updated ${orig.name} payer`); });
+        tr.querySelector('.name-inp').addEventListener('change', e => { orig.name = e.target.value; commit(`Renamed plan to ${orig.name}`); });
+        tr.querySelector('.due-inp').addEventListener('change', e => { orig.due = Number(e.target.value) || 1; commit(`Updated due day for ${orig.name}`); });
+        tr.querySelector('.mon-inp').addEventListener('change', e => { orig.monthly = Number(e.target.value) || 0; commit(`Updated monthly EMI for ${orig.name}`); });
+        tr.querySelector('.paid-inp').addEventListener('change', e => { orig.paid = Number(e.target.value) || 0; commit(`Updated paid months for ${orig.name}`); });
+        tr.querySelector('.tot-inp').addEventListener('change', e => { orig.total = Number(e.target.value) || 1; commit(`Updated total months for ${orig.name}`); });
+        tr.querySelector('.sal-sel').addEventListener('change', e => { orig.salary = e.target.value; commit(`Updated salary source for ${orig.name}`); });
+        tr.querySelector('.plus1-btn').addEventListener('click', () => {
+          if (orig.paid < orig.total) { orig.paid += 1; commit(`+1 month paid on ${orig.name}`); }
+        });
+        tr.querySelector('.del-btn').addEventListener('click', () => {
+          state.tabbyPlans = state.tabbyPlans.filter(x => x.id !== orig.id);
+          commit(`Deleted ${orig.name}`);
+        });
+        tabbyBody.appendChild(tr);
+      });
+
+      // Sheet 3: PK Committees
+      document.getElementById('pkrRateInput').value = state.pkrRate;
+      document.getElementById('pkrPerAedLabel').textContent = state.pkrRate > 0 ? (1 / state.pkrRate).toFixed(2) : '0';
+      document.getElementById('defaultFeeInput').value = state.defaultFeeAed;
+      document.getElementById('pkRemainingCommitment').textContent = fmt(m.pkRemTotal);
+      const commBody = document.getElementById('committeesBody');
+      commBody.innerHTML = '';
+      m.commActive.forEach(c => {
+        const orig = state.committees.find(x => x.id === c.id);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-3 py-2"><input type="text" value="${escapeHtml(c.name)}" class="name-inp w-48 px-2 py-1 rounded border border-slate-200 bg-amber-50 font-medium" /></td>
+          <td class="px-3 py-2 text-right"><input type="number" value="${c.pkr}" class="pkr-inp w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50" /></td>
+          <td class="px-3 py-2 text-right"><input type="number" value="${c.totalMos}" class="tot-inp w-16 text-right px-2 py-1 rounded border border-slate-200" /></td>
+          <td class="px-3 py-2 text-right"><input type="number" value="${c.monthsLeft}" class="left-inp w-16 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
+          <td class="px-3 py-2 text-right"><input type="number" value="${c.fee ?? ''}" placeholder="${state.defaultFeeAed}" class="fee-inp w-16 text-right px-2 py-1 rounded border border-slate-200" /></td>
+          <td class="px-3 py-2 text-right font-semibold text-indigo-700">${fmtNum(c.outflow)}</td>
+          <td class="px-3 py-2 text-right"><button type="button" class="del-btn text-rose-500 hover:text-rose-700 font-medium">Delete</button></td>
+        `;
+        tr.querySelector('.name-inp').addEventListener('change', e => { orig.name = e.target.value; commit(`Updated committee ${orig.name}`); });
+        tr.querySelector('.pkr-inp').addEventListener('change', e => { orig.pkr = Number(e.target.value) || 0; commit(`Updated PKR amount for ${orig.name}`); });
+        tr.querySelector('.tot-inp').addEventListener('change', e => { orig.totalMos = Number(e.target.value) || 1; commit(`Updated total months for ${orig.name}`); });
+        tr.querySelector('.left-inp').addEventListener('change', e => { orig.monthsLeft = Number(e.target.value) || 0; commit(`Updated months left for ${orig.name}`); });
+        tr.querySelector('.fee-inp').addEventListener('change', e => { orig.fee = e.target.value === '' ? null : Number(e.target.value); commit(`Updated fee for ${orig.name}`); });
+        tr.querySelector('.del-btn').addEventListener('click', () => { state.committees = state.committees.filter(x => x.id !== orig.id); commit(`Deleted ${orig.name}`); });
+        commBody.appendChild(tr);
+      });
+
+      // Sheet 4: Bills
+      document.getElementById('billsSummarySubtitle').textContent = `${state.bills.length} Active Expenses · Total: ${fmt(m.billsTotal)}`;
+      const billsBody = document.getElementById('billsBody');
+      billsBody.innerHTML = '';
+      state.bills.forEach(b => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-3 py-2"><input type="text" value="${escapeHtml(b.category)}" class="cat-inp w-28 px-2 py-1 rounded border border-slate-200" /></td>
+          <td class="px-3 py-2"><input type="text" value="${escapeHtml(b.name)}" class="name-inp w-44 px-2 py-1 rounded border border-slate-200 bg-amber-50 font-medium" /></td>
+          <td class="px-3 py-2"><input type="text" value="${escapeHtml(b.due)}" class="due-inp w-20 px-2 py-1 rounded border border-slate-200" /></td>
+          <td class="px-3 py-2 text-right"><input type="number" step="0.01" value="${b.amount}" class="amt-inp w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
+          <td class="px-3 py-2"><select class="sal-sel px-2 py-1 rounded border border-slate-200 bg-white"><option value="1st (Hamza)" ${b.salary === '1st (Hamza)' ? 'selected' : ''}>1st (Hamza)</option><option value="27th (Fareen)" ${b.salary === '27th (Fareen)' ? 'selected' : ''}>27th (Fareen)</option></select></td>
+          <td class="px-3 py-2"><input type="text" value="${escapeHtml(b.notes || '')}" class="note-inp w-44 px-2 py-1 rounded border border-slate-200 text-slate-500" /></td>
+          <td class="px-3 py-2 text-right"><button type="button" class="del-btn text-rose-500 hover:text-rose-700 font-medium">Delete</button></td>
+        `;
+        tr.querySelector('.cat-inp').addEventListener('change', e => { b.category = e.target.value; commit(`Updated category for ${b.name}`); });
+        tr.querySelector('.name-inp').addEventListener('change', e => { b.name = e.target.value; commit(`Renamed bill to ${b.name}`); });
+        tr.querySelector('.due-inp').addEventListener('change', e => { b.due = e.target.value; commit(`Updated due day for ${b.name}`); });
+        tr.querySelector('.amt-inp').addEventListener('change', e => { b.amount = Number(e.target.value) || 0; commit(`Updated ${b.name} to AED ${b.amount}`); });
+        tr.querySelector('.sal-sel').addEventListener('change', e => { b.salary = e.target.value; commit(`Updated salary for ${b.name}`); });
+        tr.querySelector('.note-inp').addEventListener('change', e => { b.notes = e.target.value; commit(`Updated notes for ${b.name}`); });
+        tr.querySelector('.del-btn').addEventListener('click', () => { state.bills = state.bills.filter(x => x.id !== b.id); commit(`Deleted ${b.name}`); });
+        billsBody.appendChild(tr);
+      });
+
+      // Activity List
+      document.getElementById('activityList').innerHTML = (state.activity || []).map(a => `
+        <li class="flex items-center justify-between gap-2 py-0.5 border-b border-slate-100 last:border-0">
+          <span><strong class="${a.actor === 'Fareen' ? 'text-indigo-700' : a.actor === 'Hamza' ? 'text-emerald-700' : 'text-slate-600'}">${escapeHtml(a.actor)}:</strong> ${escapeHtml(a.action)}</span>
+          <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(a.time)}</span>
+        </li>
+      `).join('');
+    }
+
+    function renderProjectionChart(projection) {
+      const ctx = document.getElementById('projectionChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      const labels = projection.map((p, i) => `C${i + 1}`);
+      const leftData = projection.map(p => Number(p.leftOver.toFixed(2)));
+      const cumData = projection.map(p => Number(p.cumSavings.toFixed(2)));
+
+      if (projectionChart) {
+        projectionChart.data.labels = labels;
+        projectionChart.data.datasets[0].data = leftData;
+        projectionChart.data.datasets[1].data = cumData;
+        projectionChart.update();
+        return;
+      }
+
+      projectionChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Monthly Left Over (AED)', data: leftData, backgroundColor: 'rgba(16, 185, 129, 0.75)', borderRadius: 4, yAxisID: 'y' },
+            { label: 'Cumulative Savings (AED)', data: cumData, type: 'line', borderColor: '#4f46e5', backgroundColor: 'rgba(79, 70, 229, 0.15)', tension: 0.3, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { boxWidth: 10, font: { size: 10 } } } },
+          scales: {
+            y: { position: 'left', ticks: { font: { size: 10 } } },
+            y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { font: { size: 10 } } },
+            x: { ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('tab-' + activeTab).classList.remove('hidden');
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.className = b === btn
+            ? 'tab-btn px-3.5 py-2.5 text-xs font-semibold border-b-2 border-indigo-600 text-indigo-700 whitespace-nowrap'
+            : 'tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap';
+        });
+      });
+    });
+
+    // Actor switcher
+    document.getElementById('btnActorFareen').addEventListener('click', () => {
+      activeActor = 'Fareen';
+      document.getElementById('btnActorFareen').className = 'px-2.5 py-1 rounded-md text-xs font-medium transition bg-white text-indigo-700 shadow-sm';
+      document.getElementById('btnActorHamza').className = 'px-2.5 py-1 rounded-md text-xs font-medium transition text-slate-600 hover:text-slate-900';
+    });
+    document.getElementById('btnActorHamza').addEventListener('click', () => {
+      activeActor = 'Hamza';
+      document.getElementById('btnActorHamza').className = 'px-2.5 py-1 rounded-md text-xs font-medium transition bg-white text-emerald-700 shadow-sm';
+      document.getElementById('btnActorFareen').className = 'px-2.5 py-1 rounded-md text-xs font-medium transition text-slate-600 hover:text-slate-900';
+    });
+
+    // Controls
+    document.getElementById('cycleSelect').addEventListener('change', e => { state.cycleStart = e.target.value; commit(`Switched cycle to ${state.cycleStart}`); });
+    document.getElementById('checklistFilter').addEventListener('change', renderAll);
+    document.getElementById('pkrRateInput').addEventListener('change', e => { state.pkrRate = Number(e.target.value) || 0.01329; commit(`Updated PKR rate to ${state.pkrRate}`); });
+    document.getElementById('defaultFeeInput').addEventListener('change', e => { state.defaultFeeAed = Number(e.target.value) || 0; commit(`Updated default transfer fee to AED ${state.defaultFeeAed}`); });
+
+    document.getElementById('btnAddExtraIncome').addEventListener('click', () => {
+      state.extraIncome.push({ id: 'ex_' + Date.now(), who: activeActor.toUpperCase(), source: 'New Extra Income', when: 'Any', type: 'Extra', amount: 0 });
+      commit('Added new extra income row');
+    });
+    document.getElementById('btnAddTabby').addEventListener('click', () => {
+      state.tabbyPlans.push({ id: 'tb_' + Date.now(), who: activeActor.toUpperCase(), name: 'Tabby — New Plan', due: 15, monthly: 100, paid: 0, total: 4, salary: '1st (Hamza)' });
+      commit('Added new Tabby/Tamara plan');
+    });
+    document.getElementById('btnAddCommittee').addEventListener('click', () => {
+      state.committees.push({ id: 'pk_' + Date.now(), name: 'New Committee', pkr: 20000, totalMos: 10, monthsLeft: 10, fee: null });
+      commit('Added new PK Committee');
+    });
+    document.getElementById('btnAddBill').addEventListener('click', () => {
+      state.bills.push({ id: 'b_' + Date.now(), category: 'Household', name: 'New Monthly Expense', due: 'Monthly', amount: 100, salary: '1st (Hamza)', notes: '' });
+      commit('Added new bill/expense');
+    });
+    document.getElementById('btnClearActivity').addEventListener('click', () => { state.activity = []; renderAll(); });
+
+    // More Menu & Export/Import
+    const moreMenu = document.getElementById('moreMenu');
+    document.getElementById('btnMoreMenu').addEventListener('click', e => { e.stopPropagation(); moreMenu.classList.toggle('hidden'); });
+    document.addEventListener('click', () => moreMenu.classList.add('hidden'));
+    moreMenu.addEventListener('click', e => e.stopPropagation());
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'family-budget-sync.json';
+      a.click();
+      moreMenu.classList.add('hidden');
+      showToast('Exported family-budget-sync.json');
+    });
+
+    document.getElementById('inputImportJson').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && parsed.salaries) { state = parsed; commit(`Imported ${file.name}`); showToast('Budget imported'); }
+        } catch (err) { showToast('Invalid JSON file'); }
+      };
+      reader.readAsText(file);
+      moreMenu.classList.add('hidden');
+    });
+
+    document.getElementById('btnCopySnapshot').addEventListener('click', () => {
+      try {
+        const url = `${window.location.href.split('#')[0]}#budget=${btoa(unescape(encodeURIComponent(JSON.stringify(state))))}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).catch(() => {});
+        showToast('Shareable snapshot copied');
+      } catch (e) {}
+      moreMenu.classList.add('hidden');
+    });
+
+    document.getElementById('btnResetBudget').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(INITIAL_DATA));
+      commit('Reset to original workbook data');
+      moreMenu.classList.add('hidden');
+      showToast('Reset to workbook data');
+    });
+
+    // Multi-Tab Sync
+    if (channel) {
+      channel.onmessage = ev => {
+        if (ev.data && ev.data.type === 'BUDGET_SYNC' && (ev.data.state.version || 0) > (state.version || 0)) {
+          state = ev.data.state;
+          renderAll();
+        }
+      };
+    }
+    window.addEventListener('storage', ev => {
+      if (ev.key === STORAGE_KEY && ev.newValue) {
+        try {
+          const inc = JSON.parse(ev.newValue);
+          if ((inc.version || 0) > (state.version || 0)) { state = inc; renderAll(); }
+        } catch (e) {}
+      }
+    });
+
+    // Google Drive Integration
+    const driveModal = document.getElementById('driveModal');
+    document.getElementById('btnOpenDrive').addEventListener('click', () => {
+      document.getElementById('driveClientId').value = driveCfg.clientId || '';
+      document.getElementById('driveFileId').value = driveCfg.fileId || '';
+      document.getElementById('drivePollSec').value = String(driveCfg.pollSec || 5);
+      driveModal.classList.remove('hidden');
+    });
+    document.getElementById('btnCloseDrive').addEventListener('click', () => driveModal.classList.add('hidden'));
+    driveModal.addEventListener('click', e => { if (e.target === driveModal) driveModal.classList.add('hidden'); });
+
+    document.getElementById('btnConnectDrive').addEventListener('click', async () => {
+      const clientId = document.getElementById('driveClientId').value.trim();
+      const fileId = document.getElementById('driveFileId').value.trim();
+      const pollSec = Number(document.getElementById('drivePollSec').value) || 5;
+      if (!clientId) { document.getElementById('driveStatusText').textContent = 'Enter your Google OAuth Client ID first.'; return; }
+      driveCfg = { clientId, fileId, pollSec };
+      try { localStorage.setItem(DRIVE_KEY, JSON.stringify(driveCfg)); } catch (e) {}
+      document.getElementById('driveStatusText').textContent = 'Authorizing...';
+      try {
+        if (!window.google?.accounts?.oauth2) {
+          await new Promise((res, rej) => {
+            const s = document.createElement('script');
+            s.src = 'https://accounts.google.com/gsi/client';
+            s.onload = res; s.onerror = rej;
+            document.head.appendChild(s);
+          });
+        }
+        const tc = window.google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: 'https://www.googleapis.com/auth/drive.file',
+          callback: async resp => {
+            if (resp.error) { document.getElementById('driveStatusText').textContent = 'Auth error: ' + resp.error; return; }
+            driveToken = resp.access_token;
+            if (!driveCfg.fileId) await createDriveFile(); else await pullFromDrive();
+            clearInterval(drivePollTimer);
+            drivePollTimer = setInterval(pullFromDrive, driveCfg.pollSec * 1000);
+            document.getElementById('btnDisconnectDrive').classList.remove('hidden');
+            document.getElementById('syncBadgeText').textContent = 'Drive Synced';
+            showToast('Connected to Google Drive');
+          }
+        });
+        tc.requestAccessToken();
+      } catch (err) {
+        document.getElementById('driveStatusText').textContent = 'Google Sign-In requires hosting on an authorized HTTPS domain.';
+      }
+    });
+
+    document.getElementById('btnDisconnectDrive').addEventListener('click', () => {
+      driveToken = null;
+      clearInterval(drivePollTimer);
+      document.getElementById('btnDisconnectDrive').classList.add('hidden');
+      document.getElementById('syncBadgeText').textContent = 'Live Sync On';
+      document.getElementById('driveStatusText').textContent = 'Disconnected';
+    });
+
+    async function createDriveFile() {
+      try {
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify({ name: 'family-budget-sync.json', mimeType: 'application/json' })], { type: 'application/json' }));
+        form.append('file', new Blob([JSON.stringify(state)], { type: 'application/json' }));
+        const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+          method: 'POST', headers: { Authorization: `Bearer ${driveToken}` }, body: form
+        });
+        const d = await r.json();
+        if (d.id) {
+          driveCfg.fileId = d.id;
+          document.getElementById('driveFileId').value = d.id;
+          try { localStorage.setItem(DRIVE_KEY, JSON.stringify(driveCfg)); } catch (e) {}
+          document.getElementById('driveStatusText').textContent = `Connected! File ID: ${d.id}`;
+        }
+      } catch (e) {}
+    }
+
+    async function pushToDrive() {
+      if (!driveToken || !driveCfg.fileId) return;
+      try {
+        await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(driveCfg.fileId)}?uploadType=media`, {
+          method: 'PATCH', headers: { Authorization: `Bearer ${driveToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify(state)
+        });
+      } catch (e) {}
+    }
+
+    async function pullFromDrive() {
+      if (!driveToken || !driveCfg.fileId) return;
+      try {
+        const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveCfg.fileId)}?alt=media`, {
+          headers: { Authorization: `Bearer ${driveToken}` }
+        });
+        if (!r.ok) return;
+        const inc = await r.json();
+        if (inc && (inc.version || 0) > (state.version || 0)) { state = inc; renderAll(); }
+      } catch (e) {}
+    }
+
+    if (window.lucide) window.lucide.createIcons();
+    renderAll();
+  </script>
+</body>
+</html>
