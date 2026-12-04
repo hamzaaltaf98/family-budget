@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Fareen &amp; Hamza — 27th-to-27th Family Budget Sync</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -13,66 +13,150 @@
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      background: radial-gradient(circle at 10% 0%, rgba(99, 102, 241, 0.07), transparent 35%),
+                  radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.06), transparent 35%),
+                  #f8fafc;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
     }
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     input[type="number"]::-webkit-inner-spin-button { opacity: 0.6; }
+    body.is-mobile main { padding-bottom: 5.75rem; }
+    body.dark-mode {
+      background: radial-gradient(circle at 10% 0%, rgba(99, 102, 241, 0.14), transparent 35%), #0f172a;
+      color: #f1f5f9;
+    }
+    body.dark-mode header,
+    body.dark-mode #mobileBottomNav {
+      background: rgba(15, 23, 42, 0.88) !important;
+      border-color: #1e293b !important;
+    }
+    body.dark-mode .bg-white,
+    body.dark-mode .glass-card {
+      background: rgba(30, 41, 59, 0.9) !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-50\/60,
+    body.dark-mode .bg-slate-50\/50,
+    body.dark-mode .bg-slate-50\/40,
+    body.dark-mode .bg-slate-100,
+    body.dark-mode .bg-slate-200\/60 {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800,
+    body.dark-mode .text-slate-700 {
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .text-slate-600,
+    body.dark-mode .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+    body.dark-mode input,
+    body.dark-mode select {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+      color: #f8fafc !important;
+    }
+    body.dark-mode .border-slate-200,
+    body.dark-mode .border-slate-100,
+    body.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #334155 !important;
+    }
+    @media print {
+      header, #mobileBottomNav, #btnNextCycle, #btnAddSimEmi, #btnClearActivity { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+<body class="text-slate-900 min-h-screen flex flex-col tabular-nums">
 
   <!-- Top Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+  <header class="bg-white/80 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-          <i data-lucide="wallet" class="w-5 h-5"></i>
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-indigo-700 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/20">
+          <i data-lucide="wallet" class="w-4 h-4 sm:w-5 sm:h-5"></i>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="font-bold text-base sm:text-lg tracking-tight text-slate-900 truncate">Family Budget Sync (27th → 27th)</h1>
-            <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span id="syncBadgeText">Live Sync On</span>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 class="font-bold text-sm sm:text-lg tracking-tight text-slate-900 truncate">Family Budget Sync</h1>
+            <span id="syncBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="syncBadgeText">Live</span>
+            </span>
+            <span id="deviceModeBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+              <span id="deviceModeText">Auto: Web</span>
             </span>
           </div>
-          <p id="syncMeta" class="text-xs text-slate-500 truncate">v1 · Local + Multi-Tab Sync · Fareen &amp; Hamza</p>
+          <p id="syncMeta" class="text-[11px] sm:text-xs text-slate-500 truncate">v1 · Local + Multi-Tab Sync · 27th → 27th</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <!-- Active User Switcher -->
-        <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
-          <button id="btnActorFareen" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium transition bg-white text-indigo-700 shadow-sm">Fareen (27th)</button>
-          <button id="btnActorHamza" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium transition text-slate-600 hover:text-slate-900">Hamza (1st)</button>
+        <div class="flex items-center bg-slate-100 p-0.5 sm:p-1 rounded-lg border border-slate-200">
+          <button id="btnActorFareen" type="button" class="px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium transition bg-white text-indigo-700 shadow-sm">Fareen</button>
+          <button id="btnActorHamza" type="button" class="px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium transition text-slate-600 hover:text-slate-900">Hamza</button>
         </div>
 
-        <button id="btnOpenDrive" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
-          <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i>
-          <span>Google Drive</span>
+        <button id="btnToggleTheme" type="button" title="Toggle Dark Mode" aria-label="Toggle Dark Mode" class="p-1.5 sm:p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
+          <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
         </button>
 
-        <button id="btnMoreMenu" type="button" aria-label="More options" class="p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
+        <button id="btnOpenDrive" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+          <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Google Drive</span>
+        </button>
+
+        <button id="btnMoreMenu" type="button" aria-label="More options" class="p-1.5 sm:p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
           <i data-lucide="more-vertical" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto custom-scroll border-t border-slate-100 bg-slate-50/60">
-      <button data-tab="summary" class="tab-btn px-3.5 py-2.5 text-xs font-semibold border-b-2 border-indigo-600 text-indigo-700 whitespace-nowrap">5. Summary &amp; Checklist</button>
-      <button data-tab="income" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">1. Salary &amp; Extra Income</button>
-      <button data-tab="tabby" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">2. Tabby &amp; Tamara</button>
-      <button data-tab="committees" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">3. PK Committees (1st)</button>
-      <button data-tab="bills" class="tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap">4. Bills &amp; Living</button>
-    </nav>
+    <!-- Desktop Navigation Tabs (Hidden in Mobile Mode) -->
+    <div id="desktopNav" class="max-w-7xl mx-auto px-4 sm:px-6 py-2 border-t border-slate-100/80 bg-slate-50/40">
+      <nav class="inline-flex gap-1 p-1 rounded-xl bg-slate-200/60 overflow-x-auto max-w-full custom-scroll">
+        <button data-tab="summary" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs whitespace-nowrap transition">5. Summary &amp; Checklist</button>
+        <button data-tab="income" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition">1. Salary &amp; Extra Income</button>
+        <button data-tab="tabby" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition">2. Tabby &amp; Tamara</button>
+        <button data-tab="committees" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition">3. PK Committees (1st)</button>
+        <button data-tab="bills" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition">4. Bills &amp; Living</button>
+      </nav>
+    </div>
 
     <!-- More Dropdown -->
-    <div id="moreMenu" class="hidden absolute right-4 sm:right-6 top-14 mt-1 w-56 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-40">
+    <div id="moreMenu" class="hidden absolute right-3 sm:right-6 top-14 mt-1 w-60 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-40">
+      <div class="px-4 py-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Interface Mode</div>
+      <div class="px-3 pb-2 flex gap-1">
+        <button data-layout="auto" class="layout-opt-btn flex-1 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">Auto</button>
+        <button data-layout="mobile" class="layout-opt-btn flex-1 py-1.5 rounded-lg text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">Mobile</button>
+        <button data-layout="desktop" class="layout-opt-btn flex-1 py-1.5 rounded-lg text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200">Web</button>
+      </div>
+      <div class="border-t border-slate-100 my-1"></div>
       <button id="btnExportJson" type="button" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
         <i data-lucide="download" class="w-4 h-4 text-slate-400"></i>
         <span>Export Budget JSON</span>
+      </button>
+      <button id="btnExportCsv" type="button" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-slate-400"></i>
+        <span>Export Cycle CSV</span>
+      </button>
+      <button id="btnPrintSummary" type="button" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+        <i data-lucide="printer" class="w-4 h-4 text-slate-400"></i>
+        <span>Print / Save PDF</span>
       </button>
       <label class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
         <i data-lucide="upload" class="w-4 h-4 text-slate-400"></i>
@@ -92,15 +176,15 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
 
     <!-- TAB 5: SUMMARY, DEBT & CHECKLIST -->
-    <section id="tab-summary" class="tab-panel space-y-6">
+    <section id="tab-summary" class="tab-panel space-y-4 sm:space-y-6">
       <!-- Cycle Bar -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-        <div class="flex items-center gap-3 flex-wrap">
-          <label for="cycleSelect" class="text-xs font-semibold text-slate-600">Active 27th–27th Cycle:</label>
-          <select id="cycleSelect" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-amber-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5 shadow-xs">
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap w-full sm:w-auto">
+          <label for="cycleSelect" class="text-xs font-semibold text-slate-600">Cycle:</label>
+          <select id="cycleSelect" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-amber-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="27 Dec 2026">27 Dec 2026 → 27 Jan 2027</option>
             <option value="27 Jan 2027">27 Jan 2027 → 27 Feb 2027</option>
             <option value="27 Feb 2027">27 Feb 2027 → 27 Mar 2027</option>
@@ -109,39 +193,124 @@
             <option value="27 May 2027">27 May 2027 → 27 Jun 2027</option>
           </select>
         </div>
-        <div id="cycleProgressBanner" class="text-xs font-medium text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100"></div>
-      </div>
-
-      <!-- Top KPIs -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <p class="text-xs font-medium text-slate-500">Total Cycle Income</p>
-          <p id="kpiIncome" class="text-2xl font-bold text-slate-900 mt-1">AED 0.00</p>
-          <p class="text-[11px] text-slate-400 mt-1">Fareen 27th + Hamza 1st + Extra</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <p class="text-xs font-medium text-slate-500">Total Cycle Outflows</p>
-          <p id="kpiOutflows" class="text-2xl font-bold text-rose-600 mt-1">AED 0.00</p>
-          <p id="kpiOutflowSplit" class="text-[11px] text-slate-400 mt-1">Bills + EMIs + PK Committees</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <p class="text-xs font-medium text-slate-500">Net Remaining / Savings</p>
-          <p id="kpiNet" class="text-2xl font-bold text-emerald-600 mt-1">AED 0.00</p>
-          <p id="kpiSavingsRate" class="text-[11px] text-slate-500 mt-1">Savings Rate: 0.0%</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <p class="text-xs font-medium text-slate-500">Total Remaining Debt</p>
-          <p id="kpiTotalDebt" class="text-2xl font-bold text-amber-600 mt-1">AED 0.00</p>
-          <p id="kpiDebtBreakdown" class="text-[11px] text-slate-400 mt-1">Tabby/Tamara + PK Comm.</p>
+        <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-between sm:justify-end">
+          <div id="cycleProgressBanner" class="text-xs font-medium text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100 text-center"></div>
+          <button id="btnNextCycle" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition">
+            <span>Next 27th Cycle</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
         </div>
       </div>
 
-      <!-- Live Bank Account Tracker -->
+      <!-- Upcoming Due-Date Alerts -->
+      <div id="dueAlertBanner" class="hidden rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2"></div>
+
+      <!-- Top KPIs (2x2 compact grid on mobile, 4-col on desktop) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="glass-card rounded-2xl border border-slate-200/80 p-4 sm:p-5 transition hover:-translate-y-0.5">
+          <div class="flex items-center justify-between">
+            <p class="text-[11px] sm:text-xs font-medium text-slate-500">Total Income</p>
+            <span class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i></span>
+          </div>
+          <p id="kpiIncome" class="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 mt-2">AED 0.00</p>
+          <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1 truncate">Fareen 27th + Hamza 1st</p>
+        </div>
+        <div class="glass-card rounded-2xl border border-slate-200/80 p-4 sm:p-5 transition hover:-translate-y-0.5">
+          <div class="flex items-center justify-between">
+            <p class="text-[11px] sm:text-xs font-medium text-slate-500">Total Outflows</p>
+            <span class="w-7 h-7 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>
+          </div>
+          <p id="kpiOutflows" class="text-lg sm:text-2xl font-bold tracking-tight text-rose-600 mt-2">AED 0.00</p>
+          <p id="kpiOutflowSplit" class="text-[10px] sm:text-[11px] text-slate-400 mt-1 truncate">Bills + EMIs + PK</p>
+        </div>
+        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-4 sm:p-5 shadow-lg shadow-indigo-950/15 transition hover:-translate-y-0.5">
+          <div class="flex items-center justify-between">
+            <p class="text-[11px] sm:text-xs font-medium text-slate-300">Net Remaining</p>
+            <span class="w-7 h-7 rounded-xl bg-white/10 text-emerald-300 flex items-center justify-center"><i data-lucide="piggy-bank" class="w-3.5 h-3.5"></i></span>
+          </div>
+          <p id="kpiNet" class="text-lg sm:text-2xl font-bold tracking-tight text-emerald-400 mt-2">AED 0.00</p>
+          <p id="kpiSavingsRate" class="text-[10px] sm:text-[11px] text-slate-300 mt-1">Savings Rate: 0.0%</p>
+        </div>
+        <div class="glass-card rounded-2xl border border-slate-200/80 p-4 sm:p-5 transition hover:-translate-y-0.5">
+          <div class="flex items-center justify-between">
+            <p class="text-[11px] sm:text-xs font-medium text-slate-500">Remaining Debt</p>
+            <span class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="layers" class="w-3.5 h-3.5"></i></span>
+          </div>
+          <p id="kpiTotalDebt" class="text-lg sm:text-2xl font-bold tracking-tight text-amber-600 mt-2">AED 0.00</p>
+          <p id="kpiDebtBreakdown" class="text-[10px] sm:text-[11px] text-slate-400 mt-1 truncate">Tabby/Tamara + PK</p>
+        </div>
+      </div>
+
+      <!-- AI Smart Budget Advisor & 12-Month EMI Simulator -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+        <!-- Smart Payment Priority Advisor -->
+        <div id="aiAdvisorCard" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-indigo-50 to-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-xs sm:text-sm font-semibold text-slate-900">Smart Budget Advisor</h2>
+                <p class="text-[11px] text-slate-500">Payment priority if budget goes in minus</p>
+              </div>
+            </div>
+            <span id="aiStatusPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">Healthy</span>
+          </div>
+          <div id="aiAdvisorBody" class="p-4 sm:p-5 space-y-3 text-xs text-slate-700"></div>
+        </div>
+
+        <!-- 12-Month New EMI Impact Simulator -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-amber-50 to-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="calculator" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-xs sm:text-sm font-semibold text-slate-900">New EMI 12-Month Impact Simulator</h2>
+                <p class="text-[11px] text-slate-500">Test a new installment before buying</p>
+              </div>
+            </div>
+          </div>
+          <div class="p-4 sm:p-5 space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="col-span-2 sm:col-span-2">
+                <label for="simEmiName" class="block text-[11px] font-medium text-slate-500 mb-1">Item / Plan Name</label>
+                <input id="simEmiName" type="text" value="New Tabby Purchase" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-slate-50" />
+              </div>
+              <div>
+                <label for="simEmiMonthly" class="block text-[11px] font-medium text-slate-500 mb-1">Monthly (AED)</label>
+                <input id="simEmiMonthly" type="number" step="10" value="300" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-amber-50" />
+              </div>
+              <div>
+                <label for="simEmiMonths" class="block text-[11px] font-medium text-slate-500 mb-1">Months</label>
+                <input id="simEmiMonths" type="number" min="1" max="12" value="6" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-amber-50" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                <span>Starts:</span>
+                <select id="simEmiStart" class="px-2 py-1 rounded-lg border border-slate-200 text-xs bg-white">
+                  <option value="1">This Cycle (C1)</option>
+                  <option value="2">Next Cycle (C2)</option>
+                </select>
+              </label>
+              <button id="btnAddSimEmi" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition">
+                + Add to Tabby &amp; Tamara
+              </button>
+            </div>
+            <div id="simEmiResult" class="rounded-xl p-3 text-xs border"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Bank Account Tracker (Desktop Table + Mobile Cards) -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-          <h2 class="text-sm font-semibold text-slate-900">Live Bank Account Tracker (Updates as You Tick Checkboxes)</h2>
+        <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200">
+          <h2 class="text-xs sm:text-sm font-semibold text-slate-900">Live Bank Account Tracker</h2>
         </div>
-        <div class="overflow-x-auto">
+        <div id="bankTrackerDesktop" class="overflow-x-auto">
           <table class="w-full text-xs text-left">
             <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
               <tr>
@@ -157,45 +326,44 @@
             <tbody id="bankTrackerBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
+        <div id="bankTrackerMobile" class="hidden p-3 space-y-2.5"></div>
       </div>
 
       <!-- Master Payment Checklist + 12-Cycle Projection -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
         <!-- Checklist -->
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-semibold text-slate-900">Master 27th–27th Payment Checklist</h2>
-              <p class="text-[11px] text-slate-500">Tick items as paid — syncs live with partner</p>
+              <h2 class="text-xs sm:text-sm font-semibold text-slate-900">Master 27th–27th Payment Checklist</h2>
+              <p class="text-[11px] text-slate-500">Tap to mark paid — syncs live</p>
             </div>
-            <div class="flex items-center gap-1.5">
-              <select id="checklistFilter" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs bg-white">
-                <option value="all">All Items</option>
-                <option value="unpaid">Unpaid Only</option>
-                <option value="paid">Paid Only</option>
-                <option value="27th (Fareen)">27th (Fareen)</option>
-                <option value="1st (Hamza)">1st (Hamza)</option>
-              </select>
-            </div>
+            <select id="checklistFilter" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
+              <option value="all">All Items</option>
+              <option value="unpaid">Unpaid Only</option>
+              <option value="paid">Paid Only</option>
+              <option value="27th (Fareen)">27th (Fareen)</option>
+              <option value="1st (Hamza)">1st (Hamza)</option>
+            </select>
           </div>
           <div id="checklistContainer" class="divide-y divide-slate-100 max-h-[520px] overflow-y-auto custom-scroll"></div>
         </div>
 
         <!-- 12-Cycle Projection Chart & Table -->
         <div class="lg:col-span-5 space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
-            <h2 class="text-sm font-semibold text-slate-900 mb-1">12-Cycle Savings Growth (AED)</h2>
-            <p class="text-[11px] text-slate-500 mb-3">Shows cash freed up as Tabby/Tamara &amp; PK Committees finish</p>
-            <div class="relative h-60">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
+            <h2 class="text-xs sm:text-sm font-semibold text-slate-900 mb-1">12-Cycle Savings Growth (AED)</h2>
+            <p class="text-[11px] text-slate-500 mb-3">Cash freed up as EMIs &amp; PK Committees finish</p>
+            <div class="relative h-56 sm:h-60">
               <canvas id="projectionChart"></canvas>
             </div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
             <div class="px-4 py-3 bg-slate-50 border-b border-slate-200">
-              <h3 class="text-xs font-semibold text-slate-900">12-Cycle Projection Table</h3>
+              <h3 class="text-xs font-semibold text-slate-900">12-Cycle Projection</h3>
             </div>
-            <div class="overflow-x-auto max-h-60 custom-scroll">
+            <div id="projectionDesktop" class="overflow-x-auto max-h-60 custom-scroll">
               <table class="w-full text-[11px] text-left">
                 <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 sticky top-0">
                   <tr>
@@ -209,22 +377,58 @@
                 <tbody id="projectionTableBody" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
+            <div id="projectionMobile" class="hidden p-3 space-y-2 max-h-72 overflow-y-auto custom-scroll"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Spending Breakdown Donut & Savings Goal Tracker -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+        <div class="lg:col-span-6 glass-card rounded-2xl border border-slate-200/80 p-4 sm:p-5">
+          <h2 class="text-xs sm:text-sm font-semibold text-slate-900 mb-1">Monthly Spending Breakdown</h2>
+          <p class="text-[11px] text-slate-500 mb-3">Where your cycle outflows go (AED)</p>
+          <div class="relative h-56">
+            <canvas id="categoryDonutChart"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-6 glass-card rounded-2xl border border-slate-200/80 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xs sm:text-sm font-semibold text-slate-900">Family Savings Goal Tracker</h2>
+              <p class="text-[11px] text-slate-500">Track progress using your 12-cycle savings projection</p>
+            </div>
+            <span id="goalPercentBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">0%</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="savingsGoalInput" class="block text-[11px] font-medium text-slate-500 mb-1">Target Goal (AED)</label>
+              <input id="savingsGoalInput" type="number" step="500" value="30000" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-semibold" />
+            </div>
+            <div>
+              <label for="currentSavedInput" class="block text-[11px] font-medium text-slate-500 mb-1">Already Saved (AED)</label>
+              <input id="currentSavedInput" type="number" step="100" value="0" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-semibold" />
+            </div>
+          </div>
+          <div>
+            <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+              <div id="savingsGoalBar" class="h-full rounded-full bg-gradient-to-r from-indigo-600 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p id="savingsGoalSummary" class="text-[11px] text-slate-600 mt-2"></p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- TAB 1: SALARY & EXTRA INCOME -->
-    <section id="tab-income" class="tab-panel hidden space-y-6">
+    <section id="tab-income" class="tab-panel hidden space-y-4 sm:space-y-6">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold text-slate-900">A. Regular Monthly Salaries</h2>
+            <h2 class="text-xs sm:text-sm font-semibold text-slate-900">A. Regular Monthly Salaries</h2>
             <p class="text-[11px] text-slate-500">27th (Fareen) → 1st (Hamza)</p>
           </div>
           <span id="baseSalaryTotalBadge" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">Base: AED 18,200</span>
         </div>
-        <div class="overflow-x-auto">
+        <div id="baseSalaryDesktop" class="overflow-x-auto">
           <table class="w-full text-xs text-left">
             <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
               <tr>
@@ -238,17 +442,18 @@
             <tbody id="baseSalaryBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
+        <div id="baseSalaryMobile" class="hidden p-3 space-y-3"></div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold text-slate-900">B. Overtime, Part-Time &amp; Extra Income</h2>
-            <p class="text-[11px] text-slate-500">Any extra earnings entered here update Sheet 5 automatically</p>
+            <h2 class="text-xs sm:text-sm font-semibold text-slate-900">B. Overtime &amp; Extra Income</h2>
+            <p class="text-[11px] text-slate-500">Updates Summary automatically</p>
           </div>
-          <button id="btnAddExtraIncome" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Extra Income</button>
+          <button id="btnAddExtraIncome" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Extra</button>
         </div>
-        <div class="overflow-x-auto">
+        <div id="extraIncomeDesktop" class="overflow-x-auto">
           <table class="w-full text-xs text-left">
             <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
               <tr>
@@ -263,35 +468,36 @@
             <tbody id="extraIncomeBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
+        <div id="extraIncomeMobile" class="hidden p-3 space-y-3"></div>
       </div>
     </section>
 
     <!-- TAB 2: TABBY & TAMARA -->
-    <section id="tab-tabby" class="tab-panel hidden space-y-6">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4">
-          <p class="text-xs text-slate-500">Fareen Monthly EMIs</p>
-          <p id="tabbyFareenTotal" class="text-xl font-bold text-slate-900 mt-1">AED 0.00</p>
+    <section id="tab-tabby" class="tab-panel hidden space-y-4 sm:space-y-6">
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4">
+          <p class="text-[11px] sm:text-xs text-slate-500">Fareen EMIs</p>
+          <p id="tabbyFareenTotal" class="text-sm sm:text-xl font-bold text-slate-900 mt-1">AED 0.00</p>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4">
-          <p class="text-xs text-slate-500">Hamza Monthly EMIs</p>
-          <p id="tabbyHamzaTotal" class="text-xl font-bold text-slate-900 mt-1">AED 0.00</p>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4">
+          <p class="text-[11px] sm:text-xs text-slate-500">Hamza EMIs</p>
+          <p id="tabbyHamzaTotal" class="text-sm sm:text-xl font-bold text-slate-900 mt-1">AED 0.00</p>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4">
-          <p class="text-xs text-slate-500">Total Remaining Balance</p>
-          <p id="tabbyRemainingTotal" class="text-xl font-bold text-amber-600 mt-1">AED 0.00</p>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4">
+          <p class="text-[11px] sm:text-xs text-slate-500">Total Left</p>
+          <p id="tabbyRemainingTotal" class="text-sm sm:text-xl font-bold text-amber-600 mt-1">AED 0.00</p>
         </div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold text-slate-900">All Tabby &amp; Tamara Plans</h2>
-            <p class="text-[11px] text-slate-500">Tap +1 Paid after each cycle to reduce remaining balance</p>
+            <h2 class="text-xs sm:text-sm font-semibold text-slate-900">All Tabby &amp; Tamara Plans</h2>
+            <p class="text-[11px] text-slate-500">Tap +1 Paid after each cycle</p>
           </div>
           <button id="btnAddTabby" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Plan</button>
         </div>
-        <div class="overflow-x-auto">
+        <div id="tabbyDesktop" class="overflow-x-auto">
           <table class="w-full text-xs text-left">
             <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
               <tr>
@@ -309,41 +515,45 @@
             <tbody id="tabbyBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
+        <div id="tabbyMobile" class="hidden p-3 space-y-3"></div>
       </div>
     </section>
 
     <!-- TAB 3: PK COMMITTEES -->
-    <section id="tab-committees" class="tab-panel hidden space-y-6">
+    <section id="tab-committees" class="tab-panel hidden space-y-4 sm:space-y-6">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-4">
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
           <div>
             <label for="pkrRateInput" class="block text-[11px] font-medium text-slate-500 mb-1">1 PKR in AED</label>
-            <input id="pkrRateInput" type="number" step="0.00001" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-amber-50" />
+            <div class="flex items-center gap-1.5">
+              <input id="pkrRateInput" type="number" step="0.00001" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-amber-50" />
+              <button id="btnFetchPkrRate" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold border border-indigo-200 transition">Live Rate</button>
+            </div>
           </div>
           <div>
             <span class="block text-[11px] font-medium text-slate-500 mb-1">PKR per 1 AED</span>
-            <span id="pkrPerAedLabel" class="inline-block px-2.5 py-1.5 text-xs font-semibold text-slate-700">75.24</span>
+            <span id="pkrPerAedLabel" class="inline-block px-2 py-1.5 text-xs font-semibold text-slate-700">75.24</span>
           </div>
           <div>
             <label for="defaultFeeInput" class="block text-[11px] font-medium text-slate-500 mb-1">Default Fee (AED)</label>
             <input id="defaultFeeInput" type="number" step="1" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-amber-50" />
           </div>
         </div>
-        <div class="text-right">
+        <div>
           <p class="text-[11px] text-slate-500">Est. Remaining Commitment (incl. fees)</p>
           <p id="pkRemainingCommitment" class="text-lg font-bold text-indigo-700">AED 0.00</p>
         </div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold text-slate-900">Pakistan Committees Sent Every 1st</h2>
+            <h2 class="text-xs sm:text-sm font-semibold text-slate-900">Pakistan Committees Sent Every 1st</h2>
             <p class="text-[11px] text-slate-500">Auto-converts PKR to AED + transfer fee</p>
           </div>
           <button id="btnAddCommittee" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Committee</button>
         </div>
-        <div class="overflow-x-auto">
+        <div id="committeesDesktop" class="overflow-x-auto">
           <table class="w-full text-xs text-left">
             <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
               <tr>
@@ -359,20 +569,21 @@
             <tbody id="committeesBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
+        <div id="committeesMobile" class="hidden p-3 space-y-3"></div>
       </div>
     </section>
 
     <!-- TAB 4: BILLS & LIVING EXPENSES -->
-    <section id="tab-bills" class="tab-panel hidden space-y-6">
+    <section id="tab-bills" class="tab-panel hidden space-y-4 sm:space-y-6">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold text-slate-900">Monthly Bills &amp; Living Expenses</h2>
+            <h2 class="text-xs sm:text-sm font-semibold text-slate-900">Monthly Bills &amp; Living Expenses</h2>
             <p id="billsSummarySubtitle" class="text-[11px] text-slate-500">Total: AED 0.00</p>
           </div>
           <button id="btnAddBill" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Expense</button>
         </div>
-        <div class="overflow-x-auto">
+        <div id="billsDesktop" class="overflow-x-auto">
           <table class="w-full text-xs text-left">
             <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
               <tr>
@@ -388,6 +599,7 @@
             <tbody id="billsBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
+        <div id="billsMobile" class="hidden p-3 space-y-3"></div>
       </div>
     </section>
 
@@ -404,6 +616,32 @@
     </section>
 
   </main>
+
+  <!-- Mobile Bottom Navigation Bar (Visible only in Mobile Mode) -->
+  <nav id="mobileBottomNav" class="hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] rounded-t-2xl">
+    <div class="grid grid-cols-5 h-16">
+      <button data-tab="summary" class="mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-indigo-600">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span>Summary</span>
+      </button>
+      <button data-tab="income" class="mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-500">
+        <i data-lucide="banknote" class="w-5 h-5"></i>
+        <span>Income</span>
+      </button>
+      <button data-tab="tabby" class="mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-500">
+        <i data-lucide="credit-card" class="w-5 h-5"></i>
+        <span>Tabby</span>
+      </button>
+      <button data-tab="committees" class="mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-500">
+        <i data-lucide="landmark" class="w-5 h-5"></i>
+        <span>PK</span>
+      </button>
+      <button data-tab="bills" class="mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-500">
+        <i data-lucide="receipt" class="w-5 h-5"></i>
+        <span>Bills</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Google Drive Sync Modal -->
   <div id="driveModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -449,14 +687,39 @@
           <button id="btnDisconnectDrive" type="button" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Disconnect</button>
         </div>
         <p class="text-[11px] text-slate-500 leading-relaxed">
-          Host this HTML file on any HTTPS URL (e.g., GitHub Pages or Netlify), add that origin to your Google Cloud OAuth Client ID, authorize once to create <code>family-budget-sync.json</code>, and share that File ID with your partner.
+          Host this HTML file on any HTTPS URL (e.g., GitHub Pages), add that origin to your Google Cloud OAuth Client ID, authorize once to create <code>family-budget-sync.json</code>, and share that File ID with your partner.
         </p>
       </div>
     </div>
   </div>
 
+  <!-- Cycle Rollover Confirmation Modal -->
+  <div id="rolloverModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+          <i data-lucide="calendar-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Start Next 27th–27th Cycle?</h3>
+          <p class="text-xs text-slate-500">This updates all plans and resets your checklist</p>
+        </div>
+      </div>
+      <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+        <li>Advances cycle to <strong id="nextCyclePreviewLabel">next month</strong></li>
+        <li>Adds <strong>+1 month paid</strong> to active Tabby &amp; Tamara plans</li>
+        <li>Subtracts <strong>1 month left</strong> from active PK Committees</li>
+        <li>Resets payment checkboxes (keeps Buy Out Loan auto-ticked)</li>
+      </ul>
+      <div class="flex gap-2 justify-end">
+        <button id="btnCancelRollover" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button id="btnConfirmRollover" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Confirm Rollover</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+  <div id="toast" class="hidden fixed bottom-20 sm:bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
     const STORAGE_KEY = 'family_budget_27to27_v1';
@@ -467,10 +730,9 @@
       cycleStart: '27 Dec 2026',
       pkrRate: 0.01329,
       defaultFeeAed: 15,
-      salaries: {
-        fareen: 5000,
-        hamza: 13200
-      },
+      savingsGoal: 30000,
+      currentSaved: 0,
+      salaries: { fareen: 5000, hamza: 13200 },
       extraIncome: [
         { id: 'ex1', who: 'HAMZA', source: 'Hamza Monthly Overtime', when: '1st', type: 'Overtime', amount: 0 },
         { id: 'ex2', who: 'HAMZA', source: 'Part-Time / Print Studio / Side Income', when: 'Any', type: 'Part-Time', amount: 0 },
@@ -521,11 +783,63 @@
     let state = loadState();
     let activeActor = 'Fareen';
     let activeTab = 'summary';
+    let layoutPreference = 'auto'; // 'auto' | 'mobile' | 'desktop'
+    let isMobileMode = false;
     let projectionChart = null;
+    let categoryDonutChart = null;
     let driveToken = null;
     let drivePollTimer = null;
     let driveCfg = loadDriveCfg();
     const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+    function detectMobile() {
+      if (layoutPreference === 'mobile') return true;
+      if (layoutPreference === 'desktop') return false;
+      const smallViewport = window.innerWidth < 768;
+      const uaMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+      return smallViewport || (uaMobile && window.innerWidth < 1024);
+    }
+
+    function applyResponsiveLayout() {
+      isMobileMode = detectMobile();
+      document.body.classList.toggle('is-mobile', isMobileMode);
+
+      const desktopNav = document.getElementById('desktopNav');
+      const mobileBottomNav = document.getElementById('mobileBottomNav');
+      const deviceModeText = document.getElementById('deviceModeText');
+
+      if (isMobileMode) {
+        desktopNav.classList.add('hidden');
+        mobileBottomNav.classList.remove('hidden');
+        deviceModeText.textContent = layoutPreference === 'auto' ? 'Auto: Mobile' : 'Mobile';
+      } else {
+        desktopNav.classList.remove('hidden');
+        mobileBottomNav.classList.add('hidden');
+        deviceModeText.textContent = layoutPreference === 'auto' ? 'Auto: Web' : 'Web';
+      }
+
+      // Toggle Desktop Tables vs Mobile Card Containers
+      const pairs = [
+        ['bankTrackerDesktop', 'bankTrackerMobile'],
+        ['projectionDesktop', 'projectionMobile'],
+        ['baseSalaryDesktop', 'baseSalaryMobile'],
+        ['extraIncomeDesktop', 'extraIncomeMobile'],
+        ['tabbyDesktop', 'tabbyMobile'],
+        ['committeesDesktop', 'committeesMobile'],
+        ['billsDesktop', 'billsMobile']
+      ];
+      pairs.forEach(([deskId, mobId]) => {
+        document.getElementById(deskId).classList.toggle('hidden', isMobileMode);
+        document.getElementById(mobId).classList.toggle('hidden', !isMobileMode);
+      });
+
+      document.querySelectorAll('.layout-opt-btn').forEach(btn => {
+        const active = btn.dataset.layout === layoutPreference;
+        btn.className = active
+          ? 'layout-opt-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200'
+          : 'layout-opt-btn flex-1 py-1.5 rounded-lg text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200';
+      });
+    }
 
     function loadState() {
       try {
@@ -619,13 +933,11 @@
 
       const billsTotal = state.bills.filter(b => b.name.trim()).reduce((s, b) => s + (Number(b.amount) || 0), 0);
       const buyOutLoan = state.bills.filter(b => b.name === 'Buy Out Loan').reduce((s, b) => s + (Number(b.amount) || 0), 0);
-      const otherBills = billsTotal - buyOutLoan;
 
       const totalOutflows = billsTotal + tabbyMonthlyTotal + pkMonthlyTotal;
       const netRemaining = grandIncome - totalOutflows;
       const savingsRate = grandIncome > 0 ? (netRemaining / grandIncome) * 100 : 0;
 
-      // Master checklist items
       const checklist = [
         ...state.bills.filter(b => b.name.trim()).map(b => ({
           key: b.id, type: 'Bill', name: b.name, due: b.due, salary: b.salary, amount: Number(b.amount) || 0
@@ -638,7 +950,6 @@
         }))
       ];
 
-      // 12-cycle projection
       const cycleLabels = [
         '27 Dec – 27 Jan (C1)', '27 Jan – 27 Feb (C2)', '27 Feb – 27 Mar (C3)',
         '27 Mar – 27 Apr (C4)', '27 Apr – 27 May (C5)', '27 May – 27 Jun (C6)',
@@ -659,7 +970,7 @@
         baseFareen, baseHamza, baseTotal, extraFareen, extraHamza, grandIncome,
         tabbyActive, tabbyMonthlyTotal, tabbyFareenMonthly, tabbyHamzaMonthly, tabbyRemTotal,
         commActive, pkMonthlyTotal, pkRemTotal,
-        billsTotal, buyOutLoan, otherBills, totalOutflows, netRemaining, savingsRate,
+        billsTotal, buyOutLoan, totalOutflows, netRemaining, savingsRate,
         checklist, projection
       };
     }
@@ -675,12 +986,11 @@
       document.getElementById('kpiOutflowSplit').textContent = `Bills ${fmtNum(m.billsTotal)} · EMIs ${fmtNum(m.tabbyMonthlyTotal)} · PK ${fmtNum(m.pkMonthlyTotal)}`;
       const netEl = document.getElementById('kpiNet');
       netEl.textContent = fmt(m.netRemaining);
-      netEl.className = `text-2xl font-bold mt-1 ${m.netRemaining >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      netEl.className = `text-lg sm:text-2xl font-bold tracking-tight mt-2 ${m.netRemaining >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
       document.getElementById('kpiSavingsRate').textContent = `Savings Rate: ${m.savingsRate.toFixed(1)}%`;
       document.getElementById('kpiTotalDebt').textContent = fmt(m.tabbyRemTotal + m.pkRemTotal);
-      document.getElementById('kpiDebtBreakdown').textContent = `Tabby/Tamara ${fmtNum(m.tabbyRemTotal)} · PK ${fmtNum(m.pkRemTotal)}`;
+      document.getElementById('kpiDebtBreakdown').textContent = `Tabby ${fmtNum(m.tabbyRemTotal)} · PK ${fmtNum(m.pkRemTotal)}`;
 
-      // Cycle Progress Banner
       const paidItems = m.checklist.filter(i => !!state.paidMap[i.key]);
       const unpaidItems = m.checklist.filter(i => !state.paidMap[i.key]);
       const unpaidSum = unpaidItems.reduce((s, i) => s + i.amount, 0);
@@ -727,6 +1037,23 @@
         </tr>
       `;
 
+      document.getElementById('bankTrackerMobile').innerHTML = [
+        { title: 'Fareen (27th)', color: 'text-indigo-700', inc: fIncome, bills: fTotal, paid: fPaid },
+        { title: 'Hamza (1st)', color: 'text-emerald-700', inc: hIncome, bills: hTotal, paid: hPaid }
+      ].map(a => `
+        <div class="rounded-xl border border-slate-200 p-3 bg-slate-50/50">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold ${a.color}">${a.title}</span>
+            <span class="text-xs font-bold text-slate-900">Cash Left: ${fmt(a.inc - a.paid)}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-[11px]">
+            <div><span class="text-slate-400 block">Income</span><strong>${fmtNum(a.inc)}</strong></div>
+            <div><span class="text-slate-400 block">Paid</span><strong class="text-emerald-600">${fmtNum(a.paid)}</strong></div>
+            <div><span class="text-slate-400 block">Unpaid</span><strong class="text-amber-600">${fmtNum(a.bills - a.paid)}</strong></div>
+          </div>
+        </div>
+      `).join('');
+
       // Checklist
       const filter = document.getElementById('checklistFilter').value;
       const filteredChecklist = m.checklist.filter(item => {
@@ -741,10 +1068,10 @@
       filteredChecklist.forEach(item => {
         const checked = !!state.paidMap[item.key];
         const row = document.createElement('label');
-        row.className = `flex items-center justify-between gap-3 px-5 py-2.5 cursor-pointer hover:bg-slate-50 transition ${checked ? 'bg-emerald-50/30' : ''}`;
+        row.className = `flex items-center justify-between gap-3 px-4 sm:px-5 py-3 cursor-pointer hover:bg-slate-50 transition ${checked ? 'bg-emerald-50/30' : ''}`;
         row.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
-            <input type="checkbox" ${checked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" />
+            <input type="checkbox" ${checked ? 'checked' : ''} class="w-5 h-5 sm:w-4 sm:h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" />
             <div class="min-w-0">
               <p class="text-xs font-medium truncate ${checked ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(item.name)}</p>
               <p class="text-[11px] text-slate-400">${escapeHtml(item.type)} · Due ${escapeHtml(item.due)} · ${escapeHtml(item.salary)}</p>
@@ -759,7 +1086,7 @@
         clContainer.appendChild(row);
       });
 
-      // Projection Table & Chart
+      // Projection Table & Mobile Cards & Chart
       document.getElementById('projectionTableBody').innerHTML = m.projection.map(p => `
         <tr>
           <td class="px-3 py-1.5 font-medium text-slate-700 whitespace-nowrap">${p.label}</td>
@@ -769,9 +1096,21 @@
           <td class="px-3 py-1.5 text-right font-bold text-indigo-700">${fmtNum(p.cumSavings)}</td>
         </tr>
       `).join('');
+      document.getElementById('projectionMobile').innerHTML = m.projection.map(p => `
+        <div class="rounded-xl border border-slate-200 p-2.5 flex items-center justify-between text-xs">
+          <div>
+            <p class="font-semibold text-slate-800">${p.label}</p>
+            <p class="text-[11px] text-slate-400">EMIs ${fmtNum(p.emi)} · PK ${fmtNum(p.pk)}</p>
+          </div>
+          <div class="text-right">
+            <p class="font-bold ${p.leftOver >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtNum(p.leftOver)}</p>
+            <p class="text-[11px] text-indigo-600 font-medium">Total: ${fmtNum(p.cumSavings)}</p>
+          </div>
+        </div>
+      `).join('');
       renderProjectionChart(m.projection);
 
-      // Sheet 1: Salaries & Extra Income
+      // Sheet 1: Salaries
       document.getElementById('baseSalaryTotalBadge').textContent = `Base: ${fmt(m.baseTotal)}`;
       const fShare = m.baseTotal > 0 ? ((m.baseFareen / m.baseTotal) * 100).toFixed(1) : '0.0';
       const hShare = m.baseTotal > 0 ? ((m.baseHamza / m.baseTotal) * 100).toFixed(1) : '0.0';
@@ -791,17 +1130,27 @@
           <td class="px-4 py-2.5 text-right">${hShare}%</td>
         </tr>
       `;
-      document.getElementById('inpSalaryFareen').addEventListener('change', e => {
-        state.salaries.fareen = Number(e.target.value) || 0;
-        commit(`Updated Fareen salary to AED ${state.salaries.fareen}`);
-      });
-      document.getElementById('inpSalaryHamza').addEventListener('change', e => {
-        state.salaries.hamza = Number(e.target.value) || 0;
-        commit(`Updated Hamza salary to AED ${state.salaries.hamza}`);
-      });
+      document.getElementById('inpSalaryFareen').addEventListener('change', e => { state.salaries.fareen = Number(e.target.value) || 0; commit(`Updated Fareen salary to AED ${state.salaries.fareen}`); });
+      document.getElementById('inpSalaryHamza').addEventListener('change', e => { state.salaries.hamza = Number(e.target.value) || 0; commit(`Updated Hamza salary to AED ${state.salaries.hamza}`); });
 
+      document.getElementById('baseSalaryMobile').innerHTML = `
+        <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-3">
+          <div><p class="text-xs font-bold text-indigo-700">FAREEN (27th)</p><p class="text-[11px] text-slate-400">Share: ${fShare}%</p></div>
+          <input id="mobSalaryFareen" type="number" value="${m.baseFareen}" class="w-28 text-right px-2.5 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-bold" />
+        </div>
+        <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-3">
+          <div><p class="text-xs font-bold text-emerald-700">HAMZA (1st)</p><p class="text-[11px] text-slate-400">Share: ${hShare}%</p></div>
+          <input id="mobSalaryHamza" type="number" value="${m.baseHamza}" class="w-28 text-right px-2.5 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-bold" />
+        </div>
+      `;
+      document.getElementById('mobSalaryFareen').addEventListener('change', e => { state.salaries.fareen = Number(e.target.value) || 0; commit(`Updated Fareen salary to AED ${state.salaries.fareen}`); });
+      document.getElementById('mobSalaryHamza').addEventListener('change', e => { state.salaries.hamza = Number(e.target.value) || 0; commit(`Updated Hamza salary to AED ${state.salaries.hamza}`); });
+
+      // Extra Income (Desktop + Mobile)
       const extraBody = document.getElementById('extraIncomeBody');
+      const extraMob = document.getElementById('extraIncomeMobile');
       extraBody.innerHTML = '';
+      extraMob.innerHTML = '';
       state.extraIncome.forEach(item => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -819,14 +1168,35 @@
         tr.querySelector('.amt-inp').addEventListener('change', e => { item.amount = Number(e.target.value) || 0; commit(`Updated ${item.source} to AED ${item.amount}`); });
         tr.querySelector('.del-btn').addEventListener('click', () => { state.extraIncome = state.extraIncome.filter(x => x.id !== item.id); commit(`Removed ${item.source}`); });
         extraBody.appendChild(tr);
+
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-200 p-3 space-y-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <select class="who-sel px-2 py-1 rounded border border-slate-200 text-xs bg-white"><option value="HAMZA" ${item.who === 'HAMZA' ? 'selected' : ''}>HAMZA</option><option value="FAREEN" ${item.who === 'FAREEN' ? 'selected' : ''}>FAREEN</option></select>
+            <button type="button" class="del-btn text-xs text-rose-500 font-medium">Delete</button>
+          </div>
+          <input type="text" value="${escapeHtml(item.source)}" class="src-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-medium" />
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-400">${escapeHtml(item.when)} · ${escapeHtml(item.type)}</span>
+            <input type="number" value="${item.amount}" class="amt-inp w-28 text-right px-2.5 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-bold" />
+          </div>
+        `;
+        card.querySelector('.who-sel').addEventListener('change', e => { item.who = e.target.value; commit('Updated extra income owner'); });
+        card.querySelector('.src-inp').addEventListener('change', e => { item.source = e.target.value; commit('Updated extra income source'); });
+        card.querySelector('.amt-inp').addEventListener('change', e => { item.amount = Number(e.target.value) || 0; commit(`Updated ${item.source} to AED ${item.amount}`); });
+        card.querySelector('.del-btn').addEventListener('click', () => { state.extraIncome = state.extraIncome.filter(x => x.id !== item.id); commit(`Removed ${item.source}`); });
+        extraMob.appendChild(card);
       });
 
-      // Sheet 2: Tabby & Tamara
+      // Sheet 2: Tabby & Tamara (Desktop + Mobile)
       document.getElementById('tabbyFareenTotal').textContent = fmt(m.tabbyFareenMonthly);
       document.getElementById('tabbyHamzaTotal').textContent = fmt(m.tabbyHamzaMonthly);
       document.getElementById('tabbyRemainingTotal').textContent = fmt(m.tabbyRemTotal);
       const tabbyBody = document.getElementById('tabbyBody');
+      const tabbyMob = document.getElementById('tabbyMobile');
       tabbyBody.innerHTML = '';
+      tabbyMob.innerHTML = '';
       m.tabbyActive.forEach(p => {
         const orig = state.tabbyPlans.find(x => x.id === p.id);
         const tr = document.createElement('tr');
@@ -854,23 +1224,43 @@
         tr.querySelector('.paid-inp').addEventListener('change', e => { orig.paid = Number(e.target.value) || 0; commit(`Updated paid months for ${orig.name}`); });
         tr.querySelector('.tot-inp').addEventListener('change', e => { orig.total = Number(e.target.value) || 1; commit(`Updated total months for ${orig.name}`); });
         tr.querySelector('.sal-sel').addEventListener('change', e => { orig.salary = e.target.value; commit(`Updated salary source for ${orig.name}`); });
-        tr.querySelector('.plus1-btn').addEventListener('click', () => {
-          if (orig.paid < orig.total) { orig.paid += 1; commit(`+1 month paid on ${orig.name}`); }
-        });
-        tr.querySelector('.del-btn').addEventListener('click', () => {
-          state.tabbyPlans = state.tabbyPlans.filter(x => x.id !== orig.id);
-          commit(`Deleted ${orig.name}`);
-        });
+        tr.querySelector('.plus1-btn').addEventListener('click', () => { if (orig.paid < orig.total) { orig.paid += 1; commit(`+1 month paid on ${orig.name}`); } });
+        tr.querySelector('.del-btn').addEventListener('click', () => { state.tabbyPlans = state.tabbyPlans.filter(x => x.id !== orig.id); commit(`Deleted ${orig.name}`); });
         tabbyBody.appendChild(tr);
+
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-200 p-3 space-y-2.5';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-slate-900">${escapeHtml(p.name)}</p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(p.who)} · Due ${p.due} · ${escapeHtml(p.salary)}</p>
+            </div>
+            <span class="text-xs font-bold text-indigo-700">${fmt(p.monthly)}/mo</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] bg-slate-50 rounded-lg px-2.5 py-1.5">
+            <span>Paid: <strong>${p.paid}/${p.total}</strong> (${p.left} left)</span>
+            <span class="font-semibold text-amber-700">Rem: ${fmt(p.rem)}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" class="plus1-btn flex-1 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">+1 Month Paid</button>
+            <button type="button" class="del-btn px-3 py-2 rounded-lg bg-rose-50 text-rose-600 text-xs font-medium">Delete</button>
+          </div>
+        `;
+        card.querySelector('.plus1-btn').addEventListener('click', () => { if (orig.paid < orig.total) { orig.paid += 1; commit(`+1 month paid on ${orig.name}`); } });
+        card.querySelector('.del-btn').addEventListener('click', () => { state.tabbyPlans = state.tabbyPlans.filter(x => x.id !== orig.id); commit(`Deleted ${orig.name}`); });
+        tabbyMob.appendChild(card);
       });
 
-      // Sheet 3: PK Committees
+      // Sheet 3: PK Committees (Desktop + Mobile)
       document.getElementById('pkrRateInput').value = state.pkrRate;
       document.getElementById('pkrPerAedLabel').textContent = state.pkrRate > 0 ? (1 / state.pkrRate).toFixed(2) : '0';
       document.getElementById('defaultFeeInput').value = state.defaultFeeAed;
       document.getElementById('pkRemainingCommitment').textContent = fmt(m.pkRemTotal);
       const commBody = document.getElementById('committeesBody');
+      const commMob = document.getElementById('committeesMobile');
       commBody.innerHTML = '';
+      commMob.innerHTML = '';
       m.commActive.forEach(c => {
         const orig = state.committees.find(x => x.id === c.id);
         const tr = document.createElement('tr');
@@ -890,12 +1280,35 @@
         tr.querySelector('.fee-inp').addEventListener('change', e => { orig.fee = e.target.value === '' ? null : Number(e.target.value); commit(`Updated fee for ${orig.name}`); });
         tr.querySelector('.del-btn').addEventListener('click', () => { state.committees = state.committees.filter(x => x.id !== orig.id); commit(`Deleted ${orig.name}`); });
         commBody.appendChild(tr);
+
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-200 p-3 space-y-2';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-slate-900">${escapeHtml(c.name)}</p>
+              <p class="text-[11px] text-slate-500">PKR ${Number(c.pkr).toLocaleString()} · Fee AED ${c.effectiveFee}</p>
+            </div>
+            <span class="text-xs font-bold text-indigo-700">${fmt(c.outflow)}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <label class="text-[11px] text-slate-500">Months Left:
+              <input type="number" value="${c.monthsLeft}" class="left-inp w-16 ml-1 px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" />
+            </label>
+            <button type="button" class="del-btn px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-medium">Delete</button>
+          </div>
+        `;
+        card.querySelector('.left-inp').addEventListener('change', e => { orig.monthsLeft = Number(e.target.value) || 0; commit(`Updated months left for ${orig.name}`); });
+        card.querySelector('.del-btn').addEventListener('click', () => { state.committees = state.committees.filter(x => x.id !== orig.id); commit(`Deleted ${orig.name}`); });
+        commMob.appendChild(card);
       });
 
-      // Sheet 4: Bills
+      // Sheet 4: Bills (Desktop + Mobile)
       document.getElementById('billsSummarySubtitle').textContent = `${state.bills.length} Active Expenses · Total: ${fmt(m.billsTotal)}`;
       const billsBody = document.getElementById('billsBody');
+      const billsMob = document.getElementById('billsMobile');
       billsBody.innerHTML = '';
+      billsMob.innerHTML = '';
       state.bills.forEach(b => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -915,7 +1328,29 @@
         tr.querySelector('.note-inp').addEventListener('change', e => { b.notes = e.target.value; commit(`Updated notes for ${b.name}`); });
         tr.querySelector('.del-btn').addEventListener('click', () => { state.bills = state.bills.filter(x => x.id !== b.id); commit(`Deleted ${b.name}`); });
         billsBody.appendChild(tr);
+
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-200 p-3 space-y-2';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-slate-900">${escapeHtml(b.name)}</p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(b.category)} · Due ${escapeHtml(b.due)} · ${escapeHtml(b.salary)}</p>
+            </div>
+            <button type="button" class="del-btn text-xs text-rose-500 font-medium">Del</button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-400 truncate">${escapeHtml(b.notes || '')}</span>
+            <input type="number" step="0.01" value="${b.amount}" class="amt-inp w-28 text-right px-2.5 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-bold shrink-0" />
+          </div>
+        `;
+        card.querySelector('.amt-inp').addEventListener('change', e => { b.amount = Number(e.target.value) || 0; commit(`Updated ${b.name} to AED ${b.amount}`); });
+        card.querySelector('.del-btn').addEventListener('click', () => { state.bills = state.bills.filter(x => x.id !== b.id); commit(`Deleted ${b.name}`); });
+        billsMob.appendChild(card);
       });
+
+      renderSmartAdvisorAndSimulator(m);
+      renderDueAlertsAndGoalAndDonut(m);
 
       // Activity List
       document.getElementById('activityList').innerHTML = (state.activity || []).map(a => `
@@ -967,30 +1402,403 @@
       return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    // Tab switching
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeTab = btn.dataset.tab;
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        document.getElementById('tab-' + activeTab).classList.remove('hidden');
-        document.querySelectorAll('.tab-btn').forEach(b => {
-          b.className = b === btn
-            ? 'tab-btn px-3.5 py-2.5 text-xs font-semibold border-b-2 border-indigo-600 text-indigo-700 whitespace-nowrap'
-            : 'tab-btn px-3.5 py-2.5 text-xs font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap';
+    function getPriorityScore(item) {
+      const n = (item.name || '').toLowerCase();
+      if (n.includes('buy out loan')) return { tier: 1, label: 'Must Pay (Auto)', reason: 'Auto-deducted bank loan' };
+      if (n.includes('house rent') || n.includes('dewa') || n.includes('addc')) return { tier: 1, label: 'Priority 1 · Essential', reason: 'Housing & utilities' };
+      if (n.includes('childcare') || n.includes('grocery') || n.includes('fuel')) return { tier: 2, label: 'Priority 2 · Family Core', reason: 'Essential family & transport' };
+      if (item.type === 'Tabby/Tamara') return { tier: 3, label: 'Priority 3 · Avoid Late Fees', reason: 'BNPL installment due ' + item.due };
+      if (item.type === 'PK Committee') return { tier: 4, label: 'Priority 4 · Committee', reason: '1st-of-month PK commitment' };
+      if (n.includes('dining') || n.includes('talabat') || n.includes('tabby cards') || n.includes('youtube') || n.includes('smiles') || n.includes('microsoft') || n.includes('google one')) {
+        return { tier: 5, label: 'Flexible / Pause First', reason: 'Discretionary or adjustable spend' };
+      }
+      return { tier: 4, label: 'Priority 4 · Standard Bill', reason: 'Monthly recurring bill' };
+    }
+
+    function renderSmartAdvisorAndSimulator(m) {
+      const pill = document.getElementById('aiStatusPill');
+      const body = document.getElementById('aiAdvisorBody');
+      const unpaid = m.checklist.filter(i => !state.paidMap[i.key]);
+      const prioritized = unpaid.map(i => ({ ...i, prio: getPriorityScore(i) }))
+        .sort((a, b) => a.prio.tier - b.prio.tier || b.amount - a.amount);
+
+      const fIncome = m.baseFareen + m.extraFareen;
+      const hIncome = m.baseHamza + m.extraHamza;
+      const fTotal = m.checklist.filter(i => i.salary === '27th (Fareen)').reduce((s, i) => s + i.amount, 0);
+      const hTotal = m.checklist.filter(i => i.salary === '1st (Hamza)').reduce((s, i) => s + i.amount, 0);
+      const fDiff = fIncome - fTotal;
+      const hDiff = hIncome - hTotal;
+
+      // Soonest finishing EMI
+      const activeEmis = m.tabbyActive.filter(p => p.name.trim() && p.left > 0).sort((a, b) => a.left - b.left);
+      const soonestEmi = activeEmis[0];
+
+      let html = '';
+      if (m.netRemaining < 0) {
+        const deficit = Math.abs(m.netRemaining);
+        pill.textContent = `Minus ${fmt(deficit)}`;
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700';
+
+        const topPayFirst = prioritized.slice(0, 3);
+        const flexibleItems = prioritized.filter(i => i.prio.tier >= 5).slice(0, 3);
+
+        html += `
+          <div class="rounded-xl bg-rose-50 border border-rose-200 p-3 text-rose-900">
+            <strong>Budget Alert:</strong> Your cycle is in minus by <strong>${fmt(deficit)}</strong>. Cover essential &amp; due-date bills first, and trim or delay flexible items below.
+          </div>
+          <div>
+            <p class="font-semibold text-slate-900 mb-1.5">Pay These First (Unpaid Essentials &amp; Due Items):</p>
+            <ul class="space-y-1">
+              ${topPayFirst.length ? topPayFirst.map((it, idx) => `
+                <li class="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                  <span class="truncate"><strong>#${idx + 1} ${escapeHtml(it.name)}</strong> <span class="text-slate-400">(${it.prio.label})</span></span>
+                  <span class="font-semibold shrink-0">${fmtNum(it.amount)}</span>
+                </li>
+              `).join('') : '<li class="text-slate-500">All essential items are marked paid.</li>'}
+            </ul>
+          </div>
+          ${flexibleItems.length ? `
+            <div>
+              <p class="font-semibold text-slate-900 mb-1">Reduce or Delay Last to Fix Minus:</p>
+              <p class="text-[11px] text-slate-600">${flexibleItems.map(f => `${escapeHtml(f.name)} (${fmtNum(f.amount)})`).join(' · ')}</p>
+            </div>
+          ` : ''}
+        `;
+      } else {
+        pill.textContent = m.netRemaining < 500 ? 'Tight Buffer' : 'Healthy';
+        pill.className = m.netRemaining < 500
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700';
+
+        html += `
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-emerald-900">
+            <strong>Cycle On Track:</strong> You have a positive buffer of <strong>${fmt(m.netRemaining)}</strong> this cycle.
+            ${soonestEmi ? ` Soonest EMI to finish: <strong>${escapeHtml(soonestEmi.name)}</strong> (${soonestEmi.left} mo left → frees up <strong>${fmt(soonestEmi.monthly)}/mo</strong>).` : ''}
+          </div>
+          ${prioritized.length ? `
+            <div>
+              <p class="font-semibold text-slate-900 mb-1.5">Recommended Next Payments (Order):</p>
+              <ul class="space-y-1">
+                ${prioritized.slice(0, 3).map((it, idx) => `
+                  <li class="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                    <span class="truncate"><strong>#${idx + 1} ${escapeHtml(it.name)}</strong> <span class="text-slate-400">(${it.prio.reason})</span></span>
+                    <span class="font-semibold shrink-0">${fmtNum(it.amount)}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          ` : '<p class="text-emerald-700 font-medium">All items in this cycle are marked paid!</p>'}
+        `;
+      }
+
+      if (hDiff < 0 || fDiff < 0) {
+        const whoNeg = hDiff < 0 ? `Hamza (1st) is short by ${fmt(Math.abs(hDiff))}` : `Fareen (27th) is short by ${fmt(Math.abs(fDiff))}`;
+        const whoPos = hDiff < 0 ? `Fareen (27th) has +${fmt(fDiff)}` : `Hamza (1st) has +${fmt(hDiff)}`;
+        html += `<p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5"><strong>Account Balance Tip:</strong> ${whoNeg}, while ${whoPos}. Consider moving one flexible bill between accounts.</p>`;
+      }
+
+      body.innerHTML = html;
+
+      // 12-Month New EMI Simulator
+      const simMonthly = Math.max(0, Number(document.getElementById('simEmiMonthly').value) || 0);
+      const simMonths = Math.min(12, Math.max(1, Number(document.getElementById('simEmiMonths').value) || 1));
+      const simStart = Number(document.getElementById('simEmiStart').value) || 1;
+      const simResult = document.getElementById('simEmiResult');
+
+      const simEnd = simStart + simMonths - 1;
+      const baseCum12 = m.projection[m.projection.length - 1]?.cumSavings || 0;
+      let newCum12 = 0;
+      const minusCycles = [];
+      let worstBalance = Infinity;
+      let safeMaxEmi = Infinity;
+
+      m.projection.forEach((p, idx) => {
+        const cNum = idx + 1;
+        const applies = cNum >= simStart && cNum <= simEnd;
+        const newLeft = p.leftOver - (applies ? simMonthly : 0);
+        newCum12 += newLeft;
+        if (applies) {
+          if (p.leftOver < safeMaxEmi) safeMaxEmi = Math.max(0, p.leftOver);
+          if (newLeft < 0) minusCycles.push({ label: `C${cNum}`, bal: newLeft });
+          if (newLeft < worstBalance) worstBalance = newLeft;
+        }
+      });
+      if (safeMaxEmi === Infinity) safeMaxEmi = 0;
+
+      const totalEmiCost = simMonthly * (Math.min(12, simEnd) - simStart + 1);
+      if (minusCycles.length > 0) {
+        simResult.className = 'rounded-xl p-3 text-xs border bg-rose-50 border-rose-200 text-rose-900 space-y-1';
+        simResult.innerHTML = `
+          <p class="font-bold flex items-center gap-1.5">⚠️ Warning: Goes Into Minus!</p>
+          <p>Adding <strong>${fmt(simMonthly)}/mo</strong> for ${simMonths} mo puts <strong>${minusCycles.length} cycle(s)</strong> in minus (${minusCycles.map(c => `${c.label}: ${fmtNum(c.bal)}`).slice(0, 4).join(', ')}${minusCycles.length > 4 ? '...' : ''}).</p>
+          <p class="text-[11px]">Worst month: <strong>${fmt(worstBalance)}</strong> · Safe max new EMI right now: <strong>${fmt(safeMaxEmi)}/mo</strong> · 12-mo savings drops from ${fmt(baseCum12)} to <strong>${fmt(newCum12)}</strong>.</p>
+        `;
+      } else {
+        simResult.className = 'rounded-xl p-3 text-xs border bg-emerald-50 border-emerald-200 text-emerald-900 space-y-1';
+        simResult.innerHTML = `
+          <p class="font-bold">✅ Safe Across All 12 Months</p>
+          <p>All 12 cycles stay positive with <strong>${fmt(simMonthly)}/mo</strong> for ${simMonths} mo.</p>
+          <p class="text-[11px]">12-month savings changes from ${fmt(baseCum12)} to <strong>${fmt(newCum12)}</strong> (-${fmt(totalEmiCost)} total).</p>
+        `;
+      }
+    }
+
+    ['simEmiName', 'simEmiMonthly', 'simEmiMonths', 'simEmiStart'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => renderSmartAdvisorAndSimulator(computeMetrics()));
+      document.getElementById(id).addEventListener('change', () => renderSmartAdvisorAndSimulator(computeMetrics()));
+    });
+
+    document.getElementById('btnAddSimEmi').addEventListener('click', () => {
+      const name = document.getElementById('simEmiName').value.trim() || 'New Tabby Plan';
+      const monthly = Number(document.getElementById('simEmiMonthly').value) || 0;
+      const total = Math.max(1, Number(document.getElementById('simEmiMonths').value) || 4);
+      if (monthly <= 0) { showToast('Enter a monthly amount above 0'); return; }
+      state.tabbyPlans.push({
+        id: 'tb_' + Date.now(),
+        who: activeActor.toUpperCase(),
+        name,
+        due: 15,
+        monthly,
+        paid: 0,
+        total,
+        salary: activeActor === 'Fareen' ? '27th (Fareen)' : '1st (Hamza)'
+      });
+      commit(`Added new EMI: ${name} (${fmt(monthly)}/mo × ${total}m)`);
+      showToast(`Added ${name} to Tabby & Tamara`);
+    });
+
+    const CYCLE_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    function getNextCycleLabel(cur) {
+      const parts = (cur || '27 Dec 2026').split(' ');
+      const mIdx = CYCLE_MONTHS.indexOf(parts[1]);
+      let yr = parseInt(parts[2], 10) || 2026;
+      if (mIdx === -1) return '27 Jan 2027';
+      const nextIdx = (mIdx + 1) % 12;
+      if (nextIdx === 0) yr += 1;
+      return `27 ${CYCLE_MONTHS[nextIdx]} ${yr}`;
+    }
+
+    function ensureCycleOption(label) {
+      const sel = document.getElementById('cycleSelect');
+      if (![...sel.options].some(o => o.value === label)) {
+        const opt = document.createElement('option');
+        opt.value = label;
+        opt.textContent = `${label} → ${getNextCycleLabel(label)}`;
+        sel.appendChild(opt);
+      }
+    }
+
+    function parseDueDay(dueStr) {
+      const m = String(dueStr || '').match(/\d+/);
+      return m ? parseInt(m[0], 10) : null;
+    }
+
+    function renderDueAlertsAndGoalAndDonut(m) {
+      ensureCycleOption(state.cycleStart);
+      document.getElementById('cycleSelect').value = state.cycleStart;
+
+      // Due-Date Alerts (within next 3 days)
+      const todayDay = new Date().getDate();
+      const dueSoon = m.checklist.filter(item => {
+        if (state.paidMap[item.key]) return false;
+        const d = parseDueDay(item.due);
+        if (!d) return false;
+        const diff = (d - todayDay + 31) % 31;
+        return diff >= 0 && diff <= 3;
+      });
+      const alertEl = document.getElementById('dueAlertBanner');
+      if (dueSoon.length > 0) {
+        const totalDue = dueSoon.reduce((s, i) => s + i.amount, 0);
+        alertEl.classList.remove('hidden');
+        alertEl.innerHTML = `
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 font-bold text-[11px]">Due Soon</span>
+            <span><strong>${dueSoon.length} unpaid item(s)</strong> due within 3 days (${dueSoon.slice(0, 3).map(i => `${escapeHtml(i.name)} · Due ${escapeHtml(i.due)}`).join(', ')}${dueSoon.length > 3 ? '...' : ''})</span>
+          </div>
+          <span class="font-bold text-amber-950">${fmt(totalDue)}</span>
+        `;
+      } else {
+        alertEl.classList.add('hidden');
+      }
+
+      // Savings Goal Tracker
+      const goal = Math.max(1, Number(state.savingsGoal) || 30000);
+      const saved = Math.max(0, Number(state.currentSaved) || 0);
+      const proj12 = m.projection[m.projection.length - 1]?.cumSavings || 0;
+      const totalWithProj = saved + proj12;
+      const pct = Math.min(100, Math.round((totalWithProj / goal) * 100));
+      document.getElementById('savingsGoalInput').value = state.savingsGoal ?? 30000;
+      document.getElementById('currentSavedInput').value = state.currentSaved ?? 0;
+      document.getElementById('goalPercentBadge').textContent = `${pct}%`;
+      document.getElementById('savingsGoalBar').style.width = `${pct}%`;
+      document.getElementById('savingsGoalSummary').textContent = `Current (${fmt(saved)}) + 12-cycle projected (${fmt(proj12)}) = ${fmt(totalWithProj)} of ${fmt(goal)} goal.`;
+
+      // Category Spending Donut Chart
+      const donutCtx = document.getElementById('categoryDonutChart');
+      if (donutCtx && typeof Chart !== 'undefined') {
+        const cats = { 'Buy Out Loan': 0, 'Housing & Utilities': 0, 'Transport & Family': 0, 'Lifestyle & Bills': 0, 'Tabby & Tamara': m.tabbyMonthlyTotal, 'PK Committees': m.pkMonthlyTotal };
+        state.bills.filter(b => b.name.trim()).forEach(b => {
+          const amt = Number(b.amount) || 0;
+          const cat = (b.category || '').toLowerCase();
+          if (b.name === 'Buy Out Loan') cats['Buy Out Loan'] += amt;
+          else if (cat.includes('housing') || cat.includes('util')) cats['Housing & Utilities'] += amt;
+          else if (cat.includes('transport') || cat.includes('family') || cat.includes('house')) cats['Transport & Family'] += amt;
+          else cats['Lifestyle & Bills'] += amt;
         });
+        const labels = Object.keys(cats);
+        const vals = Object.values(cats).map(v => Number(v.toFixed(2)));
+        if (categoryDonutChart) {
+          categoryDonutChart.data.labels = labels;
+          categoryDonutChart.data.datasets[0].data = vals;
+          categoryDonutChart.update();
+        } else {
+          categoryDonutChart = new Chart(donutCtx, {
+            type: 'doughnut',
+            data: {
+              labels,
+              datasets: [{
+                data: vals,
+                backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'],
+                borderWidth: 0
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '64%',
+              plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } } }
+            }
+          });
+        }
+      }
+    }
+
+    document.getElementById('savingsGoalInput').addEventListener('change', e => {
+      state.savingsGoal = Number(e.target.value) || 30000;
+      commit(`Updated savings goal to ${fmt(state.savingsGoal)}`);
+    });
+    document.getElementById('currentSavedInput').addEventListener('change', e => {
+      state.currentSaved = Number(e.target.value) || 0;
+      commit(`Updated current saved to ${fmt(state.currentSaved)}`);
+    });
+
+    // Dark Mode Toggle
+    let darkMode = false;
+    try { darkMode = localStorage.getItem('family_budget_dark_v1') === '1'; } catch (e) {}
+    function applyTheme() {
+      document.body.classList.toggle('dark-mode', darkMode);
+      const icon = document.getElementById('themeIcon');
+      if (icon) icon.setAttribute('data-lucide', darkMode ? 'sun' : 'moon');
+      if (window.lucide) window.lucide.createIcons();
+    }
+    applyTheme();
+    document.getElementById('btnToggleTheme').addEventListener('click', () => {
+      darkMode = !darkMode;
+      try { localStorage.setItem('family_budget_dark_v1', darkMode ? '1' : '0'); } catch (e) {}
+      applyTheme();
+    });
+
+    // Fetch Live PKR -> AED Rate
+    document.getElementById('btnFetchPkrRate').addEventListener('click', async () => {
+      const btn = document.getElementById('btnFetchPkrRate');
+      btn.textContent = '...';
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/PKR');
+        const data = await res.json();
+        if (data && data.rates && data.rates.AED) {
+          state.pkrRate = Number(data.rates.AED.toFixed(5));
+          commit(`Fetched live PKR→AED rate: ${state.pkrRate}`);
+          showToast(`Live rate updated: 1 PKR = ${state.pkrRate} AED`);
+        } else {
+          showToast('Could not read live rate');
+        }
+      } catch (e) {
+        showToast('Live rate fetch unavailable offline');
+      } finally {
+        btn.textContent = 'Live Rate';
+      }
+    });
+
+    // Cycle Rollover Modal
+    const rolloverModal = document.getElementById('rolloverModal');
+    document.getElementById('btnNextCycle').addEventListener('click', () => {
+      document.getElementById('nextCyclePreviewLabel').textContent = getNextCycleLabel(state.cycleStart);
+      rolloverModal.classList.remove('hidden');
+    });
+    document.getElementById('btnCancelRollover').addEventListener('click', () => rolloverModal.classList.add('hidden'));
+    rolloverModal.addEventListener('click', e => { if (e.target === rolloverModal) rolloverModal.classList.add('hidden'); });
+    document.getElementById('btnConfirmRollover').addEventListener('click', () => {
+      const nextLabel = getNextCycleLabel(state.cycleStart);
+      ensureCycleOption(nextLabel);
+      state.cycleStart = nextLabel;
+      state.tabbyPlans.forEach(p => { if (p.paid < p.total) p.paid += 1; });
+      state.committees.forEach(c => { if (c.monthsLeft > 0) c.monthsLeft -= 1; });
+      state.paidMap = { b1: true };
+      rolloverModal.classList.add('hidden');
+      commit(`Rolled over to cycle ${nextLabel}`);
+      showToast(`Started ${nextLabel} cycle`);
+    });
+
+    // Export Cycle CSV & Print
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const m = computeMetrics();
+      const rows = [['Type', 'Name', 'Due', 'Salary', 'Amount (AED)', 'Paid']];
+      m.checklist.forEach(i => rows.push([i.type, `"${i.name.replace(/"/g, '""')}"`, i.due, i.salary, i.amount.toFixed(2), state.paidMap[i.key] ? 'Yes' : 'No']));
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = `family-budget-${state.cycleStart.replace(/\s+/g, '-')}.csv`;
+      a.click();
+      moreMenu.classList.add('hidden');
+      showToast('Exported cycle CSV');
+    });
+
+    document.getElementById('btnPrintSummary').addEventListener('click', () => {
+      moreMenu.classList.add('hidden');
+      window.print();
+    });
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + activeTab).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.className = b.dataset.tab === activeTab
+          ? 'tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs whitespace-nowrap transition'
+          : 'tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition';
+      });
+      document.querySelectorAll('.mob-tab-btn').forEach(b => {
+        b.className = b.dataset.tab === activeTab
+          ? 'mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-indigo-600'
+          : 'mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-500';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.tab-btn, .mob-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.layout-opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        layoutPreference = btn.dataset.layout;
+        applyResponsiveLayout();
+        moreMenu.classList.add('hidden');
       });
     });
+
+    window.addEventListener('resize', applyResponsiveLayout);
 
     // Actor switcher
     document.getElementById('btnActorFareen').addEventListener('click', () => {
       activeActor = 'Fareen';
-      document.getElementById('btnActorFareen').className = 'px-2.5 py-1 rounded-md text-xs font-medium transition bg-white text-indigo-700 shadow-sm';
-      document.getElementById('btnActorHamza').className = 'px-2.5 py-1 rounded-md text-xs font-medium transition text-slate-600 hover:text-slate-900';
+      document.getElementById('btnActorFareen').className = 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium transition bg-white text-indigo-700 shadow-sm';
+      document.getElementById('btnActorHamza').className = 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium transition text-slate-600 hover:text-slate-900';
     });
     document.getElementById('btnActorHamza').addEventListener('click', () => {
       activeActor = 'Hamza';
-      document.getElementById('btnActorHamza').className = 'px-2.5 py-1 rounded-md text-xs font-medium transition bg-white text-emerald-700 shadow-sm';
-      document.getElementById('btnActorFareen').className = 'px-2.5 py-1 rounded-md text-xs font-medium transition text-slate-600 hover:text-slate-900';
+      document.getElementById('btnActorHamza').className = 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium transition bg-white text-emerald-700 shadow-sm';
+      document.getElementById('btnActorFareen').className = 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium transition text-slate-600 hover:text-slate-900';
     });
 
     // Controls
@@ -1119,7 +1927,7 @@
             clearInterval(drivePollTimer);
             drivePollTimer = setInterval(pullFromDrive, driveCfg.pollSec * 1000);
             document.getElementById('btnDisconnectDrive').classList.remove('hidden');
-            document.getElementById('syncBadgeText').textContent = 'Drive Synced';
+            document.getElementById('syncBadgeText').textContent = 'Drive';
             showToast('Connected to Google Drive');
           }
         });
@@ -1133,7 +1941,7 @@
       driveToken = null;
       clearInterval(drivePollTimer);
       document.getElementById('btnDisconnectDrive').classList.add('hidden');
-      document.getElementById('syncBadgeText').textContent = 'Live Sync On';
+      document.getElementById('syncBadgeText').textContent = 'Live';
       document.getElementById('driveStatusText').textContent = 'Disconnected';
     });
 
@@ -1177,6 +1985,7 @@
     }
 
     if (window.lucide) window.lucide.createIcons();
+    applyResponsiveLayout();
     renderAll();
   </script>
 </body>
