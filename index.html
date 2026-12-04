@@ -178,6 +178,17 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
 
+    <!-- 1-Tap Partner Drive Reconnect Banner -->
+    <div id="driveQuickBanner" class="hidden rounded-2xl border border-indigo-200 bg-indigo-50/90 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-950">
+      <div class="flex items-center gap-2">
+        <i data-lucide="hard-drive" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+        <span><strong>Google Drive Sync Ready:</strong> Tap once to sign in and start automatic real-time sync with your partner.</span>
+      </div>
+      <button id="btnQuickDriveConnect" type="button" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-xs transition">
+        Connect &amp; Auto-Sync
+      </button>
+    </div>
+
     <!-- TAB 5: SUMMARY, DEBT & CHECKLIST -->
     <section id="tab-summary" class="tab-panel space-y-4 sm:space-y-6">
       <!-- Cycle Bar -->
@@ -676,16 +687,20 @@
           <div>
             <label for="drivePollSec" class="block font-medium text-slate-700 mb-1">Poll Interval</label>
             <select id="drivePollSec" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
-              <option value="3">Every 3s</option>
-              <option value="5" selected>Every 5s</option>
+              <option value="3" selected>Every 3s (Fast)</option>
+              <option value="5">Every 5s</option>
               <option value="10">Every 10s</option>
             </select>
           </div>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <button id="btnConnectDrive" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Authorize &amp; Sync</button>
-          <button id="btnDisconnectDrive" type="button" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Disconnect</button>
+          <button id="btnSyncNow" type="button" class="hidden px-3.5 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Sync Now</button>
+          <button id="btnDisconnectDrive" type="button" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Disconnect</button>
         </div>
+        <button id="btnCopyPartnerLink" type="button" class="hidden w-full px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold transition">
+          Copy Partner Invite Link (Pre-fills Client ID &amp; File ID)
+        </button>
         <p class="text-[11px] text-slate-500 leading-relaxed">
           Host this HTML file on any HTTPS URL (e.g., GitHub Pages), add that origin to your Google Cloud OAuth Client ID, authorize once to create <code>family-budget-sync.json</code>, and share that File ID with your partner.
         </p>
@@ -1889,60 +1904,156 @@
       }
     });
 
-    // Google Drive Integration
+    // Google Drive Continuous Auto-Sync Integration
+    const DRIVE_SESSION_KEY = 'family_budget_drive_session_v1';
+    let driveTokenClient = null;
+    let pushDebounceTimer = null;
+    let isPulling = false;
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlClientId = params.get('clientId');
+      const urlFileId = params.get('fileId');
+      if (urlClientId) {
+        driveCfg.clientId = urlClientId.trim();
+        if (urlFileId) driveCfg.fileId = urlFileId.trim();
+        if (!driveCfg.pollSec) driveCfg.pollSec = 3;
+        localStorage.setItem(DRIVE_KEY, JSON.stringify(driveCfg));
+      }
+    } catch (e) {}
+
+    try {
+      const sess = JSON.parse(sessionStorage.getItem(DRIVE_SESSION_KEY) || 'null');
+      if (sess && sess.token && sess.expiresAt && Date.now() < sess.expiresAt - 60000) {
+        driveToken = sess.token;
+      }
+    } catch (e) {}
+
+    function saveDriveSession(token, expiresInSec) {
+      try {
+        sessionStorage.setItem(DRIVE_SESSION_KEY, JSON.stringify({
+          token,
+          expiresAt: Date.now() + ((Number(expiresInSec) || 3500) * 1000)
+        }));
+      } catch (e) {}
+    }
+
+    function updateDriveUiState() {
+      const connected = !!(driveToken && driveCfg.fileId);
+      document.getElementById('btnDisconnectDrive').classList.toggle('hidden', !connected);
+      document.getElementById('btnSyncNow').classList.toggle('hidden', !connected);
+      document.getElementById('btnCopyPartnerLink').classList.toggle('hidden', !connected);
+      document.getElementById('syncBadgeText').textContent = connected ? 'Drive Sync' : 'Live';
+      const quickBanner = document.getElementById('driveQuickBanner');
+      if (driveCfg.clientId && driveCfg.fileId && !driveToken) {
+        quickBanner.classList.remove('hidden');
+      } else {
+        quickBanner.classList.add('hidden');
+      }
+    }
+
     const driveModal = document.getElementById('driveModal');
     document.getElementById('btnOpenDrive').addEventListener('click', () => {
       document.getElementById('driveClientId').value = driveCfg.clientId || '';
       document.getElementById('driveFileId').value = driveCfg.fileId || '';
-      document.getElementById('drivePollSec').value = String(driveCfg.pollSec || 5);
+      document.getElementById('drivePollSec').value = String(driveCfg.pollSec || 3);
       driveModal.classList.remove('hidden');
     });
     document.getElementById('btnCloseDrive').addEventListener('click', () => driveModal.classList.add('hidden'));
     driveModal.addEventListener('click', e => { if (e.target === driveModal) driveModal.classList.add('hidden'); });
 
-    document.getElementById('btnConnectDrive').addEventListener('click', async () => {
-      const clientId = document.getElementById('driveClientId').value.trim();
-      const fileId = document.getElementById('driveFileId').value.trim();
-      const pollSec = Number(document.getElementById('drivePollSec').value) || 5;
-      if (!clientId) { document.getElementById('driveStatusText').textContent = 'Enter your Google OAuth Client ID first.'; return; }
+    async function ensureGsiLoaded() {
+      if (window.google?.accounts?.oauth2) return;
+      await new Promise((res, rej) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://accounts.google.com/gsi/client';
+        sc.onload = res;
+        sc.onerror = rej;
+        document.head.appendChild(sc);
+      });
+    }
+
+    async function startDriveAuth(promptMode = 'select_account') {
+      const clientId = (document.getElementById('driveClientId').value || driveCfg.clientId || '').trim();
+      const fileId = (document.getElementById('driveFileId').value || driveCfg.fileId || '').trim();
+      const pollSec = Number(document.getElementById('drivePollSec').value || driveCfg.pollSec || 3);
+      if (!clientId) {
+        document.getElementById('driveStatusText').textContent = 'Enter your Google OAuth Client ID first.';
+        return;
+      }
       driveCfg = { clientId, fileId, pollSec };
       try { localStorage.setItem(DRIVE_KEY, JSON.stringify(driveCfg)); } catch (e) {}
-      document.getElementById('driveStatusText').textContent = 'Authorizing...';
+      document.getElementById('driveStatusText').textContent = 'Authorizing with Google...';
+
       try {
-        if (!window.google?.accounts?.oauth2) {
-          await new Promise((res, rej) => {
-            const s = document.createElement('script');
-            s.src = 'https://accounts.google.com/gsi/client';
-            s.onload = res; s.onerror = rej;
-            document.head.appendChild(s);
-          });
-        }
-        const tc = window.google.accounts.oauth2.initTokenClient({
+        await ensureGsiLoaded();
+        driveTokenClient = window.google.accounts.oauth2.initTokenClient({
           client_id: clientId,
           scope: 'https://www.googleapis.com/auth/drive.file',
           callback: async resp => {
-            if (resp.error) { document.getElementById('driveStatusText').textContent = 'Auth error: ' + resp.error; return; }
+            if (resp.error) {
+              document.getElementById('driveStatusText').textContent = 'Auth error: ' + resp.error;
+              return;
+            }
             driveToken = resp.access_token;
-            if (!driveCfg.fileId) await createDriveFile(); else await pullFromDrive();
-            clearInterval(drivePollTimer);
-            drivePollTimer = setInterval(pullFromDrive, driveCfg.pollSec * 1000);
-            document.getElementById('btnDisconnectDrive').classList.remove('hidden');
-            document.getElementById('syncBadgeText').textContent = 'Drive';
-            showToast('Connected to Google Drive');
+            saveDriveSession(driveToken, resp.expires_in);
+            if (!driveCfg.fileId) {
+              await createDriveFile();
+            } else {
+              await pullFromDrive(true);
+            }
+            startDrivePolling();
+            updateDriveUiState();
+            renderAll();
+            showToast('Google Drive auto-sync active');
           }
         });
-        tc.requestAccessToken();
+        driveTokenClient.requestAccessToken({ prompt: promptMode });
       } catch (err) {
         document.getElementById('driveStatusText').textContent = 'Google Sign-In requires hosting on an authorized HTTPS domain.';
       }
+    }
+
+    document.getElementById('btnConnectDrive').addEventListener('click', () => startDriveAuth('select_account'));
+    document.getElementById('btnQuickDriveConnect').addEventListener('click', () => startDriveAuth('select_account'));
+    document.getElementById('btnSyncNow').addEventListener('click', async () => {
+      await pushToDrive();
+      await pullFromDrive(true);
+      showToast('Synced with Google Drive');
+    });
+
+    document.getElementById('btnCopyPartnerLink').addEventListener('click', () => {
+      const base = window.location.href.split('?')[0].split('#')[0];
+      const url = `${base}?clientId=${encodeURIComponent(driveCfg.clientId)}&fileId=${encodeURIComponent(driveCfg.fileId)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      showToast('Partner invite link copied!');
     });
 
     document.getElementById('btnDisconnectDrive').addEventListener('click', () => {
       driveToken = null;
+      try { sessionStorage.removeItem(DRIVE_SESSION_KEY); } catch (e) {}
       clearInterval(drivePollTimer);
-      document.getElementById('btnDisconnectDrive').classList.add('hidden');
-      document.getElementById('syncBadgeText').textContent = 'Live';
+      updateDriveUiState();
       document.getElementById('driveStatusText').textContent = 'Disconnected';
+      renderAll();
+    });
+
+    function startDrivePolling() {
+      clearInterval(drivePollTimer);
+      const ms = Math.max(3, Number(driveCfg.pollSec) || 3) * 1000;
+      drivePollTimer = setInterval(() => {
+        if (driveToken && driveCfg.fileId && document.visibilityState !== 'hidden') {
+          pullFromDrive(false);
+        }
+      }, ms);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && driveToken && driveCfg.fileId) {
+        pullFromDrive(false);
+      }
     });
 
     async function createDriveFile() {
@@ -1959,30 +2070,75 @@
           document.getElementById('driveFileId').value = d.id;
           try { localStorage.setItem(DRIVE_KEY, JSON.stringify(driveCfg)); } catch (e) {}
           document.getElementById('driveStatusText').textContent = `Connected! File ID: ${d.id}`;
+        } else {
+          document.getElementById('driveStatusText').textContent = 'Could not create Drive file.';
         }
-      } catch (e) {}
+      } catch (e) {
+        document.getElementById('driveStatusText').textContent = 'Network error creating Drive file.';
+      }
     }
 
     async function pushToDrive() {
       if (!driveToken || !driveCfg.fileId) return;
-      try {
-        await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(driveCfg.fileId)}?uploadType=media`, {
-          method: 'PATCH', headers: { Authorization: `Bearer ${driveToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify(state)
-        });
-      } catch (e) {}
+      clearTimeout(pushDebounceTimer);
+      pushDebounceTimer = setTimeout(async () => {
+        try {
+          const r = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(driveCfg.fileId)}?uploadType=media`, {
+            method: 'PATCH',
+            headers: { Authorization: `Bearer ${driveToken}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(state)
+          });
+          if (r.status === 401 && driveTokenClient) {
+            driveTokenClient.requestAccessToken({ prompt: '' });
+          } else if (r.ok) {
+            document.getElementById('driveStatusText').textContent = `Connected & synced (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`;
+          } else if (r.status === 403 || r.status === 404) {
+            document.getElementById('driveStatusText').textContent = 'Cannot write to Drive file — make sure it is shared as Editor.';
+          }
+        } catch (e) {}
+      }, 350);
     }
 
-    async function pullFromDrive() {
-      if (!driveToken || !driveCfg.fileId) return;
+    async function pullFromDrive(forceUpdate = false) {
+      if (!driveToken || !driveCfg.fileId || isPulling) return;
+      isPulling = true;
       try {
-        const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveCfg.fileId)}?alt=media`, {
-          headers: { Authorization: `Bearer ${driveToken}` }
+        const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveCfg.fileId)}?alt=media&_t=${Date.now()}`, {
+          headers: { Authorization: `Bearer ${driveToken}` },
+          cache: 'no-store'
         });
-        if (!r.ok) return;
+        if (r.status === 401 && driveTokenClient) {
+          driveTokenClient.requestAccessToken({ prompt: '' });
+          return;
+        }
+        if (!r.ok) {
+          if (r.status === 403 || r.status === 404) {
+            document.getElementById('driveStatusText').textContent = 'Drive file not accessible — check sharing permissions.';
+          }
+          return;
+        }
         const inc = await r.json();
-        if (inc && (inc.version || 0) > (state.version || 0)) { state = inc; renderAll(); }
-      } catch (e) {}
+        if (inc && inc.salaries) {
+          const incTime = new Date(inc.lastSynced || 0).getTime();
+          const curTime = new Date(state.lastSynced || 0).getTime();
+          if (forceUpdate || incTime > curTime || (inc.version || 0) > (state.version || 0)) {
+            state = inc;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            renderAll();
+          }
+          document.getElementById('driveStatusText').textContent = `Auto-syncing every ${driveCfg.pollSec || 3}s · Last checked ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+        }
+      } catch (e) {
+      } finally {
+        isPulling = false;
+      }
     }
+
+    if (driveToken && driveCfg.fileId) {
+      startDrivePolling();
+      pullFromDrive(true);
+    }
+    updateDriveUiState();
 
     if (window.lucide) window.lucide.createIcons();
     applyResponsiveLayout();
