@@ -115,6 +115,11 @@
           <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
         </button>
 
+        <button id="btnHeaderSync" type="button" title="Save &amp; Sync to Google Drive" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+          <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Save to Drive</span>
+        </button>
+
         <button id="btnOpenDrive" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
           <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Google Drive</span>
@@ -196,6 +201,7 @@
         <div class="flex items-center gap-2 sm:gap-3 flex-wrap w-full sm:w-auto">
           <label for="cycleSelect" class="text-xs font-semibold text-slate-600">Cycle:</label>
           <select id="cycleSelect" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-amber-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="27 Nov 2026">27 Nov 2026 → 27 Dec 2026</option>
             <option value="27 Dec 2026">27 Dec 2026 → 27 Jan 2027</option>
             <option value="27 Jan 2027">27 Jan 2027 → 27 Feb 2027</option>
             <option value="27 Feb 2027">27 Feb 2027 → 27 Mar 2027</option>
@@ -224,7 +230,7 @@
             <span class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i></span>
           </div>
           <p id="kpiIncome" class="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 mt-2">AED 0.00</p>
-          <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1 truncate">Fareen 27th + Hamza 1st</p>
+          <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1 leading-tight">Fareen 27th + Hamza 1st</p>
         </div>
         <div class="glass-card rounded-2xl border border-slate-200/80 p-4 sm:p-5 transition hover:-translate-y-0.5">
           <div class="flex items-center justify-between">
@@ -232,7 +238,7 @@
             <span class="w-7 h-7 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>
           </div>
           <p id="kpiOutflows" class="text-lg sm:text-2xl font-bold tracking-tight text-rose-600 mt-2">AED 0.00</p>
-          <p id="kpiOutflowSplit" class="text-[10px] sm:text-[11px] text-slate-400 mt-1 truncate">Bills + EMIs + PK</p>
+          <p id="kpiOutflowSplit" class="text-[10px] sm:text-[11px] text-slate-400 mt-1 leading-tight">Bills + EMIs + PK</p>
         </div>
         <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-4 sm:p-5 shadow-lg shadow-indigo-950/15 transition hover:-translate-y-0.5">
           <div class="flex items-center justify-between">
@@ -248,7 +254,7 @@
             <span class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="layers" class="w-3.5 h-3.5"></i></span>
           </div>
           <p id="kpiTotalDebt" class="text-lg sm:text-2xl font-bold tracking-tight text-amber-600 mt-2">AED 0.00</p>
-          <p id="kpiDebtBreakdown" class="text-[10px] sm:text-[11px] text-slate-400 mt-1 truncate">Tabby/Tamara + PK</p>
+          <p id="kpiDebtBreakdown" class="text-[10px] sm:text-[11px] text-slate-400 mt-1 leading-tight">Tabby/Tamara + PK</p>
         </div>
       </div>
 
@@ -500,6 +506,21 @@
         </div>
       </div>
 
+      <!-- Bulk Payoff Planner (AED 9,500 Lump-Sum Strategies) -->
+      <div class="glass-card rounded-2xl border border-slate-200/80 overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-emerald-50 to-indigo-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xs sm:text-sm font-bold text-slate-900">Bulk Payoff Planner (When Lump-Sum Arrives)</h2>
+            <p class="text-[11px] text-slate-500">Compare Strategy 1 vs Strategy 2 across all 34 Tabby &amp; Tamara orders</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="bulkBudgetInput" class="text-xs font-medium text-slate-600">Lump Sum (AED):</label>
+            <input id="bulkBudgetInput" type="number" step="100" value="9500" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-bold text-right" />
+          </div>
+        </div>
+        <div id="bulkStrategiesGrid" class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+      </div>
+
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -737,12 +758,12 @@
   <div id="toast" class="hidden fixed bottom-20 sm:bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
-    const STORAGE_KEY = 'family_budget_27to27_v1';
+    const STORAGE_KEY = 'family_budget_27to27_v2';
     const DRIVE_KEY = 'family_budget_drive_cfg_v1';
     const CHANNEL_NAME = 'family_budget_sync_channel';
 
     const INITIAL_DATA = {
-      cycleStart: '27 Dec 2026',
+      cycleStart: '27 Nov 2026',
       pkrRate: 0.01329,
       defaultFeeAed: 15,
       savingsGoal: 30000,
@@ -754,14 +775,347 @@
         { id: 'ex3', who: 'FAREEN', source: 'Fareen Extra / Bonus Income', when: '27th', type: 'Bonus', amount: 0 }
       ],
       tabbyPlans: [
-        { id: 'tb1', who: 'FAREEN', name: 'Tamara — ELEGANT HOOPOE', due: 29, monthly: 287, paid: 1, total: 9, salary: '27th (Fareen)' },
-        { id: 'tb2', who: 'HAMZA', name: 'Tamara — DYSON', due: 31, monthly: 339, paid: 2, total: 9, salary: '27th (Fareen)' },
-        { id: 'tb3', who: 'FAREEN', name: 'Tabby — NAMSHI', due: 7, monthly: 48.12, paid: 1, total: 6, salary: '1st (Hamza)' },
-        { id: 'tb4', who: 'HAMZA', name: 'Tabby — ELEGANT HOOPOE', due: 11, monthly: 177.6, paid: 2, total: 12, salary: '1st (Hamza)' },
-        { id: 'tb5', who: 'FAREEN', name: 'Tabby — DYSON', due: 22, monthly: 263.16, paid: 1, total: 12, salary: '27th (Fareen)' },
-        { id: 'tb6', who: 'FAREEN', name: 'Tabby — CENTERPOINT', due: 23, monthly: 52.6, paid: 1, total: 8, salary: '27th (Fareen)' },
-        { id: 'tb7', who: 'FAREEN', name: 'Tabby — EROS', due: 26, monthly: 451.33, paid: 5, total: 12, salary: '27th (Fareen)' }
-      ],
+        {
+                "id": "tb_1",
+                "who": "HAMZA",
+                "name": "Tabby \u2014 ELEGANT HOOPOE",
+                "due": 11,
+                "monthly": 177.6,
+                "paid": 2,
+                "total": 12,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tb_2",
+                "who": "HAMZA",
+                "name": "Tabby \u2014 NOON",
+                "due": 6,
+                "monthly": 95.37,
+                "paid": 5,
+                "total": 6,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tb_3",
+                "who": "HAMZA",
+                "name": "Tabby \u2014 AMAZON",
+                "due": 20,
+                "monthly": 59.5,
+                "paid": 1,
+                "total": 4,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tb_4",
+                "who": "HAMZA",
+                "name": "Tabby \u2014 SHIEN",
+                "due": 25,
+                "monthly": 35.44,
+                "paid": 2,
+                "total": 4,
+                "salary": "27th (Fareen)"
+        },
+        {
+                "id": "tb_5",
+                "who": "HAMZA",
+                "name": "Tabby \u2014 TEMU",
+                "due": 25,
+                "monthly": 17.58,
+                "paid": 2,
+                "total": 4,
+                "salary": "27th (Fareen)"
+        },
+        {
+                "id": "tb_6",
+                "who": "HAMZA",
+                "name": "Tabby \u2014 TEMU",
+                "due": 25,
+                "monthly": 22.84,
+                "paid": 2,
+                "total": 4,
+                "salary": "27th (Fareen)"
+        },
+        {
+                "id": "tb_7",
+                "who": "HAMZA",
+                "name": "Tabby \u2014 LULU",
+                "due": 27,
+                "monthly": 62.54,
+                "paid": 4,
+                "total": 8,
+                "salary": "27th (Fareen)"
+        },
+        {
+                "id": "tb_8",
+                "who": "HAMZA",
+                "name": "Tabby \u2014 NOON",
+                "due": 27,
+                "monthly": 204.08,
+                "paid": 3,
+                "total": 4,
+                "salary": "27th (Fareen)"
+        },
+        {
+                "id": "tb_9",
+                "who": "HAMZA",
+                "name": "Tabby \u2014 MAKE MY TRIP",
+                "due": 3,
+                "monthly": 119.06,
+                "paid": 5,
+                "total": 6,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tb_10",
+                "who": "HAMZA",
+                "name": "Tabby \u2014 NOON",
+                "due": 5,
+                "monthly": 40.5,
+                "paid": 4,
+                "total": 6,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tb_11",
+                "who": "FAREEN",
+                "name": "Tabby \u2014 NAMSHI",
+                "due": 7,
+                "monthly": 48.12,
+                "paid": 1,
+                "total": 6,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tb_12",
+                "who": "FAREEN",
+                "name": "Tabby \u2014 CROCS",
+                "due": 13,
+                "monthly": 49.75,
+                "paid": 3,
+                "total": 4,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tb_13",
+                "who": "FAREEN",
+                "name": "Tabby \u2014 AMAZON",
+                "due": 15,
+                "monthly": 96.53,
+                "paid": 5,
+                "total": 8,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tb_14",
+                "who": "FAREEN",
+                "name": "Tabby \u2014 LULU",
+                "due": 15,
+                "monthly": 65.25,
+                "paid": 1,
+                "total": 4,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tb_15",
+                "who": "FAREEN",
+                "name": "Tabby \u2014 DYSON",
+                "due": 22,
+                "monthly": 263.16,
+                "paid": 1,
+                "total": 12,
+                "salary": "27th (Fareen)"
+        },
+        {
+                "id": "tb_16",
+                "who": "FAREEN",
+                "name": "Tabby \u2014 CENTERPOINT",
+                "due": 23,
+                "monthly": 52.6,
+                "paid": 1,
+                "total": 8,
+                "salary": "27th (Fareen)"
+        },
+        {
+                "id": "tb_17",
+                "who": "FAREEN",
+                "name": "Tabby \u2014 BE BODYWISE",
+                "due": 25,
+                "monthly": 46.75,
+                "paid": 2,
+                "total": 4,
+                "salary": "27th (Fareen)"
+        },
+        {
+                "id": "tb_18",
+                "who": "FAREEN",
+                "name": "Tabby \u2014 EROS",
+                "due": 26,
+                "monthly": 451.33,
+                "paid": 5,
+                "total": 12,
+                "salary": "27th (Fareen)"
+        },
+        {
+                "id": "tb_19",
+                "who": "FAREEN",
+                "name": "Tabby \u2014 SS RUWAIS",
+                "due": 30,
+                "monthly": 61.08,
+                "paid": 1,
+                "total": 6,
+                "salary": "27th (Fareen)"
+        },
+        {
+                "id": "tb_20",
+                "who": "FAREEN",
+                "name": "Tabby \u2014 AIR ARABIA",
+                "due": 3,
+                "monthly": 757.49,
+                "paid": 3,
+                "total": 8,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tm_21",
+                "who": "HAMZA",
+                "name": "Tamara \u2014 NOON",
+                "due": 15,
+                "monthly": 78.25,
+                "paid": 1,
+                "total": 4,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tm_22",
+                "who": "HAMZA",
+                "name": "Tamara \u2014 DYSON",
+                "due": 31,
+                "monthly": 339.0,
+                "paid": 2,
+                "total": 9,
+                "salary": "27th (Fareen)"
+        },
+        {
+                "id": "tm_23",
+                "who": "HAMZA",
+                "name": "Tamara \u2014 NOON",
+                "due": 29,
+                "monthly": 202.0,
+                "paid": 1,
+                "total": 6,
+                "salary": "27th (Fareen)"
+        },
+        {
+                "id": "tm_24",
+                "who": "FAREEN",
+                "name": "Tamara \u2014 TRENDYOL",
+                "due": 7,
+                "monthly": 3.23,
+                "paid": 2,
+                "total": 4,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tm_25",
+                "who": "FAREEN",
+                "name": "Tamara \u2014 LANDMARK ONLINE",
+                "due": 7,
+                "monthly": 61.25,
+                "paid": 1,
+                "total": 4,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tm_26",
+                "who": "FAREEN",
+                "name": "Tamara \u2014 NOON",
+                "due": 9,
+                "monthly": 51.03,
+                "paid": 1,
+                "total": 4,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tm_27",
+                "who": "FAREEN",
+                "name": "Tamara \u2014 AMAZON",
+                "due": 9,
+                "monthly": 54.41,
+                "paid": 1,
+                "total": 4,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tm_28",
+                "who": "FAREEN",
+                "name": "Tamara \u2014 NOON",
+                "due": 11,
+                "monthly": 59.23,
+                "paid": 1,
+                "total": 4,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tm_29",
+                "who": "FAREEN",
+                "name": "Tamara \u2014 AMAZON",
+                "due": 15,
+                "monthly": 30.55,
+                "paid": 1,
+                "total": 4,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tm_30",
+                "who": "FAREEN",
+                "name": "Tamara \u2014 AMAZON",
+                "due": 21,
+                "monthly": 45.16,
+                "paid": 1,
+                "total": 4,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tm_31",
+                "who": "FAREEN",
+                "name": "Tamara \u2014 NOON",
+                "due": 25,
+                "monthly": 39.53,
+                "paid": 2,
+                "total": 4,
+                "salary": "27th (Fareen)"
+        },
+        {
+                "id": "tm_32",
+                "who": "FAREEN",
+                "name": "Tamara \u2014 SHIEN",
+                "due": 7,
+                "monthly": 134.0,
+                "paid": 2,
+                "total": 6,
+                "salary": "1st (Hamza)"
+        },
+        {
+                "id": "tm_33",
+                "who": "FAREEN",
+                "name": "Tamara \u2014 ELEGANT HOOPOE",
+                "due": 29,
+                "monthly": 287.0,
+                "paid": 1,
+                "total": 9,
+                "salary": "27th (Fareen)"
+        },
+        {
+                "id": "tm_34",
+                "who": "FAREEN",
+                "name": "Tamara \u2014 FIRST CRY",
+                "due": 2,
+                "monthly": 53.52,
+                "paid": 2,
+                "total": 6,
+                "salary": "1st (Hamza)"
+        }
+],
       committees: [
         { id: 'pk1', name: 'Aunty Committee - 1', pkr: 40000, totalMos: 8, monthsLeft: 3, fee: 15 },
         { id: 'pk2', name: 'Aunty Committee - 2', pkr: 60000, totalMos: 16, monthsLeft: 8, fee: 15 },
@@ -788,8 +1142,8 @@
         { id: 'b16', category: 'Subscription', name: 'Smiles / Smart Membership', due: 'Monthly', amount: 19, salary: '1st (Hamza)', notes: 'Loyalty membership' }
       ],
       paidMap: { b1: true },
-      version: 1,
-      lastSynced: new Date().toISOString(),
+      version: 0,
+      lastSynced: '2026-01-01T00:00:00.000Z',
       activity: [
         { actor: 'System', action: 'Loaded 5-sheet family budget (27th–27th cycle)', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
       ]
@@ -965,12 +1319,15 @@
         }))
       ];
 
-      const cycleLabels = [
-        '27 Dec – 27 Jan (C1)', '27 Jan – 27 Feb (C2)', '27 Feb – 27 Mar (C3)',
-        '27 Mar – 27 Apr (C4)', '27 Apr – 27 May (C5)', '27 May – 27 Jun (C6)',
-        '27 Jun – 27 Jul (C7)', '27 Jul – 27 Aug (C8)', '27 Aug – 27 Sep (C9)',
-        '27 Sep – 27 Oct (C10)', '27 Oct – 27 Nov (C11)', '27 Nov – 27 Dec (C12)'
-      ];
+      const mNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const startParts = (state.cycleStart || '27 Nov 2026').split(' ');
+      let startM = mNames.indexOf(startParts[1]);
+      if (startM === -1) startM = 10;
+      const cycleLabels = Array.from({ length: 12 }, (_, idx) => {
+        const m1 = mNames[(startM + idx) % 12];
+        const m2 = mNames[(startM + idx + 1) % 12];
+        return `27 ${m1} – 27 ${m2} (C${idx + 1})`;
+      });
       let cumSavings = 0;
       const projection = cycleLabels.map((label, idx) => {
         const cNum = idx + 1;
@@ -1053,18 +1410,22 @@
       `;
 
       document.getElementById('bankTrackerMobile').innerHTML = [
-        { title: 'Fareen (27th)', color: 'text-indigo-700', inc: fIncome, bills: fTotal, paid: fPaid },
-        { title: 'Hamza (1st)', color: 'text-emerald-700', inc: hIncome, bills: hTotal, paid: hPaid }
+        { title: '1st Salary: Fareen (27th)', color: 'text-indigo-700', inc: fIncome, loan: 0, bills: fTotal, paid: fPaid },
+        { title: '2nd Salary: Hamza (1st)', color: 'text-emerald-700', inc: hIncome, loan: m.buyOutLoan, bills: hTotal, paid: hPaid },
+        { title: 'COMBINED CYCLE TOTAL', color: 'text-slate-900', inc: fIncome + hIncome, loan: m.buyOutLoan, bills: fTotal + hTotal, paid: fPaid + hPaid }
       ].map(a => `
         <div class="rounded-xl border border-slate-200 p-3 bg-slate-50/50">
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold ${a.color}">${a.title}</span>
-            <span class="text-xs font-bold text-slate-900">Cash Left: ${fmt(a.inc - a.paid)}</span>
+            <span class="text-xs font-bold text-slate-900">Left: ${fmt(a.inc - a.paid)}</span>
           </div>
           <div class="grid grid-cols-3 gap-2 text-[11px]">
             <div><span class="text-slate-400 block">Income</span><strong>${fmtNum(a.inc)}</strong></div>
+            <div><span class="text-slate-400 block">Auto-Loan</span><strong>${fmtNum(a.loan)}</strong></div>
+            <div><span class="text-slate-400 block">Total Bills</span><strong>${fmtNum(a.bills)}</strong></div>
             <div><span class="text-slate-400 block">Paid</span><strong class="text-emerald-600">${fmtNum(a.paid)}</strong></div>
             <div><span class="text-slate-400 block">Unpaid</span><strong class="text-amber-600">${fmtNum(a.bills - a.paid)}</strong></div>
+            <div><span class="text-slate-400 block">Cash Left</span><strong>${fmtNum(a.inc - a.paid)}</strong></div>
           </div>
         </div>
       `).join('');
@@ -1247,14 +1608,14 @@
         card.className = 'rounded-xl border border-slate-200 p-3 space-y-2.5';
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2">
-            <div>
-              <p class="text-xs font-bold text-slate-900">${escapeHtml(p.name)}</p>
-              <p class="text-[11px] text-slate-500">${escapeHtml(p.who)} · Due ${p.due} · ${escapeHtml(p.salary)}</p>
+            <div class="flex-1 min-w-0">
+              <input type="text" value="${escapeHtml(p.name)}" class="name-inp w-full px-2 py-1 rounded border border-slate-200 bg-amber-50 text-xs font-bold text-slate-900" />
+              <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(p.who)} · Due ${p.due} · ${escapeHtml(p.salary)}</p>
             </div>
-            <span class="text-xs font-bold text-indigo-700">${fmt(p.monthly)}/mo</span>
+            <input type="number" step="0.01" value="${p.monthly}" class="mon-inp w-20 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 text-xs font-bold text-indigo-700 shrink-0" />
           </div>
           <div class="flex items-center justify-between text-[11px] bg-slate-50 rounded-lg px-2.5 py-1.5">
-            <span>Paid: <strong>${p.paid}/${p.total}</strong> (${p.left} left)</span>
+            <span>Paid: <input type="number" value="${p.paid}" class="paid-inp w-10 text-center rounded border border-slate-200 bg-white" /> / <input type="number" value="${p.total}" class="tot-inp w-10 text-center rounded border border-slate-200 bg-white" /> (${p.left} left)</span>
             <span class="font-semibold text-amber-700">Rem: ${fmt(p.rem)}</span>
           </div>
           <div class="flex items-center justify-between gap-2">
@@ -1262,6 +1623,10 @@
             <button type="button" class="del-btn px-3 py-2 rounded-lg bg-rose-50 text-rose-600 text-xs font-medium">Delete</button>
           </div>
         `;
+        card.querySelector('.name-inp').addEventListener('change', e => { orig.name = e.target.value; commit(`Renamed plan to ${orig.name}`); });
+        card.querySelector('.mon-inp').addEventListener('change', e => { orig.monthly = Number(e.target.value) || 0; commit(`Updated monthly EMI for ${orig.name}`); });
+        card.querySelector('.paid-inp').addEventListener('change', e => { orig.paid = Number(e.target.value) || 0; commit(`Updated paid months for ${orig.name}`); });
+        card.querySelector('.tot-inp').addEventListener('change', e => { orig.total = Number(e.target.value) || 1; commit(`Updated total months for ${orig.name}`); });
         card.querySelector('.plus1-btn').addEventListener('click', () => { if (orig.paid < orig.total) { orig.paid += 1; commit(`+1 month paid on ${orig.name}`); } });
         card.querySelector('.del-btn').addEventListener('click', () => { state.tabbyPlans = state.tabbyPlans.filter(x => x.id !== orig.id); commit(`Deleted ${orig.name}`); });
         tabbyMob.appendChild(card);
@@ -1355,7 +1720,7 @@
             <button type="button" class="del-btn text-xs text-rose-500 font-medium">Del</button>
           </div>
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] text-slate-400 truncate">${escapeHtml(b.notes || '')}</span>
+            <span class="text-[11px] text-slate-500 leading-tight">${escapeHtml(b.notes || '')}</span>
             <input type="number" step="0.01" value="${b.amount}" class="amt-inp w-28 text-right px-2.5 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-bold shrink-0" />
           </div>
         `;
@@ -1366,6 +1731,7 @@
 
       renderSmartAdvisorAndSimulator(m);
       renderDueAlertsAndGoalAndDonut(m);
+      renderBulkPayoffPlanner(m);
 
       // Activity List
       document.getElementById('activityList').innerHTML = (state.activity || []).map(a => `
@@ -1581,6 +1947,95 @@
       commit(`Added new EMI: ${name} (${fmt(monthly)}/mo × ${total}m)`);
       showToast(`Added ${name} to Tabby & Tamara`);
     });
+
+    function computeBulkStrategy(activePlans, budget, skipShort) {
+      let candidates = activePlans.filter(p => p.name.trim() && p.left > 0 && p.rem > 0);
+      if (skipShort) candidates = candidates.filter(p => p.left >= 3);
+      // Sort by highest monthly EMI saved per AED spent (then highest monthly EMI)
+      candidates.sort((a, b) => (b.monthly / b.rem) - (a.monthly / a.rem) || b.monthly - a.monthly);
+
+      let spent = 0;
+      let freedMonthly = 0;
+      const picked = [];
+      for (const p of candidates) {
+        if (spent + p.rem <= budget + 0.01) {
+          spent += p.rem;
+          freedMonthly += p.monthly;
+          picked.push(p);
+        }
+      }
+      return { picked, spent, leftCash: Math.max(0, budget - spent), freedMonthly };
+    }
+
+    function renderBulkPayoffPlanner(m) {
+      const budgetInput = document.getElementById('bulkBudgetInput');
+      const grid = document.getElementById('bulkStrategiesGrid');
+      if (!budgetInput || !grid) return;
+      const budget = Math.max(0, Number(budgetInput.value) || 9500);
+      const s1 = computeBulkStrategy(m.tabbyActive, budget, false);
+      const s2 = computeBulkStrategy(m.tabbyActive, budget, true);
+
+      const cards = [
+        {
+          id: 's1',
+          title: 'Strategy 1: Max Immediate Drop',
+          subtitle: 'Clears highest monthly-impact orders first (including 1–2 mo)',
+          badgeClass: 'bg-indigo-100 text-indigo-700',
+          btnClass: 'bg-indigo-600 hover:bg-indigo-700',
+          data: s1
+        },
+        {
+          id: 's2',
+          title: 'Strategy 2: Sustained Relief',
+          subtitle: 'Skips 1–2 mo orders (they finish soon) & clears 3+ mo orders',
+          badgeClass: 'bg-emerald-100 text-emerald-700',
+          btnClass: 'bg-emerald-600 hover:bg-emerald-700',
+          data: s2
+        }
+      ];
+
+      grid.innerHTML = '';
+      cards.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3';
+        div.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-xs sm:text-sm font-bold text-slate-900">${c.title}</h3>
+                <p class="text-[11px] text-slate-500">${c.subtitle}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${c.badgeClass}">${c.data.picked.length} Orders</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-2.5 text-[11px]">
+              <div><span class="text-slate-400 block">Cash Used</span><strong class="text-slate-900">${fmtNum(c.data.spent)}</strong></div>
+              <div><span class="text-slate-400 block">Cash Left</span><strong class="text-slate-700">${fmtNum(c.data.leftCash)}</strong></div>
+              <div><span class="text-slate-400 block">EMI Freed/mo</span><strong class="text-emerald-600">+${fmtNum(c.data.freedMonthly)}</strong></div>
+            </div>
+            <ul class="max-h-40 overflow-y-auto custom-scroll divide-y divide-slate-100 text-[11px] border border-slate-100 rounded-lg px-2.5">
+              ${c.data.picked.length ? c.data.picked.map(p => `
+                <li class="py-1.5 flex items-center justify-between gap-2">
+                  <span class="truncate"><strong>${escapeHtml(p.name)}</strong> <span class="text-slate-400">(${escapeHtml(p.who)} · ${p.left}m)</span></span>
+                  <span class="font-semibold shrink-0">${fmtNum(p.rem)}</span>
+                </li>
+              `).join('') : '<li class="py-2 text-slate-400">No active orders fit this budget.</li>'}
+            </ul>
+          </div>
+          <button type="button" class="apply-bulk-btn w-full py-2 rounded-xl text-white text-xs font-semibold transition ${c.btnClass}" ${c.data.picked.length ? '' : 'disabled'}>
+            Apply &amp; Mark ${c.data.picked.length} Orders Paid (${fmt(c.data.spent)})
+          </button>
+        `;
+        div.querySelector('.apply-bulk-btn').addEventListener('click', () => {
+          const ids = new Set(c.data.picked.map(x => x.id));
+          state.tabbyPlans.forEach(p => { if (ids.has(p.id)) p.paid = p.total; });
+          commit(`Applied ${c.title}: cleared ${c.data.picked.length} orders (${fmt(c.data.spent)})`);
+          showToast(`Cleared ${c.data.picked.length} orders! Freed ${fmt(c.data.freedMonthly)}/mo`);
+        });
+        grid.appendChild(div);
+      });
+    }
+
+    document.getElementById('bulkBudgetInput').addEventListener('input', () => renderBulkPayoffPlanner(computeMetrics()));
 
     const CYCLE_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     function getNextCycleLabel(cur) {
@@ -1989,7 +2444,7 @@
         await ensureGsiLoaded();
         driveTokenClient = window.google.accounts.oauth2.initTokenClient({
           client_id: clientId,
-          scope: 'https://www.googleapis.com/auth/drive.file',
+          scope: 'https://www.googleapis.com/auth/drive',
           callback: async resp => {
             if (resp.error) {
               document.getElementById('driveStatusText').textContent = 'Auth error: ' + resp.error;
@@ -2016,11 +2471,27 @@
 
     document.getElementById('btnConnectDrive').addEventListener('click', () => startDriveAuth('select_account'));
     document.getElementById('btnQuickDriveConnect').addEventListener('click', () => startDriveAuth('select_account'));
-    document.getElementById('btnSyncNow').addEventListener('click', async () => {
-      await pushToDrive();
-      await pullFromDrive(true);
-      showToast('Synced with Google Drive');
-    });
+    async function manualSaveAndSync() {
+      if (!driveToken || !driveCfg.fileId) {
+        if (driveCfg.clientId && driveCfg.fileId) {
+          await startDriveAuth('select_account');
+        } else {
+          document.getElementById('btnOpenDrive').click();
+          showToast('Connect Google Drive first');
+        }
+        return;
+      }
+      showToast('Saving to Google Drive...');
+      const ok = await pushToDrive(true);
+      if (ok) {
+        showToast('Saved & synced to Google Drive!');
+      } else {
+        showToast('Save failed — check Drive connection');
+      }
+    }
+
+    document.getElementById('btnHeaderSync').addEventListener('click', manualSaveAndSync);
+    document.getElementById('btnSyncNow').addEventListener('click', manualSaveAndSync);
 
     document.getElementById('btnCopyPartnerLink').addEventListener('click', () => {
       const base = window.location.href.split('?')[0].split('#')[0];
@@ -2078,25 +2549,36 @@
       }
     }
 
-    async function pushToDrive() {
-      if (!driveToken || !driveCfg.fileId) return;
+    async function executePushToDrive() {
+      if (!driveToken || !driveCfg.fileId) return false;
+      try {
+        const r = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(driveCfg.fileId)}?uploadType=media`, {
+          method: 'PATCH',
+          headers: { Authorization: `Bearer ${driveToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+        if (r.status === 401 && driveTokenClient) {
+          driveTokenClient.requestAccessToken({ prompt: '' });
+          return false;
+        } else if (r.ok) {
+          document.getElementById('driveStatusText').textContent = `Saved & synced (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`;
+          return true;
+        } else if (r.status === 403 || r.status === 404) {
+          document.getElementById('driveStatusText').textContent = 'Cannot write to Drive file — make sure it is shared as Editor.';
+          return false;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function pushToDrive(immediate = false) {
+      if (!driveToken || !driveCfg.fileId) return false;
       clearTimeout(pushDebounceTimer);
-      pushDebounceTimer = setTimeout(async () => {
-        try {
-          const r = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(driveCfg.fileId)}?uploadType=media`, {
-            method: 'PATCH',
-            headers: { Authorization: `Bearer ${driveToken}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify(state)
-          });
-          if (r.status === 401 && driveTokenClient) {
-            driveTokenClient.requestAccessToken({ prompt: '' });
-          } else if (r.ok) {
-            document.getElementById('driveStatusText').textContent = `Connected & synced (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`;
-          } else if (r.status === 403 || r.status === 404) {
-            document.getElementById('driveStatusText').textContent = 'Cannot write to Drive file — make sure it is shared as Editor.';
-          }
-        } catch (e) {}
-      }, 350);
+      if (immediate) {
+        return await executePushToDrive();
+      }
+      pushDebounceTimer = setTimeout(executePushToDrive, 350);
+      return true;
     }
 
     async function pullFromDrive(forceUpdate = false) {
@@ -2121,7 +2603,7 @@
         if (inc && inc.salaries) {
           const incTime = new Date(inc.lastSynced || 0).getTime();
           const curTime = new Date(state.lastSynced || 0).getTime();
-          if (forceUpdate || incTime > curTime || (inc.version || 0) > (state.version || 0)) {
+          if (forceUpdate || (state.version || 0) === 0 || incTime > curTime || (inc.version || 0) > (state.version || 0)) {
             state = inc;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
             renderAll();
