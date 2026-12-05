@@ -183,6 +183,17 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
 
+    <!-- Lump-Sum Test Preview Banner -->
+    <div id="lumpTestBanner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950 shadow-xs">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 font-bold text-[11px]">Test Preview</span>
+        <span id="lumpTestBannerText">Temporarily simulating lump-sum payoff — your real saved data is untouched.</span>
+      </div>
+      <button id="btnExitLumpTest" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition">
+        Exit Test (Back to Normal)
+      </button>
+    </div>
+
     <!-- 1-Tap Partner Drive Reconnect Banner -->
     <div id="driveQuickBanner" class="hidden rounded-2xl border border-indigo-200 bg-indigo-50/90 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-950">
       <div class="flex items-center gap-2">
@@ -1154,6 +1165,9 @@
     let activeTab = 'summary';
     let layoutPreference = 'auto'; // 'auto' | 'mobile' | 'desktop'
     let isMobileMode = false;
+    let lumpSumTestActive = false;
+    let lumpSumTestIds = new Set();
+    let lumpSumTestAmount = 0;
     let projectionChart = null;
     let categoryDonutChart = null;
     let driveToken = null;
@@ -1279,9 +1293,10 @@
       const grandIncome = baseTotal + extraTotal;
 
       const tabbyActive = state.tabbyPlans.map(p => {
-        const left = Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0));
+        const effectivePaid = (lumpSumTestActive && lumpSumTestIds.has(p.id)) ? (Number(p.total) || 0) : (Number(p.paid) || 0);
+        const left = Math.max(0, (Number(p.total) || 0) - effectivePaid);
         const rem = left * (Number(p.monthly) || 0);
-        return { ...p, left, rem };
+        return { ...p, paid: effectivePaid, left, rem, testCleared: lumpSumTestActive && lumpSumTestIds.has(p.id) };
       });
       const tabbyMonthlyTotal = tabbyActive.filter(p => p.name.trim() && p.left > 0).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
       const tabbyFareenMonthly = tabbyActive.filter(p => p.who === 'FAREEN' && p.name.trim() && p.left > 0).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
@@ -1948,25 +1963,51 @@
       showToast(`Added ${name} to Tabby & Tamara`);
     });
 
+    function updateLumpTestBanner() {
+      const banner = document.getElementById('lumpTestBanner');
+      if (!banner) return;
+      if (lumpSumTestActive && lumpSumTestIds.size > 0) {
+        banner.classList.remove('hidden');
+        document.getElementById('lumpTestBannerText').innerHTML = `Temporarily simulating <strong>${fmt(lumpSumTestAmount)}</strong> lump sum (<strong>${lumpSumTestIds.size}</strong> orders cleared) — your real saved data is untouched.`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
     function renderBulkPayoffPlanner(m) {
+      updateLumpTestBanner();
       const budgetInput = document.getElementById('bulkBudgetInput');
       const box = document.getElementById('bulkStrategiesGrid');
       if (!budgetInput || !box) return;
       const budget = Math.max(0, Number(budgetInput.value) || 0);
 
       if (budget <= 0) {
-        box.innerHTML = `<p class="text-xs text-slate-500">All <strong>${m.tabbyActive.filter(p => p.left > 0).length}</strong> unpaid Tabby &amp; Tamara orders are listed below. Enter a lump-sum amount above (for example, <strong>9500</strong>) whenever you receive it to see which payments to cross off first.</p>`;
+        if (lumpSumTestActive) {
+          lumpSumTestActive = false;
+          lumpSumTestIds = new Set();
+          lumpSumTestAmount = 0;
+          updateLumpTestBanner();
+          renderAll();
+          return;
+        }
+        box.innerHTML = `<p class="text-xs text-slate-500">All <strong>${m.tabbyActive.filter(p => p.left > 0).length}</strong> unpaid Tabby &amp; Tamara orders are listed below. Enter a lump-sum amount above (for example, <strong>9500</strong>) to preview its impact or see which payments to cross off first.</p>`;
         return;
       }
 
-      const candidates = m.tabbyActive
+      // Compute against real (untested) plans so the picked list stays consistent while testing
+      const realCandidates = state.tabbyPlans
+        .map(p => {
+          const left = Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0));
+          const rem = left * (Number(p.monthly) || 0);
+          return { ...p, left, rem };
+        })
         .filter(p => p.name.trim() && p.left > 0 && p.rem > 0)
         .sort((a, b) => (b.monthly / b.rem) - (a.monthly / a.rem) || b.monthly - a.monthly);
 
       let spent = 0;
       let freedMonthly = 0;
       const picked = [];
-      for (const p of candidates) {
+      for (const p of realCandidates) {
         if (spent + p.rem <= budget + 0.01) {
           spent += p.rem;
           freedMonthly += p.monthly;
@@ -1976,7 +2017,7 @@
       const leftCash = Math.max(0, budget - spent);
 
       if (!picked.length) {
-        box.innerHTML = `<p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">No single unpaid order fits under <strong>${fmt(budget)}</strong>. The smallest remaining order is <strong>${fmt(Math.min(...candidates.map(c => c.rem)))}</strong>.</p>`;
+        box.innerHTML = `<p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">No single unpaid order fits under <strong>${fmt(budget)}</strong>. The smallest remaining order is <strong>${fmt(Math.min(...realCandidates.map(c => c.rem)))}</strong>.</p>`;
         return;
       }
 
@@ -1996,22 +2037,77 @@
               </li>
             `).join('')}
           </ul>
-          <button id="btnApplyLumpSum" type="button" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-            Mark These ${picked.length} Orders as Paid (${fmt(spent)})
-          </button>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnToggleLumpTest" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold transition ${lumpSumTestActive ? 'bg-amber-600 hover:bg-amber-700 text-white' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}">
+              ${lumpSumTestActive ? 'Exit Test (Back to Normal)' : 'Test Impact (Temporary Preview)'}
+            </button>
+            <button id="btnApplyLumpSum" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+              Mark Paid Permanently (${fmt(spent)})
+            </button>
+          </div>
         </div>
       `;
+
+      document.getElementById('btnToggleLumpTest').addEventListener('click', () => {
+        if (lumpSumTestActive) {
+          lumpSumTestActive = false;
+          lumpSumTestIds = new Set();
+          lumpSumTestAmount = 0;
+          showToast('Exited test preview — back to normal');
+        } else {
+          lumpSumTestActive = true;
+          lumpSumTestIds = new Set(picked.map(x => x.id));
+          lumpSumTestAmount = spent;
+          showToast('Test preview active! Check Summary & 12-Month Chart');
+        }
+        renderAll();
+      });
 
       document.getElementById('btnApplyLumpSum').addEventListener('click', () => {
         const ids = new Set(picked.map(x => x.id));
         state.tabbyPlans.forEach(p => { if (ids.has(p.id)) p.paid = p.total; });
+        lumpSumTestActive = false;
+        lumpSumTestIds = new Set();
+        lumpSumTestAmount = 0;
         budgetInput.value = '';
         commit(`Cleared ${picked.length} Tabby/Tamara orders with ${fmt(spent)} lump sum`);
         showToast(`Cleared ${picked.length} orders! Freed ${fmt(freedMonthly)}/mo`);
       });
     }
 
-    document.getElementById('bulkBudgetInput').addEventListener('input', () => renderBulkPayoffPlanner(computeMetrics()));
+    document.getElementById('btnExitLumpTest').addEventListener('click', () => {
+      lumpSumTestActive = false;
+      lumpSumTestIds = new Set();
+      lumpSumTestAmount = 0;
+      document.getElementById('bulkBudgetInput').value = '';
+      renderAll();
+      showToast('Back to normal budget');
+    });
+
+    document.getElementById('bulkBudgetInput').addEventListener('input', () => {
+      const val = Number(document.getElementById('bulkBudgetInput').value) || 0;
+      if (val <= 0 && lumpSumTestActive) {
+        lumpSumTestActive = false;
+        lumpSumTestIds = new Set();
+        lumpSumTestAmount = 0;
+        renderAll();
+        return;
+      }
+      if (lumpSumTestActive && val > 0) {
+        const mTmp = computeMetrics();
+        const realCands = state.tabbyPlans
+          .map(p => ({ ...p, left: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)), rem: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) * (Number(p.monthly) || 0) }))
+          .filter(p => p.name.trim() && p.left > 0 && p.rem > 0)
+          .sort((a, b) => (b.monthly / b.rem) - (a.monthly / a.rem) || b.monthly - a.monthly);
+        let sp = 0; const ids = new Set();
+        for (const p of realCands) { if (sp + p.rem <= val + 0.01) { sp += p.rem; ids.add(p.id); } }
+        lumpSumTestIds = ids;
+        lumpSumTestAmount = sp;
+        renderAll();
+        return;
+      }
+      renderBulkPayoffPlanner(computeMetrics());
+    });
 
     const CYCLE_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     function getNextCycleLabel(cur) {
