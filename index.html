@@ -506,19 +506,19 @@
         </div>
       </div>
 
-      <!-- Bulk Payoff Planner (AED 9,500 Lump-Sum Strategies) -->
+      <!-- Lump-Sum Payoff Guide (Enter amount when received) -->
       <div class="glass-card rounded-2xl border border-slate-200/80 overflow-hidden">
         <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-emerald-50 to-indigo-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-xs sm:text-sm font-bold text-slate-900">Bulk Payoff Planner (When Lump-Sum Arrives)</h2>
-            <p class="text-[11px] text-slate-500">Compare Strategy 1 vs Strategy 2 across all 34 Tabby &amp; Tamara orders</p>
+            <h2 class="text-xs sm:text-sm font-bold text-slate-900">Lump-Sum Payoff Guide</h2>
+            <p class="text-[11px] text-slate-500">Enter a lump-sum amount in the future to see which unpaid Tabby &amp; Tamara payments to clear first</p>
           </div>
           <div class="flex items-center gap-2">
             <label for="bulkBudgetInput" class="text-xs font-medium text-slate-600">Lump Sum (AED):</label>
-            <input id="bulkBudgetInput" type="number" step="100" value="9500" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-bold text-right" />
+            <input id="bulkBudgetInput" type="number" step="100" value="" placeholder="e.g. 9500" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-bold text-right" />
           </div>
         </div>
-        <div id="bulkStrategiesGrid" class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        <div id="bulkStrategiesGrid" class="p-4 sm:p-5"></div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
@@ -1948,11 +1948,20 @@
       showToast(`Added ${name} to Tabby & Tamara`);
     });
 
-    function computeBulkStrategy(activePlans, budget, skipShort) {
-      let candidates = activePlans.filter(p => p.name.trim() && p.left > 0 && p.rem > 0);
-      if (skipShort) candidates = candidates.filter(p => p.left >= 3);
-      // Sort by highest monthly EMI saved per AED spent (then highest monthly EMI)
-      candidates.sort((a, b) => (b.monthly / b.rem) - (a.monthly / a.rem) || b.monthly - a.monthly);
+    function renderBulkPayoffPlanner(m) {
+      const budgetInput = document.getElementById('bulkBudgetInput');
+      const box = document.getElementById('bulkStrategiesGrid');
+      if (!budgetInput || !box) return;
+      const budget = Math.max(0, Number(budgetInput.value) || 0);
+
+      if (budget <= 0) {
+        box.innerHTML = `<p class="text-xs text-slate-500">All <strong>${m.tabbyActive.filter(p => p.left > 0).length}</strong> unpaid Tabby &amp; Tamara orders are listed below. Enter a lump-sum amount above (for example, <strong>9500</strong>) whenever you receive it to see which payments to cross off first.</p>`;
+        return;
+      }
+
+      const candidates = m.tabbyActive
+        .filter(p => p.name.trim() && p.left > 0 && p.rem > 0)
+        .sort((a, b) => (b.monthly / b.rem) - (a.monthly / a.rem) || b.monthly - a.monthly);
 
       let spent = 0;
       let freedMonthly = 0;
@@ -1964,74 +1973,41 @@
           picked.push(p);
         }
       }
-      return { picked, spent, leftCash: Math.max(0, budget - spent), freedMonthly };
-    }
+      const leftCash = Math.max(0, budget - spent);
 
-    function renderBulkPayoffPlanner(m) {
-      const budgetInput = document.getElementById('bulkBudgetInput');
-      const grid = document.getElementById('bulkStrategiesGrid');
-      if (!budgetInput || !grid) return;
-      const budget = Math.max(0, Number(budgetInput.value) || 9500);
-      const s1 = computeBulkStrategy(m.tabbyActive, budget, false);
-      const s2 = computeBulkStrategy(m.tabbyActive, budget, true);
+      if (!picked.length) {
+        box.innerHTML = `<p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">No single unpaid order fits under <strong>${fmt(budget)}</strong>. The smallest remaining order is <strong>${fmt(Math.min(...candidates.map(c => c.rem)))}</strong>.</p>`;
+        return;
+      }
 
-      const cards = [
-        {
-          id: 's1',
-          title: 'Strategy 1: Max Immediate Drop',
-          subtitle: 'Clears highest monthly-impact orders first (including 1–2 mo)',
-          badgeClass: 'bg-indigo-100 text-indigo-700',
-          btnClass: 'bg-indigo-600 hover:bg-indigo-700',
-          data: s1
-        },
-        {
-          id: 's2',
-          title: 'Strategy 2: Sustained Relief',
-          subtitle: 'Skips 1–2 mo orders (they finish soon) & clears 3+ mo orders',
-          badgeClass: 'bg-emerald-100 text-emerald-700',
-          btnClass: 'bg-emerald-600 hover:bg-emerald-700',
-          data: s2
-        }
-      ];
-
-      grid.innerHTML = '';
-      cards.forEach(c => {
-        const div = document.createElement('div');
-        div.className = 'rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3';
-        div.innerHTML = `
-          <div class="space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h3 class="text-xs sm:text-sm font-bold text-slate-900">${c.title}</h3>
-                <p class="text-[11px] text-slate-500">${c.subtitle}</p>
-              </div>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${c.badgeClass}">${c.data.picked.length} Orders</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-2.5 text-[11px]">
-              <div><span class="text-slate-400 block">Cash Used</span><strong class="text-slate-900">${fmtNum(c.data.spent)}</strong></div>
-              <div><span class="text-slate-400 block">Cash Left</span><strong class="text-slate-700">${fmtNum(c.data.leftCash)}</strong></div>
-              <div><span class="text-slate-400 block">EMI Freed/mo</span><strong class="text-emerald-600">+${fmtNum(c.data.freedMonthly)}</strong></div>
-            </div>
-            <ul class="max-h-40 overflow-y-auto custom-scroll divide-y divide-slate-100 text-[11px] border border-slate-100 rounded-lg px-2.5">
-              ${c.data.picked.length ? c.data.picked.map(p => `
-                <li class="py-1.5 flex items-center justify-between gap-2">
-                  <span class="truncate"><strong>${escapeHtml(p.name)}</strong> <span class="text-slate-400">(${escapeHtml(p.who)} · ${p.left}m)</span></span>
-                  <span class="font-semibold shrink-0">${fmtNum(p.rem)}</span>
-                </li>
-              `).join('') : '<li class="py-2 text-slate-400">No active orders fit this budget.</li>'}
-            </ul>
+      box.innerHTML = `
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 rounded-xl p-3 text-xs border border-slate-200">
+            <div><span class="text-[11px] text-slate-400 block">Orders to Cross Off</span><strong class="text-indigo-700">${picked.length} orders</strong></div>
+            <div><span class="text-[11px] text-slate-400 block">Total Payoff Cost</span><strong class="text-slate-900">${fmt(spent)}</strong></div>
+            <div><span class="text-[11px] text-slate-400 block">Cash Left Over</span><strong class="text-slate-700">${fmt(leftCash)}</strong></div>
+            <div><span class="text-[11px] text-slate-400 block">Monthly EMI Freed</span><strong class="text-emerald-600">+${fmt(freedMonthly)}/mo</strong></div>
           </div>
-          <button type="button" class="apply-bulk-btn w-full py-2 rounded-xl text-white text-xs font-semibold transition ${c.btnClass}" ${c.data.picked.length ? '' : 'disabled'}>
-            Apply &amp; Mark ${c.data.picked.length} Orders Paid (${fmt(c.data.spent)})
+          <ul class="max-h-56 overflow-y-auto custom-scroll divide-y divide-slate-100 text-xs border border-slate-200 rounded-xl px-3">
+            ${picked.map((p, idx) => `
+              <li class="py-2 flex items-center justify-between gap-2">
+                <span class="truncate"><strong>#${idx + 1} ${escapeHtml(p.name)}</strong> <span class="text-slate-400">(${escapeHtml(p.who)} · ${p.left} mo left · frees ${fmtNum(p.monthly)}/mo)</span></span>
+                <span class="font-bold text-slate-900 shrink-0">${fmt(p.rem)}</span>
+              </li>
+            `).join('')}
+          </ul>
+          <button id="btnApplyLumpSum" type="button" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+            Mark These ${picked.length} Orders as Paid (${fmt(spent)})
           </button>
-        `;
-        div.querySelector('.apply-bulk-btn').addEventListener('click', () => {
-          const ids = new Set(c.data.picked.map(x => x.id));
-          state.tabbyPlans.forEach(p => { if (ids.has(p.id)) p.paid = p.total; });
-          commit(`Applied ${c.title}: cleared ${c.data.picked.length} orders (${fmt(c.data.spent)})`);
-          showToast(`Cleared ${c.data.picked.length} orders! Freed ${fmt(c.data.freedMonthly)}/mo`);
-        });
-        grid.appendChild(div);
+        </div>
+      `;
+
+      document.getElementById('btnApplyLumpSum').addEventListener('click', () => {
+        const ids = new Set(picked.map(x => x.id));
+        state.tabbyPlans.forEach(p => { if (ids.has(p.id)) p.paid = p.total; });
+        budgetInput.value = '';
+        commit(`Cleared ${picked.length} Tabby/Tamara orders with ${fmt(spent)} lump sum`);
+        showToast(`Cleared ${picked.length} orders! Freed ${fmt(freedMonthly)}/mo`);
       });
     }
 
