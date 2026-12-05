@@ -333,6 +333,25 @@
         </div>
       </div>
 
+      <!-- Lump-Sum 12-Month Comparison & Test Box (Summary) -->
+      <div class="glass-card rounded-2xl border border-slate-200/80 overflow-hidden">
+        <div class="px-4 sm:px-5 py-3 bg-gradient-to-r from-emerald-50 to-indigo-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xs sm:text-sm font-bold text-slate-900">Lump-Sum Test &amp; 12-Month Comparison</h2>
+            <p class="text-[11px] text-slate-500">Test a lump-sum payoff right here to compare 12-month savings before vs. after</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <input id="summaryLumpInput" type="number" step="100" value="" placeholder="Lump sum (AED)" class="w-32 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-bold text-right" />
+            <button id="btnSummaryToggleTest" type="button" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+              Test Impact
+            </button>
+          </div>
+        </div>
+        <div id="summaryLumpCompare" class="p-4 sm:p-5 text-xs text-slate-500">
+          Enter a lump-sum amount (e.g. <strong>9500</strong>) and tap <strong>Test Impact</strong> to see your before-vs-after 12-month comparison. Clear the box anytime to return to normal.
+        </div>
+      </div>
+
       <!-- Live Bank Account Tracker (Desktop Table + Mobile Cards) -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200">
@@ -1353,8 +1372,22 @@
         return { label, baseTotal, emi, pk, billsTotal, leftOver, cumSavings };
       });
 
+      // Baseline (untested) 12-month projection for comparison
+      let baseCum = 0;
+      const baseProjection = cycleLabels.map((label, idx) => {
+        const cNum = idx + 1;
+        const emi = state.tabbyPlans.filter(p => p.name.trim() && Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) >= cNum).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
+        const pk = commActive.filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum).reduce((s, c) => s + c.outflow, 0);
+        const leftOver = baseTotal - emi - pk - billsTotal;
+        baseCum += leftOver;
+        return { label, leftOver, cumSavings: baseCum };
+      });
+      const baseMonthlyEmi = state.tabbyPlans.filter(p => p.name.trim() && ((Number(p.total) || 0) - (Number(p.paid) || 0)) > 0).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
+      const baseTabbyRem = state.tabbyPlans.filter(p => p.name.trim()).reduce((s, p) => s + Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) * (Number(p.monthly) || 0), 0);
+
       return {
         baseFareen, baseHamza, baseTotal, extraFareen, extraHamza, grandIncome,
+        baseProjection, baseMonthlyEmi, baseTabbyRem,
         tabbyActive, tabbyMonthlyTotal, tabbyFareenMonthly, tabbyHamzaMonthly, tabbyRemTotal,
         commActive, pkMonthlyTotal, pkRemTotal,
         billsTotal, buyOutLoan, totalOutflows, netRemaining, savingsRate,
@@ -1763,24 +1796,27 @@
       const labels = projection.map((p, i) => `C${i + 1}`);
       const leftData = projection.map(p => Number(p.leftOver.toFixed(2)));
       const cumData = projection.map(p => Number(p.cumSavings.toFixed(2)));
+      const mNow = computeMetrics();
+      const baseCumData = mNow.baseProjection.map(p => Number(p.cumSavings.toFixed(2)));
+
+      const datasets = [
+        { label: 'Monthly Left Over (AED)', data: leftData, backgroundColor: 'rgba(16, 185, 129, 0.75)', borderRadius: 4, yAxisID: 'y' },
+        { label: lumpSumTestActive ? 'Test Cumulative (AED)' : 'Cumulative Savings (AED)', data: cumData, type: 'line', borderColor: '#4f46e5', backgroundColor: 'rgba(79, 70, 229, 0.15)', tension: 0.3, yAxisID: 'y1' }
+      ];
+      if (lumpSumTestActive) {
+        datasets.push({ label: 'Normal Cumulative (Before)', data: baseCumData, type: 'line', borderColor: '#94a3b8', borderDash: [5, 5], tension: 0.3, yAxisID: 'y1' });
+      }
 
       if (projectionChart) {
         projectionChart.data.labels = labels;
-        projectionChart.data.datasets[0].data = leftData;
-        projectionChart.data.datasets[1].data = cumData;
+        projectionChart.data.datasets = datasets;
         projectionChart.update();
         return;
       }
 
       projectionChart = new Chart(ctx, {
         type: 'bar',
-        data: {
-          labels,
-          datasets: [
-            { label: 'Monthly Left Over (AED)', data: leftData, backgroundColor: 'rgba(16, 185, 129, 0.75)', borderRadius: 4, yAxisID: 'y' },
-            { label: 'Cumulative Savings (AED)', data: cumData, type: 'line', borderColor: '#4f46e5', backgroundColor: 'rgba(79, 70, 229, 0.15)', tension: 0.3, yAxisID: 'y1' }
-          ]
-        },
+        data: { labels, datasets },
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -1976,6 +2012,7 @@
 
     function renderBulkPayoffPlanner(m) {
       updateLumpTestBanner();
+      renderSummaryLumpComparison(m);
       const budgetInput = document.getElementById('bulkBudgetInput');
       const box = document.getElementById('bulkStrategiesGrid');
       if (!budgetInput || !box) return;
@@ -2075,11 +2112,131 @@
       });
     }
 
+    function renderSummaryLumpComparison(m) {
+      const sumInput = document.getElementById('summaryLumpInput');
+      const bulkInput = document.getElementById('bulkBudgetInput');
+      const btn = document.getElementById('btnSummaryToggleTest');
+      const box = document.getElementById('summaryLumpCompare');
+      if (!sumInput || !box) return;
+
+      if (bulkInput && sumInput.value !== bulkInput.value && document.activeElement !== sumInput) {
+        sumInput.value = bulkInput.value;
+      }
+
+      btn.textContent = lumpSumTestActive ? 'Exit Test' : 'Test Impact';
+      btn.className = lumpSumTestActive
+        ? 'px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition'
+        : 'px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition';
+
+      const val = Math.max(0, Number(sumInput.value) || 0);
+      if (val <= 0) {
+        box.innerHTML = 'Enter a lump-sum amount (e.g. <strong>9500</strong>) and tap <strong>Test Impact</strong> to see your before-vs-after 12-month comparison. Clear the box anytime to return to normal.';
+        return;
+      }
+
+      const realCands = state.tabbyPlans
+        .map(p => ({ ...p, left: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)), rem: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) * (Number(p.monthly) || 0) }))
+        .filter(p => p.name.trim() && p.left > 0 && p.rem > 0)
+        .sort((a, b) => (b.monthly / b.rem) - (a.monthly / a.rem) || b.monthly - a.monthly);
+
+      let spent = 0, freed = 0; const picked = [];
+      for (const p of realCands) {
+        if (spent + p.rem <= val + 0.01) { spent += p.rem; freed += p.monthly; picked.push(p); }
+      }
+
+      // Compute hypothetical 12-month cumulative if not yet toggled
+      const pickedIds = new Set(picked.map(x => x.id));
+      let afterCum12 = 0;
+      let afterC1Left = 0;
+      m.baseProjection.forEach((bp, idx) => {
+        const cNum = idx + 1;
+        const emiAfter = state.tabbyPlans
+          .filter(p => p.name.trim() && !pickedIds.has(p.id) && Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) >= cNum)
+          .reduce((acc, p) => acc + (Number(p.monthly) || 0), 0);
+        const pk = m.commActive.filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum).reduce((acc, c) => acc + c.outflow, 0);
+        const left = m.baseTotal - emiAfter - pk - m.billsTotal;
+        if (idx === 0) afterC1Left = left;
+        afterCum12 += left;
+      });
+
+      const beforeC1Left = m.baseProjection[0]?.leftOver || 0;
+      const beforeCum12 = m.baseProjection[m.baseProjection.length - 1]?.cumSavings || 0;
+      const gain12 = afterCum12 - beforeCum12;
+
+      box.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <span class="text-[11px] text-slate-400 block">Orders Cleared (${fmt(spent)} used)</span>
+            <strong class="text-sm text-indigo-700">${picked.length} orders · +${fmt(freed)}/mo freed</strong>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <span class="text-[11px] text-slate-400 block">Month 1 Net (Before → After)</span>
+            <strong class="text-sm text-slate-900">${fmtNum(beforeC1Left)} → <span class="${afterC1Left >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmt(afterC1Left)}</span></strong>
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+            <span class="text-[11px] text-emerald-700 block">12-Month Cumulative Savings</span>
+            <strong class="text-sm text-emerald-900">${fmtNum(beforeCum12)} → ${fmt(afterCum12)} (+${fmtNum(gain12)})</strong>
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById('summaryLumpInput').addEventListener('input', e => {
+      const val = e.target.value;
+      document.getElementById('bulkBudgetInput').value = val;
+      const num = Number(val) || 0;
+      if (num <= 0 && lumpSumTestActive) {
+        lumpSumTestActive = false;
+        lumpSumTestIds = new Set();
+        lumpSumTestAmount = 0;
+        renderAll();
+        return;
+      }
+      if (lumpSumTestActive && num > 0) {
+        const realCands = state.tabbyPlans
+          .map(p => ({ ...p, left: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)), rem: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) * (Number(p.monthly) || 0) }))
+          .filter(p => p.name.trim() && p.left > 0 && p.rem > 0)
+          .sort((a, b) => (b.monthly / b.rem) - (a.monthly / a.rem) || b.monthly - a.monthly);
+        let sp = 0; const ids = new Set();
+        for (const p of realCands) { if (sp + p.rem <= num + 0.01) { sp += p.rem; ids.add(p.id); } }
+        lumpSumTestIds = ids;
+        lumpSumTestAmount = sp;
+        renderAll();
+        return;
+      }
+      renderSummaryLumpComparison(computeMetrics());
+      renderBulkPayoffPlanner(computeMetrics());
+    });
+
+    document.getElementById('btnSummaryToggleTest').addEventListener('click', () => {
+      const val = Number(document.getElementById('summaryLumpInput').value) || 0;
+      if (val <= 0) { showToast('Enter a lump-sum amount first (e.g. 9500)'); return; }
+      if (lumpSumTestActive) {
+        lumpSumTestActive = false;
+        lumpSumTestIds = new Set();
+        lumpSumTestAmount = 0;
+        showToast('Exited test preview — back to normal');
+      } else {
+        const realCands = state.tabbyPlans
+          .map(p => ({ ...p, left: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)), rem: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) * (Number(p.monthly) || 0) }))
+          .filter(p => p.name.trim() && p.left > 0 && p.rem > 0)
+          .sort((a, b) => (b.monthly / b.rem) - (a.monthly / a.rem) || b.monthly - a.monthly);
+        let sp = 0; const ids = new Set();
+        for (const p of realCands) { if (sp + p.rem <= val + 0.01) { sp += p.rem; ids.add(p.id); } }
+        lumpSumTestActive = true;
+        lumpSumTestIds = ids;
+        lumpSumTestAmount = sp;
+        showToast('Test preview active across Summary, Checklist & 12-Month Chart!');
+      }
+      renderAll();
+    });
+
     document.getElementById('btnExitLumpTest').addEventListener('click', () => {
       lumpSumTestActive = false;
       lumpSumTestIds = new Set();
       lumpSumTestAmount = 0;
       document.getElementById('bulkBudgetInput').value = '';
+      document.getElementById('summaryLumpInput').value = '';
       renderAll();
       showToast('Back to normal budget');
     });
