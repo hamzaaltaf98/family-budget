@@ -1339,7 +1339,7 @@
         { id: 'ln1', name: 'Buy Out Loan', totalAmount: 175000, monthlyEmi: 4193, interestRate: 7.46, totalMonths: 48, paidMonths: 1, salary: '1st (Hamza)', autoDeduct: true }
       ],
       creditCards: [
-        { id: 'cc1', name: 'Primary Credit Card', limit: 20000, used: 0, monthlyInstalment: 0, dueDay: 1, salary: '1st (Hamza)' }
+        { id: 'cc1', name: 'Primary Credit Card', limit: 20000, used: 0, monthlyInstalment: 0, dueDay: 1, salary: '1st (Hamza)', instalments: [] }
       ],
       committees: [
         { id: 'pk1', name: 'Aunty Committee - 1', pkr: 40000, totalMos: 8, monthsLeft: 3, fee: 15 },
@@ -1461,6 +1461,7 @@
       if (!Array.isArray(obj.creditCards)) {
         obj.creditCards = JSON.parse(JSON.stringify(INITIAL_DATA.creditCards));
       }
+      obj.creditCards.forEach(c => { if (!Array.isArray(c.instalments)) c.instalments = []; });
       if (!obj.paidMap) obj.paidMap = {};
       return obj;
     }
@@ -1594,10 +1595,32 @@
       const loansRemTotal = loansActive.filter(l => l.name.trim()).reduce((s, l) => s + l.remPrincipal, 0);
       const buyOutLoan = loansActive.filter(l => l.autoDeduct).reduce((s, l) => s + (Number(l.monthlyEmi) || 0), 0);
 
-      const cardsList = state.creditCards || [];
-      const cardsMonthlyTotal = cardsList.filter(c => c.name.trim()).reduce((s, c) => s + (Number(c.monthlyInstalment) || 0), 0);
+      const cardsList = (state.creditCards || []).map(c => {
+        const insts = (c.instalments || []).map(inst => {
+          const spend = Number(inst.spendAmount) || 0;
+          const ratePct = Number(inst.interestRate) || 0;
+          const totMos = Math.max(1, Number(inst.totalMonths) || 1);
+          const paidMos = Math.max(0, Number(inst.paidMonths) || 0);
+          const leftMos = Math.max(0, totMos - paidMos);
+          let autoEmi = spend / totMos;
+          if (ratePct > 0) {
+            const mr = (ratePct / 100) / 12;
+            autoEmi = spend * mr / (1 - Math.pow(1 + mr, -totMos));
+          }
+          const emi = (inst.emi !== undefined && inst.emi !== null && inst.emi !== '') ? Number(inst.emi) : Number(autoEmi.toFixed(2));
+          const rem = Number((emi * leftMos).toFixed(2));
+          return { ...inst, spendAmount: spend, interestRate: ratePct, totalMonths: totMos, paidMonths: paidMos, leftMos, autoEmi: Number(autoEmi.toFixed(2)), emi, rem };
+        });
+        const instMonthlySum = insts.filter(i => i.leftMos > 0).reduce((acc, i) => acc + i.emi, 0);
+        const instBlocked = insts.filter(i => i.leftMos > 0).reduce((acc, i) => acc + (i.spendAmount * (i.leftMos / i.totalMonths)), 0);
+        const effectiveUsed = Number(((Number(c.used) || 0) + instBlocked).toFixed(2));
+        const availableCredit = Math.max(0, Number(((Number(c.limit) || 0) - effectiveUsed).toFixed(2)));
+        const effectiveMonthly = insts.length > 0 ? instMonthlySum : (Number(c.monthlyInstalment) || 0);
+        return { ...c, computedInstalments: insts, instBlocked: Number(instBlocked.toFixed(2)), effectiveUsed, availableCredit, effectiveMonthly };
+      });
+      const cardsMonthlyTotal = cardsList.filter(c => c.name.trim()).reduce((s, c) => s + c.effectiveMonthly, 0);
       const cardsLimitTotal = cardsList.filter(c => c.name.trim()).reduce((s, c) => s + (Number(c.limit) || 0), 0);
-      const cardsUsedTotal = cardsList.filter(c => c.name.trim()).reduce((s, c) => s + (Number(c.used) || 0), 0);
+      const cardsUsedTotal = cardsList.filter(c => c.name.trim()).reduce((s, c) => s + c.effectiveUsed, 0);
 
       const totalOutflows = billsTotal + loansMonthlyTotal + cardsMonthlyTotal + tabbyMonthlyTotal + pkMonthlyTotal;
       const netRemaining = grandIncome - totalOutflows;
@@ -1607,9 +1630,25 @@
         ...loansActive.filter(l => l.name.trim() && (l.leftMos > 0 || state.paidMap[l.id])).map(l => ({
           key: l.id, type: 'Loan (Auto)', name: `${l.name} (${l.leftMos} mo left)`, due: '1st', salary: l.salary, amount: Number(l.monthlyEmi) || 0
         })),
-        ...cardsList.filter(c => c.name.trim() && ((Number(c.monthlyInstalment) || 0) > 0 || state.paidMap[c.id])).map(c => ({
-          key: c.id, type: 'Credit Card', name: `${c.name} Instalment`, due: String(c.dueDay || 1), salary: c.salary, amount: Number(c.monthlyInstalment) || 0
-        })),
+        ...cardsList.flatMap(c => {
+          if (!c.name.trim()) return [];
+          if (c.computedInstalments.length > 0) {
+            return c.computedInstalments
+              .filter(inst => inst.leftMos > 0 || state.paidMap[inst.id])
+              .map(inst => ({
+                key: inst.id,
+                type: 'Card Instalment',
+                name: `${c.name}: ${inst.name} (${inst.leftMos} mo left)`,
+                due: String(c.dueDay || 1),
+                salary: c.salary,
+                amount: inst.emi
+              }));
+          }
+          if ((Number(c.monthlyInstalment) || 0) > 0 || state.paidMap[c.id]) {
+            return [{ key: c.id, type: 'Credit Card', name: `${c.name} Instalment`, due: String(c.dueDay || 1), salary: c.salary, amount: Number(c.monthlyInstalment) || 0 }];
+          }
+          return [];
+        }),
         ...state.bills.filter(b => b.name.trim()).map(b => ({
           key: b.id, type: 'Bill', name: b.name, due: b.due, salary: b.salary, amount: Number(b.amount) || 0
         })),
@@ -1791,6 +1830,13 @@
             if (isChecked && comm.monthsLeft > 0) comm.monthsLeft -= 1;
             else if (!isChecked && comm.monthsLeft < comm.totalMos) comm.monthsLeft += 1;
           }
+          (state.creditCards || []).forEach(cc => {
+            const inst = (cc.instalments || []).find(i => i.id === item.key);
+            if (inst) {
+              if (isChecked && inst.paidMonths < inst.totalMonths) inst.paidMonths += 1;
+              else if (!isChecked && inst.paidMonths > 0) inst.paidMonths -= 1;
+            }
+          });
 
           commit(`${isChecked ? 'Marked paid' : 'Marked unpaid'}: ${item.name}`);
         });
@@ -3037,51 +3083,180 @@
         });
       }
 
-      // Render Credit Cards Desktop & Mobile
+      // Render Credit Cards Desktop & Mobile (with per-card dynamic Instalment sub-rows)
       const cardsBody = document.getElementById('cardsBody');
       const cardsMob = document.getElementById('cardsMobile');
       if (cardsBody && cardsMob) {
         cardsBody.innerHTML = '';
         cardsMob.innerHTML = '';
         (m.cardsList || []).forEach(c => {
-          const avail = Math.max(0, (Number(c.limit) || 0) - (Number(c.used) || 0));
+          const origCard = state.creditCards.find(x => x.id === c.id);
+          if (!origCard.instalments) origCard.instalments = [];
+          const avail = c.availableCredit;
+
+          const addInstalmentToCard = () => {
+            origCard.instalments.push({
+              id: 'ci_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+              name: `Instalment #${origCard.instalments.length + 1}`,
+              spendAmount: 3000,
+              interestRate: 0,
+              totalMonths: 12,
+              paidMonths: 0,
+              emi: 250
+            });
+            commit(`Added instalment to ${origCard.name}`);
+          };
+
+          // Desktop Main Card Row
           const tr = document.createElement('tr');
+          tr.className = 'bg-white';
           tr.innerHTML = `
-            <td class="px-3 py-2"><input type="text" value="${escapeHtml(c.name)}" class="cname w-36 px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
-            <td class="px-3 py-2 text-right"><input type="number" value="${c.limit}" class="climit w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50" /></td>
-            <td class="px-3 py-2 text-right"><input type="number" value="${c.used}" class="cused w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
-            <td class="px-3 py-2 text-right font-semibold text-emerald-600">${fmtNum(avail)}</td>
-            <td class="px-3 py-2 text-right"><input type="number" value="${c.monthlyInstalment}" class="cemi w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50" /></td>
-            <td class="px-3 py-2"><input type="number" value="${c.dueDay}" class="cdue w-14 px-2 py-1 rounded border border-slate-200" /></td>
-            <td class="px-3 py-2"><select class="csal px-1.5 py-1 rounded border border-slate-200 bg-white"><option value="1st (Hamza)" ${c.salary === '1st (Hamza)' ? 'selected' : ''}>1st (Hamza)</option><option value="27th (Fareen)" ${c.salary === '27th (Fareen)' ? 'selected' : ''}>27th (Fareen)</option></select></td>
-            <td class="px-3 py-2 text-right"><button type="button" class="cdel text-rose-500 font-medium">Del</button></td>
+            <td class="px-3 py-2.5"><input type="text" value="${escapeHtml(c.name)}" class="cname w-36 px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
+            <td class="px-3 py-2.5 text-right"><input type="number" value="${c.limit}" class="climit w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50" /></td>
+            <td class="px-3 py-2.5 text-right"><input type="number" value="${c.used}" class="cused w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
+            <td class="px-3 py-2.5 text-right font-semibold text-emerald-600">${fmtNum(avail)}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-indigo-700">${fmtNum(c.effectiveMonthly)}</td>
+            <td class="px-3 py-2.5"><input type="number" value="${c.dueDay}" class="cdue w-14 px-2 py-1 rounded border border-slate-200" /></td>
+            <td class="px-3 py-2.5"><select class="csal px-1.5 py-1 rounded border border-slate-200 bg-white"><option value="1st (Hamza)" ${c.salary === '1st (Hamza)' ? 'selected' : ''}>1st (Hamza)</option><option value="27th (Fareen)" ${c.salary === '27th (Fareen)' ? 'selected' : ''}>27th (Fareen)</option></select></td>
+            <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
+              <button type="button" class="caddinst px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold text-[11px]">+ Instalment</button>
+              <button type="button" class="cdel text-rose-500 font-medium px-1">Del</button>
+            </td>
           `;
-          tr.querySelector('.cname').addEventListener('change', e => { c.name = e.target.value; commit('Updated card name'); });
-          tr.querySelector('.climit').addEventListener('change', e => { c.limit = Number(e.target.value) || 0; commit(`Updated ${c.name} limit`); });
-          tr.querySelector('.cused').addEventListener('change', e => { c.used = Number(e.target.value) || 0; commit(`Updated ${c.name} used balance`); });
-          tr.querySelector('.cemi').addEventListener('change', e => { c.monthlyInstalment = Number(e.target.value) || 0; commit(`Updated ${c.name} monthly instalment`); });
-          tr.querySelector('.cdue').addEventListener('change', e => { c.dueDay = Number(e.target.value) || 1; commit(`Updated ${c.name} due day`); });
-          tr.querySelector('.csal').addEventListener('change', e => { c.salary = e.target.value; commit(`Updated ${c.name} salary`); });
-          tr.querySelector('.cdel').addEventListener('click', () => { state.creditCards = state.creditCards.filter(x => x.id !== c.id); commit(`Deleted ${c.name}`); });
+          tr.querySelector('.cname').addEventListener('change', e => { origCard.name = e.target.value; commit('Updated card name'); });
+          tr.querySelector('.climit').addEventListener('change', e => { origCard.limit = Number(e.target.value) || 0; commit(`Updated ${origCard.name} limit`); });
+          tr.querySelector('.cused').addEventListener('change', e => { origCard.used = Number(e.target.value) || 0; commit(`Updated ${origCard.name} used balance`); });
+          tr.querySelector('.cdue').addEventListener('change', e => { origCard.dueDay = Number(e.target.value) || 1; commit(`Updated ${origCard.name} due day`); });
+          tr.querySelector('.csal').addEventListener('change', e => { origCard.salary = e.target.value; commit(`Updated ${origCard.name} salary`); });
+          tr.querySelector('.caddinst').addEventListener('click', addInstalmentToCard);
+          tr.querySelector('.cdel').addEventListener('click', () => { state.creditCards = state.creditCards.filter(x => x.id !== origCard.id); commit(`Deleted ${origCard.name}`); });
           cardsBody.appendChild(tr);
 
+          // Desktop Instalment Sub-Rows (1 row per instalment added to this card)
+          if (c.computedInstalments.length > 0) {
+            const subHdr = document.createElement('tr');
+            subHdr.className = 'bg-indigo-50/40 text-[10px] uppercase tracking-wider text-indigo-700 font-semibold';
+            subHdr.innerHTML = `
+              <td class="pl-7 pr-2 py-1.5">↳ Instalment Item</td>
+              <td class="px-2 py-1.5 text-right">Spend on Inst. (AED)</td>
+              <td class="px-2 py-1.5 text-right">Interest %</td>
+              <td class="px-2 py-1.5 text-right">EMI / Mo (AED)</td>
+              <td class="px-2 py-1.5 text-center">Paid / Total Mos</td>
+              <td class="px-2 py-1.5 text-right">Left</td>
+              <td class="px-2 py-1.5 text-right">Remaining (AED)</td>
+              <td class="px-2 py-1.5 text-right">Actions</td>
+            `;
+            cardsBody.appendChild(subHdr);
+
+            c.computedInstalments.forEach(inst => {
+              const origInst = origCard.instalments.find(i => i.id === inst.id);
+              const subTr = document.createElement('tr');
+              subTr.className = 'bg-slate-50/70 text-[11px]';
+              subTr.innerHTML = `
+                <td class="pl-7 pr-2 py-1.5"><input type="text" value="${escapeHtml(inst.name)}" class="iname w-36 px-2 py-1 rounded border border-slate-200 bg-white font-medium" /></td>
+                <td class="px-2 py-1.5 text-right"><input type="number" step="0.01" value="${inst.spendAmount}" class="ispend w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
+                <td class="px-2 py-1.5 text-right"><input type="number" step="0.01" value="${inst.interestRate}" class="irate w-16 text-right px-2 py-1 rounded border border-slate-200 bg-white" /></td>
+                <td class="px-2 py-1.5 text-right"><input type="number" step="0.01" value="${inst.emi}" class="iemi w-20 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-bold text-indigo-700" /></td>
+                <td class="px-2 py-1.5 text-center whitespace-nowrap">
+                  <input type="number" value="${inst.paidMonths}" class="ipaid w-11 text-center px-1 py-1 rounded border border-slate-200 bg-amber-50" /> /
+                  <input type="number" value="${inst.totalMonths}" class="itot w-11 text-center px-1 py-1 rounded border border-slate-200 bg-white" />
+                </td>
+                <td class="px-2 py-1.5 text-right font-semibold">${inst.leftMos}m</td>
+                <td class="px-2 py-1.5 text-right font-semibold text-amber-700">${fmtNum(inst.rem)}</td>
+                <td class="px-2 py-1.5 text-right whitespace-nowrap space-x-1">
+                  <button type="button" class="iplus px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">+1 Paid</button>
+                  <button type="button" class="idel text-rose-500 px-1">Del</button>
+                </td>
+              `;
+              const recalcAutoEmi = () => {
+                const sp = Number(origInst.spendAmount) || 0;
+                const rt = Number(origInst.interestRate) || 0;
+                const tm = Math.max(1, Number(origInst.totalMonths) || 1);
+                if (rt > 0) {
+                  const mr = (rt / 100) / 12;
+                  origInst.emi = Number((sp * mr / (1 - Math.pow(1 + mr, -tm))).toFixed(2));
+                } else {
+                  origInst.emi = Number((sp / tm).toFixed(2));
+                }
+              };
+              subTr.querySelector('.iname').addEventListener('change', e => { origInst.name = e.target.value; commit(`Updated card instalment ${origInst.name}`); });
+              subTr.querySelector('.ispend').addEventListener('change', e => { origInst.spendAmount = Number(e.target.value) || 0; recalcAutoEmi(); commit(`Updated spend on ${origInst.name}`); });
+              subTr.querySelector('.irate').addEventListener('change', e => { origInst.interestRate = Number(e.target.value) || 0; recalcAutoEmi(); commit(`Updated interest on ${origInst.name}`); });
+              subTr.querySelector('.iemi').addEventListener('change', e => { origInst.emi = Number(e.target.value) || 0; commit(`Updated EMI on ${origInst.name}`); });
+              subTr.querySelector('.ipaid').addEventListener('change', e => { origInst.paidMonths = Number(e.target.value) || 0; commit(`Updated paid months on ${origInst.name}`); });
+              subTr.querySelector('.itot').addEventListener('change', e => { origInst.totalMonths = Math.max(1, Number(e.target.value) || 1); recalcAutoEmi(); commit(`Updated total months on ${origInst.name}`); });
+              subTr.querySelector('.iplus').addEventListener('click', () => { if (origInst.paidMonths < origInst.totalMonths) { origInst.paidMonths += 1; commit(`+1 month paid on ${origInst.name}`); } });
+              subTr.querySelector('.idel').addEventListener('click', () => { origCard.instalments = origCard.instalments.filter(i => i.id !== origInst.id); commit(`Deleted instalment ${origInst.name}`); });
+              cardsBody.appendChild(subTr);
+            });
+          }
+
+          // Mobile Credit Card + Nested Instalment Sub-Cards
           const card = document.createElement('div');
-          card.className = 'rounded-xl border border-slate-200 p-3 space-y-2';
+          card.className = 'rounded-xl border border-slate-200 p-3 space-y-2.5 bg-white';
           card.innerHTML = `
-            <div class="flex justify-between items-start gap-2">
-              <div><p class="text-xs font-bold text-slate-900">${escapeHtml(c.name)}</p><p class="text-[11px] text-slate-500">Due ${c.dueDay} · ${escapeHtml(c.salary)}</p></div>
-              <button type="button" class="cdel text-xs text-rose-500 font-medium">Del</button>
+            <div class="flex justify-between items-center gap-2">
+              <input type="text" value="${escapeHtml(c.name)}" class="cname flex-1 px-2 py-1 rounded border border-slate-200 bg-amber-50 text-xs font-bold text-slate-900" />
+              <button type="button" class="cdel text-xs text-rose-500 font-medium px-1.5">Del</button>
             </div>
             <div class="grid grid-cols-3 gap-2 text-[11px]">
               <div><span class="text-slate-400 block">Limit</span><input type="number" value="${c.limit}" class="climit w-full px-1.5 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></div>
               <div><span class="text-slate-400 block">Used</span><input type="number" value="${c.used}" class="cused w-full px-1.5 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></div>
-              <div><span class="text-slate-400 block">Instalment</span><input type="number" value="${c.monthlyInstalment}" class="cemi w-full px-1.5 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></div>
+              <div><span class="text-slate-400 block">Available</span><strong class="block py-1 text-emerald-600">${fmtNum(avail)}</strong></div>
             </div>
+            <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100">
+              <span class="text-slate-500">Total Monthly EMI: <strong class="text-indigo-700">${fmt(c.effectiveMonthly)}</strong></span>
+              <button type="button" class="caddinst px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold">+ Add Instalment</button>
+            </div>
+            <div class="mob-inst-list space-y-2"></div>
           `;
-          card.querySelector('.climit').addEventListener('change', e => { c.limit = Number(e.target.value) || 0; commit(`Updated ${c.name} limit`); });
-          card.querySelector('.cused').addEventListener('change', e => { c.used = Number(e.target.value) || 0; commit(`Updated ${c.name} used`); });
-          card.querySelector('.cemi').addEventListener('change', e => { c.monthlyInstalment = Number(e.target.value) || 0; commit(`Updated ${c.name} instalment`); });
-          card.querySelector('.cdel').addEventListener('click', () => { state.creditCards = state.creditCards.filter(x => x.id !== c.id); commit(`Deleted ${c.name}`); });
+          card.querySelector('.cname').addEventListener('change', e => { origCard.name = e.target.value; commit('Updated card name'); });
+          card.querySelector('.climit').addEventListener('change', e => { origCard.limit = Number(e.target.value) || 0; commit(`Updated ${origCard.name} limit`); });
+          card.querySelector('.cused').addEventListener('change', e => { origCard.used = Number(e.target.value) || 0; commit(`Updated ${origCard.name} used`); });
+          card.querySelector('.caddinst').addEventListener('click', addInstalmentToCard);
+          card.querySelector('.cdel').addEventListener('click', () => { state.creditCards = state.creditCards.filter(x => x.id !== origCard.id); commit(`Deleted ${origCard.name}`); });
+
+          const mobInstList = card.querySelector('.mob-inst-list');
+          c.computedInstalments.forEach(inst => {
+            const origInst = origCard.instalments.find(i => i.id === inst.id);
+            const subCard = document.createElement('div');
+            subCard.className = 'rounded-lg border border-indigo-100 bg-slate-50 p-2.5 space-y-2 text-[11px]';
+            subCard.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <input type="text" value="${escapeHtml(inst.name)}" class="iname flex-1 px-2 py-1 rounded border border-slate-200 bg-white font-semibold" />
+                <button type="button" class="idel text-rose-500 font-medium">Del</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <div><span class="text-slate-400 block">Spend</span><input type="number" step="0.01" value="${inst.spendAmount}" class="ispend w-full px-1.5 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></div>
+                <div><span class="text-slate-400 block">Int %</span><input type="number" step="0.01" value="${inst.interestRate}" class="irate w-full px-1.5 py-1 rounded border border-slate-200 bg-white" /></div>
+                <div><span class="text-slate-400 block">EMI/mo</span><input type="number" step="0.01" value="${inst.emi}" class="iemi w-full px-1.5 py-1 rounded border border-slate-200 bg-amber-50 font-bold text-indigo-700" /></div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span>Paid <input type="number" value="${inst.paidMonths}" class="ipaid w-10 text-center rounded border border-slate-200 bg-amber-50" /> / <input type="number" value="${inst.totalMonths}" class="itot w-10 text-center rounded border border-slate-200 bg-white" /> (${inst.leftMos}m left · ${fmt(inst.rem)})</span>
+                <button type="button" class="iplus px-2 py-1 rounded bg-emerald-600 text-white font-semibold shrink-0">+1</button>
+              </div>
+            `;
+            const recalcMobEmi = () => {
+              const sp = Number(origInst.spendAmount) || 0;
+              const rt = Number(origInst.interestRate) || 0;
+              const tm = Math.max(1, Number(origInst.totalMonths) || 1);
+              if (rt > 0) {
+                const mr = (rt / 100) / 12;
+                origInst.emi = Number((sp * mr / (1 - Math.pow(1 + mr, -tm))).toFixed(2));
+              } else {
+                origInst.emi = Number((sp / tm).toFixed(2));
+              }
+            };
+            subCard.querySelector('.iname').addEventListener('change', e => { origInst.name = e.target.value; commit(`Updated ${origInst.name}`); });
+            subCard.querySelector('.ispend').addEventListener('change', e => { origInst.spendAmount = Number(e.target.value) || 0; recalcMobEmi(); commit(`Updated spend on ${origInst.name}`); });
+            subCard.querySelector('.irate').addEventListener('change', e => { origInst.interestRate = Number(e.target.value) || 0; recalcMobEmi(); commit(`Updated interest on ${origInst.name}`); });
+            subCard.querySelector('.iemi').addEventListener('change', e => { origInst.emi = Number(e.target.value) || 0; commit(`Updated EMI on ${origInst.name}`); });
+            subCard.querySelector('.ipaid').addEventListener('change', e => { origInst.paidMonths = Number(e.target.value) || 0; commit(`Updated paid months on ${origInst.name}`); });
+            subCard.querySelector('.itot').addEventListener('change', e => { origInst.totalMonths = Math.max(1, Number(e.target.value) || 1); recalcMobEmi(); commit(`Updated total months on ${origInst.name}`); });
+            subCard.querySelector('.iplus').addEventListener('click', () => { if (origInst.paidMonths < origInst.totalMonths) { origInst.paidMonths += 1; commit(`+1 month paid on ${origInst.name}`); } });
+            subCard.querySelector('.idel').addEventListener('click', () => { origCard.instalments = origCard.instalments.filter(i => i.id !== origInst.id); commit(`Deleted instalment ${origInst.name}`); });
+            mobInstList.appendChild(subCard);
+          });
           cardsMob.appendChild(card);
         });
       }
@@ -3092,8 +3267,8 @@
       const hamzaLoansMonthly = (m.loansActive || []).filter(l => l.name.trim() && l.leftMos > 0 && l.salary !== '27th (Fareen)').reduce((s, l) => s + (Number(l.monthlyEmi) || 0), 0);
       const hamzaCards = (m.cardsList || []).filter(c => c.name.trim() && c.salary !== '27th (Fareen)');
       const hamzaCardLimit = hamzaCards.reduce((s, c) => s + (Number(c.limit) || 0), 0);
-      const hamzaCardUsed = hamzaCards.reduce((s, c) => s + (Number(c.used) || 0), 0);
-      const hamzaCardMonthly = hamzaCards.reduce((s, c) => s + (Number(c.monthlyInstalment) || 0), 0);
+      const hamzaCardUsed = hamzaCards.reduce((s, c) => s + (Number(c.effectiveUsed) || 0), 0);
+      const hamzaCardMonthly = hamzaCards.reduce((s, c) => s + (Number(c.effectiveMonthly) || 0), 0);
 
       const utilPct = hamzaCardLimit > 0 ? (hamzaCardUsed / hamzaCardLimit) * 100 : 0;
       const cardMinOblig = Math.max(hamzaCardMonthly, hamzaCardUsed * 0.05);
@@ -3144,7 +3319,7 @@
       commit('Added new loan');
     });
     document.getElementById('btnAddCard').addEventListener('click', () => {
-      state.creditCards.push({ id: 'cc_' + Date.now(), name: 'New Credit Card', limit: 10000, used: 0, monthlyInstalment: 0, dueDay: 1, salary: '1st (Hamza)' });
+      state.creditCards.push({ id: 'cc_' + Date.now(), name: 'New Credit Card', limit: 10000, used: 0, monthlyInstalment: 0, dueDay: 1, salary: '1st (Hamza)', instalments: [] });
       commit('Added new credit card');
     });
 
