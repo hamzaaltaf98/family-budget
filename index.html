@@ -139,6 +139,7 @@
         <button data-tab="tabby" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition">2. Tabby &amp; Tamara</button>
         <button data-tab="committees" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition">3. PK Committees (1st)</button>
         <button data-tab="bills" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition">4. Bills &amp; Living</button>
+        <button data-tab="aecb" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition">6. Credit &amp; AECB</button>
       </nav>
     </div>
 
@@ -352,6 +353,18 @@
         </div>
       </div>
 
+      <!-- Salary Auto-Deduction Flow (Hamza 12,100 -> -4,200 Loan = 7,900) -->
+      <div class="glass-card rounded-2xl border border-slate-200/80 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="arrow-right-left" class="w-4 h-4"></i></span>
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900">Hamza Fixed Salary Auto-Deduction Flow</h3>
+            <p class="text-[11px] text-slate-500">Salary arrives first on 1st → Buy Out Loan auto-deducts immediately</p>
+          </div>
+        </div>
+        <div id="salaryFlowBadges" class="flex flex-wrap items-center gap-2 text-xs"></div>
+      </div>
+
       <!-- Live Bank Account Tracker (Desktop Table + Mobile Cards) -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200">
@@ -557,7 +570,16 @@
             <h2 class="text-xs sm:text-sm font-semibold text-slate-900">All Tabby &amp; Tamara Plans</h2>
             <p class="text-[11px] text-slate-500">Tap +1 Paid after each cycle</p>
           </div>
-          <button id="btnAddTabby" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Plan</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="tabbySearchInput" type="text" placeholder="Search store..." class="w-32 sm:w-40 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
+            <select id="tabbyFilterSelect" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
+              <option value="all">All</option>
+              <option value="unpaid">Active Only</option>
+              <option value="HAMZA">Hamza</option>
+              <option value="FAREEN">Fareen</option>
+            </select>
+            <button id="btnAddTabby" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Plan</button>
+          </div>
         </div>
         <div id="tabbyDesktop" class="overflow-x-auto">
           <table class="w-full text-xs text-left">
@@ -665,6 +687,119 @@
       </div>
     </section>
 
+    <!-- TAB 6: CREDIT CARDS, LOANS & ETIHAD CREDIT BUREAU (AECB) -->
+    <section id="tab-aecb" class="tab-panel hidden space-y-4 sm:space-y-6">
+      <!-- AECB Credit Score & DBR Estimator -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+        <div class="lg:col-span-5 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-5 shadow-lg space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs text-slate-300 font-medium">Hamza's Etihad Credit Bureau (AECB) Score</p>
+              <p class="text-[11px] text-slate-400">Hamza-only: Salary, Loans, Cards &amp; Tabby/Tamara (excludes Fareen)</p>
+            </div>
+            <span id="aecbBandBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Good</span>
+          </div>
+          <div class="flex items-baseline gap-3">
+            <span id="aecbScoreValue" class="text-4xl font-extrabold tracking-tight text-white">710</span>
+            <span class="text-xs text-slate-300">/ 900</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden">
+            <div id="aecbScoreBar" class="h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 transition-all duration-500" style="width: 68%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-300 pt-1">
+            <span>300 (Poor)</span>
+            <span>670 (Good)</span>
+            <span>900 (Excellent)</span>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-200 pt-2 border-t border-white/10 cursor-pointer">
+            <input id="chkAecbIncludeBnpl" type="checkbox" checked class="w-4 h-4 rounded text-indigo-500" />
+            <span>Include Hamza's Tabby &amp; Tamara EMIs in AECB DBR</span>
+          </label>
+        </div>
+
+        <div class="lg:col-span-7 glass-card rounded-2xl border border-slate-200/80 p-5 space-y-4">
+          <h2 class="text-xs sm:text-sm font-bold text-slate-900">AECB Debt Burden Ratio (DBR) &amp; Credit Utilization</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <span class="text-[11px] text-slate-500 block">Total Card Limit</span>
+              <strong id="aecbTotalLimit" class="text-sm text-slate-900">AED 0</strong>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <span class="text-[11px] text-slate-500 block">Card Used</span>
+              <strong id="aecbTotalUsed" class="text-sm text-rose-600">AED 0</strong>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <span class="text-[11px] text-slate-500 block">Utilization %</span>
+              <strong id="aecbUtilPct" class="text-sm text-indigo-700">0.0%</strong>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <span class="text-[11px] text-slate-500 block">UAE DBR % (Max 50%)</span>
+              <strong id="aecbDbrPct" class="text-sm text-amber-600">0.0%</strong>
+            </div>
+          </div>
+          <div id="aecbTipsBox" class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-3 text-xs text-indigo-950 space-y-1"></div>
+        </div>
+      </div>
+
+      <!-- Separate Buy Out Loan & Loans Tracker -->
+      <div class="glass-card rounded-2xl border border-slate-200/80 overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs sm:text-sm font-semibold text-slate-900">Loans Tracker (Auto-Deducted From Salary)</h2>
+            <p class="text-[11px] text-slate-500">Buy Out Loan (AED 4,193) deducts from Hamza's fixed AED 12,100 salary</p>
+          </div>
+          <button id="btnAddLoan" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Loan</button>
+        </div>
+        <div id="loansDesktop" class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-2.5">Loan Name</th>
+                <th class="px-3 py-2.5 text-right">Loan Principal</th>
+                <th class="px-3 py-2.5 text-right">Monthly EMI</th>
+                <th class="px-3 py-2.5 text-right">Interest %</th>
+                <th class="px-3 py-2.5 text-center">Paid / Total</th>
+                <th class="px-3 py-2.5 text-right">Rem. Loan (Prin.)</th>
+                <th class="px-3 py-2.5 text-right">Rem. Interest</th>
+                <th class="px-3 py-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="loansBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="loansMobile" class="hidden p-3 space-y-3"></div>
+      </div>
+
+      <!-- Credit Cards Tracker -->
+      <div class="glass-card rounded-2xl border border-slate-200/80 overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs sm:text-sm font-semibold text-slate-900">Credit Cards Tracker (AECB Utilization &amp; Instalments)</h2>
+            <p class="text-[11px] text-slate-500">Track credit limit, used balance, available credit, and monthly instalment</p>
+          </div>
+          <button id="btnAddCard" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Credit Card</button>
+        </div>
+        <div id="cardsDesktop" class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-2.5">Card Name</th>
+                <th class="px-3 py-2.5 text-right">Limit (AED)</th>
+                <th class="px-3 py-2.5 text-right">Used (AED)</th>
+                <th class="px-3 py-2.5 text-right">Available</th>
+                <th class="px-3 py-2.5 text-right">Monthly Instalment</th>
+                <th class="px-3 py-2.5">Due Day</th>
+                <th class="px-3 py-2.5">Paid From</th>
+                <th class="px-3 py-2.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="cardsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="cardsMobile" class="hidden p-3 space-y-3"></div>
+      </div>
+    </section>
+
     <!-- Live Sync Activity Log -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
       <div class="flex items-center justify-between mb-2">
@@ -681,31 +816,35 @@
 
   <!-- Mobile Bottom Navigation Bar (Visible only in Mobile Mode) -->
   <nav id="mobileBottomNav" class="hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] rounded-t-2xl">
-    <div class="grid grid-cols-5 h-16">
+    <div class="grid grid-cols-6 h-16">
       <button data-tab="summary" class="mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-indigo-600">
-        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
         <span>Summary</span>
       </button>
       <button data-tab="income" class="mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-500">
-        <i data-lucide="banknote" class="w-5 h-5"></i>
+        <i data-lucide="banknote" class="w-4 h-4"></i>
         <span>Income</span>
       </button>
       <button data-tab="tabby" class="mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-500">
-        <i data-lucide="credit-card" class="w-5 h-5"></i>
+        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
         <span>Tabby</span>
       </button>
       <button data-tab="committees" class="mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-500">
-        <i data-lucide="landmark" class="w-5 h-5"></i>
+        <i data-lucide="landmark" class="w-4 h-4"></i>
         <span>PK</span>
       </button>
       <button data-tab="bills" class="mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-500">
-        <i data-lucide="receipt" class="w-5 h-5"></i>
+        <i data-lucide="receipt" class="w-4 h-4"></i>
         <span>Bills</span>
+      </button>
+      <button data-tab="aecb" class="mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-500">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span>AECB</span>
       </button>
     </div>
   </nav>
 
-  <!-- Google Drive Sync Modal -->
+  <!-- Cloud Sync Modal (Permanent Apps Script Sync + Google Drive OAuth) -->
   <div id="driveModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-lg w-full overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -714,47 +853,68 @@
             <i data-lucide="hard-drive" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 class="text-sm font-semibold text-slate-900">Google Drive Auto-Sync</h3>
-            <p class="text-xs text-slate-500">Sync Fareen &amp; Hamza's budget across devices</p>
+            <h3 class="text-sm font-semibold text-slate-900">Permanent Cloud Sync</h3>
+            <p class="text-xs text-slate-500">Sync across Fareen &amp; Hamza's phones and PCs</p>
           </div>
         </div>
         <button id="btnCloseDrive" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="p-6 space-y-4 text-xs">
+      <div class="p-6 space-y-4 text-xs max-h-[78vh] overflow-y-auto custom-scroll">
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-slate-700">
           <strong>Status:</strong> <span id="driveStatusText">Not connected (using local + multi-tab sync)</span>
         </div>
-        <div>
-          <label for="driveClientId" class="block font-medium text-slate-700 mb-1">Google OAuth 2.0 Client ID</label>
-          <input id="driveClientId" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200" placeholder="1234567890-abcdef.apps.googleusercontent.com" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="driveFileId" class="block font-medium text-slate-700 mb-1">Shared Drive File ID (optional)</label>
-            <input id="driveFileId" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200" placeholder="Leave blank to create new" />
+
+        <!-- Permanent Apps Script URL (No login expiry!) -->
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-emerald-900">Permanent Sync (No Re-Login Ever)</span>
+            <button id="btnCopyGasCode" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-700 font-semibold text-[11px]">Copy Script Code</button>
           </div>
-          <div>
-            <label for="drivePollSec" class="block font-medium text-slate-700 mb-1">Poll Interval</label>
-            <select id="drivePollSec" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
-              <option value="3" selected>Every 3s (Fast)</option>
-              <option value="5">Every 5s</option>
-              <option value="10">Every 10s</option>
-            </select>
+          <p class="text-[11px] text-emerald-800 leading-relaxed">
+            Paste your Google Apps Script Web App URL below. It saves directly to your Google Drive with <strong>zero sign-in popups or expired tokens</strong> on any device.
+          </p>
+          <input id="gasSyncUrlInput" type="url" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white text-xs" placeholder="https://script.google.com/macros/s/.../exec" />
+          <div class="flex gap-2">
+            <button id="btnConnectGas" type="button" class="flex-1 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Connect Permanent Sync</button>
+            <button id="btnDisconnectGas" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Disconnect</button>
           </div>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button id="btnConnectDrive" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Authorize &amp; Sync</button>
-          <button id="btnSyncNow" type="button" class="hidden px-3.5 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Sync Now</button>
-          <button id="btnDisconnectDrive" type="button" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Disconnect</button>
-        </div>
+
+        <!-- Legacy Google Drive OAuth -->
+        <details class="rounded-xl border border-slate-200 p-3.5 space-y-3">
+          <summary class="font-semibold text-slate-700 cursor-pointer">Alternative: Google Drive OAuth Client ID</summary>
+          <div class="pt-2 space-y-3">
+            <div>
+              <label for="driveClientId" class="block font-medium text-slate-700 mb-1">Google OAuth 2.0 Client ID</label>
+              <input id="driveClientId" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200" placeholder="1234567890-abcdef.apps.googleusercontent.com" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="driveFileId" class="block font-medium text-slate-700 mb-1">Shared Drive File ID</label>
+                <input id="driveFileId" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200" placeholder="Leave blank to create new" />
+              </div>
+              <div>
+                <label for="drivePollSec" class="block font-medium text-slate-700 mb-1">Poll Interval</label>
+                <select id="drivePollSec" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                  <option value="3" selected>Every 3s (Fast)</option>
+                  <option value="5">Every 5s</option>
+                  <option value="10">Every 10s</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnConnectDrive" type="button" class="flex-1 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Authorize &amp; Sync</button>
+              <button id="btnSyncNow" type="button" class="hidden px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Sync Now</button>
+              <button id="btnDisconnectDrive" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Disconnect</button>
+            </div>
+          </div>
+        </details>
+
         <button id="btnCopyPartnerLink" type="button" class="hidden w-full px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold transition">
-          Copy Partner Invite Link (Pre-fills Client ID &amp; File ID)
+          Copy Partner Invite Link (Works on Any Device)
         </button>
-        <p class="text-[11px] text-slate-500 leading-relaxed">
-          Host this HTML file on any HTTPS URL (e.g., GitHub Pages), add that origin to your Google Cloud OAuth Client ID, authorize once to create <code>family-budget-sync.json</code>, and share that File ID with your partner.
-        </p>
       </div>
     </div>
   </div>
@@ -788,7 +948,7 @@
   <div id="toast" class="hidden fixed bottom-20 sm:bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
-    const STORAGE_KEY = 'family_budget_27to27_v2';
+    const STORAGE_KEY = 'family_budget_27to27_v3';
     const DRIVE_KEY = 'family_budget_drive_cfg_v1';
     const CHANNEL_NAME = 'family_budget_sync_channel';
 
@@ -798,7 +958,7 @@
       defaultFeeAed: 15,
       savingsGoal: 30000,
       currentSaved: 0,
-      salaries: { fareen: 5000, hamza: 13200 },
+      salaries: { fareen: 5000, hamza: 12100 },
       extraIncome: [
         { id: 'ex1', who: 'HAMZA', source: 'Hamza Monthly Overtime', when: '1st', type: 'Overtime', amount: 0 },
         { id: 'ex2', who: 'HAMZA', source: 'Part-Time / Print Studio / Side Income', when: 'Any', type: 'Part-Time', amount: 0 },
@@ -1146,6 +1306,12 @@
                 "salary": "1st (Hamza)"
         }
 ],
+      loans: [
+        { id: 'ln1', name: 'Buy Out Loan', totalAmount: 175000, monthlyEmi: 4193, interestRate: 7.46, totalMonths: 48, paidMonths: 1, salary: '1st (Hamza)', autoDeduct: true }
+      ],
+      creditCards: [
+        { id: 'cc1', name: 'Primary Credit Card', limit: 20000, used: 0, monthlyInstalment: 0, dueDay: 1, salary: '1st (Hamza)' }
+      ],
       committees: [
         { id: 'pk1', name: 'Aunty Committee - 1', pkr: 40000, totalMos: 8, monthsLeft: 3, fee: 15 },
         { id: 'pk2', name: 'Aunty Committee - 2', pkr: 60000, totalMos: 16, monthsLeft: 8, fee: 15 },
@@ -1154,7 +1320,7 @@
         { id: 'pk5', name: 'Aunty Friends Committee - 1', pkr: 30000, totalMos: 10, monthsLeft: 4, fee: null }
       ],
       bills: [
-        { id: 'b1', category: 'Loan (Auto)', name: 'Buy Out Loan', due: '1st', amount: 4200, salary: '1st (Hamza)', notes: "AUTO-DEDUCTED on 1st from Hamza's salary" },
+
         { id: 'b2', category: 'Housing', name: 'House Rent', due: '1st', amount: 1810, salary: '1st (Hamza)', notes: 'Monthly house rent' },
         { id: 'b3', category: 'Credit', name: 'Talabat — Hamza', due: '1st', amount: 382.27, salary: '1st (Hamza)', notes: 'Hamza Talabat monthly bill' },
         { id: 'b4', category: 'Credit', name: 'Talabat — Fareen', due: '1st', amount: 138.03, salary: '27th (Fareen)', notes: 'Fareen Talabat monthly bill' },
@@ -1171,7 +1337,7 @@
         { id: 'b15', category: 'Utilities', name: 'DEWA / ADDC / Internet', due: 'Monthly', amount: 80, salary: '27th (Fareen)', notes: 'Utilities & home internet' },
         { id: 'b16', category: 'Subscription', name: 'Smiles / Smart Membership', due: 'Monthly', amount: 19, salary: '1st (Hamza)', notes: 'Loyalty membership' }
       ],
-      paidMap: { b1: true },
+      paidMap: { ln1: true },
       version: 0,
       lastSynced: '2026-01-01T00:00:00.000Z',
       activity: [
@@ -1179,7 +1345,7 @@
       ]
     };
 
-    let state = loadState();
+    let state = normalizeState(loadState());
     let activeActor = 'Fareen';
     let activeTab = 'summary';
     let layoutPreference = 'auto'; // 'auto' | 'mobile' | 'desktop'
@@ -1228,7 +1394,9 @@
         ['extraIncomeDesktop', 'extraIncomeMobile'],
         ['tabbyDesktop', 'tabbyMobile'],
         ['committeesDesktop', 'committeesMobile'],
-        ['billsDesktop', 'billsMobile']
+        ['billsDesktop', 'billsMobile'],
+        ['loansDesktop', 'loansMobile'],
+        ['cardsDesktop', 'cardsMobile']
       ];
       pairs.forEach(([deskId, mobId]) => {
         document.getElementById(deskId).classList.toggle('hidden', isMobileMode);
@@ -1241,6 +1409,18 @@
           ? 'layout-opt-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200'
           : 'layout-opt-btn flex-1 py-1.5 rounded-lg text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200';
       });
+    }
+
+    function normalizeState(obj) {
+      if (!obj || typeof obj !== 'object') return JSON.parse(JSON.stringify(INITIAL_DATA));
+      if (!Array.isArray(obj.loans) || obj.loans.length === 0) {
+        obj.loans = JSON.parse(JSON.stringify(INITIAL_DATA.loans));
+      }
+      if (!Array.isArray(obj.creditCards)) {
+        obj.creditCards = JSON.parse(JSON.stringify(INITIAL_DATA.creditCards));
+      }
+      if (!obj.paidMap) obj.paidMap = {};
+      return obj;
     }
 
     function loadState() {
@@ -1297,6 +1477,7 @@
       }
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       if (channel) channel.postMessage({ type: 'BUDGET_SYNC', state });
+      if (gasUrl) pushToGas();
       if (driveToken && driveCfg.fileId) pushToDrive();
       renderAll();
     }
@@ -1335,13 +1516,50 @@
       const pkRemTotal = commActive.reduce((s, c) => s + c.remOutflow, 0);
 
       const billsTotal = state.bills.filter(b => b.name.trim()).reduce((s, b) => s + (Number(b.amount) || 0), 0);
-      const buyOutLoan = state.bills.filter(b => b.name === 'Buy Out Loan').reduce((s, b) => s + (Number(b.amount) || 0), 0);
+      const loansActive = (state.loans || []).map(l => {
+        const emi = Number(l.monthlyEmi) || 0;
+        const totMos = Math.max(1, Number(l.totalMonths) || 1);
+        const paidMos = Math.max(0, Number(l.paidMonths) || 0);
+        const leftMos = Math.max(0, totMos - paidMos);
+        const principal = (l.totalAmount !== undefined && l.totalAmount !== null && l.totalAmount !== '') ? Number(l.totalAmount) : (emi * totMos);
+        const monthlyRate = ((Number(l.interestRate) || 0) / 100) / 12;
 
-      const totalOutflows = billsTotal + tabbyMonthlyTotal + pkMonthlyTotal;
+        // Simulate reducing-balance amortization for paidMos months
+        let bal = principal;
+        let prinPaid = 0;
+        let intPaid = 0;
+        for (let mIdx = 0; mIdx < paidMos && bal > 0; mIdx++) {
+          const intPart = bal * monthlyRate;
+          const prinPart = Math.min(bal, Math.max(0, emi - intPart));
+          bal = Math.max(0, bal - prinPart);
+          prinPaid += prinPart;
+          intPaid += intPart;
+        }
+        const remPrincipal = Number(bal.toFixed(2));
+        const remTotalPayable = emi * leftMos;
+        const remInterest = Math.max(0, Number((remTotalPayable - remPrincipal).toFixed(2)));
+        return { ...l, totalAmount: principal, leftMos, prinPaid, intPaid, remPrincipal, remInterest, remTotalPayable };
+      });
+      const loansMonthlyTotal = loansActive.filter(l => l.name.trim() && l.leftMos > 0).reduce((s, l) => s + (Number(l.monthlyEmi) || 0), 0);
+      const loansRemTotal = loansActive.filter(l => l.name.trim()).reduce((s, l) => s + l.remPrincipal, 0);
+      const buyOutLoan = loansActive.filter(l => l.autoDeduct).reduce((s, l) => s + (Number(l.monthlyEmi) || 0), 0);
+
+      const cardsList = state.creditCards || [];
+      const cardsMonthlyTotal = cardsList.filter(c => c.name.trim()).reduce((s, c) => s + (Number(c.monthlyInstalment) || 0), 0);
+      const cardsLimitTotal = cardsList.filter(c => c.name.trim()).reduce((s, c) => s + (Number(c.limit) || 0), 0);
+      const cardsUsedTotal = cardsList.filter(c => c.name.trim()).reduce((s, c) => s + (Number(c.used) || 0), 0);
+
+      const totalOutflows = billsTotal + loansMonthlyTotal + cardsMonthlyTotal + tabbyMonthlyTotal + pkMonthlyTotal;
       const netRemaining = grandIncome - totalOutflows;
       const savingsRate = grandIncome > 0 ? (netRemaining / grandIncome) * 100 : 0;
 
       const checklist = [
+        ...loansActive.filter(l => l.name.trim() && l.leftMos > 0).map(l => ({
+          key: l.id, type: 'Loan (Auto)', name: l.name, due: '1st', salary: l.salary, amount: Number(l.monthlyEmi) || 0
+        })),
+        ...cardsList.filter(c => c.name.trim() && (Number(c.monthlyInstalment) || 0) > 0).map(c => ({
+          key: c.id, type: 'Credit Card', name: `${c.name} Instalment`, due: String(c.dueDay || 1), salary: c.salary, amount: Number(c.monthlyInstalment) || 0
+        })),
         ...state.bills.filter(b => b.name.trim()).map(b => ({
           key: b.id, type: 'Bill', name: b.name, due: b.due, salary: b.salary, amount: Number(b.amount) || 0
         })),
@@ -1367,7 +1585,7 @@
         const cNum = idx + 1;
         const emi = tabbyActive.filter(p => p.name.trim() && p.left >= cNum).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
         const pk = commActive.filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum).reduce((s, c) => s + c.outflow, 0);
-        const leftOver = baseTotal - emi - pk - billsTotal;
+        const leftOver = baseTotal - emi - pk - billsTotal - loansMonthlyTotal - cardsMonthlyTotal;
         cumSavings += leftOver;
         return { label, baseTotal, emi, pk, billsTotal, leftOver, cumSavings };
       });
@@ -1378,7 +1596,7 @@
         const cNum = idx + 1;
         const emi = state.tabbyPlans.filter(p => p.name.trim() && Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) >= cNum).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
         const pk = commActive.filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum).reduce((s, c) => s + c.outflow, 0);
-        const leftOver = baseTotal - emi - pk - billsTotal;
+        const leftOver = baseTotal - emi - pk - billsTotal - loansMonthlyTotal - cardsMonthlyTotal;
         baseCum += leftOver;
         return { label, leftOver, cumSavings: baseCum };
       });
@@ -1390,7 +1608,7 @@
         baseProjection, baseMonthlyEmi, baseTabbyRem,
         tabbyActive, tabbyMonthlyTotal, tabbyFareenMonthly, tabbyHamzaMonthly, tabbyRemTotal,
         commActive, pkMonthlyTotal, pkRemTotal,
-        billsTotal, buyOutLoan, totalOutflows, netRemaining, savingsRate,
+        billsTotal, loansActive, loansMonthlyTotal, loansRemTotal, buyOutLoan, cardsList, cardsMonthlyTotal, cardsLimitTotal, cardsUsedTotal, totalOutflows, netRemaining, savingsRate,
         checklist, projection
       };
     }
@@ -1408,8 +1626,8 @@
       netEl.textContent = fmt(m.netRemaining);
       netEl.className = `text-lg sm:text-2xl font-bold tracking-tight mt-2 ${m.netRemaining >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
       document.getElementById('kpiSavingsRate').textContent = `Savings Rate: ${m.savingsRate.toFixed(1)}%`;
-      document.getElementById('kpiTotalDebt').textContent = fmt(m.tabbyRemTotal + m.pkRemTotal);
-      document.getElementById('kpiDebtBreakdown').textContent = `Tabby ${fmtNum(m.tabbyRemTotal)} · PK ${fmtNum(m.pkRemTotal)}`;
+      document.getElementById('kpiTotalDebt').textContent = fmt(m.tabbyRemTotal + m.pkRemTotal + m.loansRemTotal + m.cardsUsedTotal);
+      document.getElementById('kpiDebtBreakdown').textContent = `Tabby ${fmtNum(m.tabbyRemTotal)} · Loan ${fmtNum(m.loansRemTotal)} · PK ${fmtNum(m.pkRemTotal)}`;
 
       const paidItems = m.checklist.filter(i => !!state.paidMap[i.key]);
       const unpaidItems = m.checklist.filter(i => !state.paidMap[i.key]);
@@ -1621,7 +1839,14 @@
       const tabbyMob = document.getElementById('tabbyMobile');
       tabbyBody.innerHTML = '';
       tabbyMob.innerHTML = '';
-      m.tabbyActive.forEach(p => {
+      const tSearch = (document.getElementById('tabbySearchInput')?.value || '').toLowerCase().trim();
+      const tFilter = document.getElementById('tabbyFilterSelect')?.value || 'all';
+      m.tabbyActive.filter(p => {
+        if (tSearch && !p.name.toLowerCase().includes(tSearch)) return false;
+        if (tFilter === 'unpaid' && p.left <= 0) return false;
+        if ((tFilter === 'HAMZA' || tFilter === 'FAREEN') && p.who !== tFilter) return false;
+        return true;
+      }).forEach(p => {
         const orig = state.tabbyPlans.find(x => x.id === p.id);
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -1780,6 +2005,7 @@
       renderSmartAdvisorAndSimulator(m);
       renderDueAlertsAndGoalAndDonut(m);
       renderBulkPayoffPlanner(m);
+      renderSalaryFlowAndAecb(m);
 
       // Activity List
       document.getElementById('activityList').innerHTML = (state.activity || []).map(a => `
@@ -2154,7 +2380,7 @@
           .filter(p => p.name.trim() && !pickedIds.has(p.id) && Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) >= cNum)
           .reduce((acc, p) => acc + (Number(p.monthly) || 0), 0);
         const pk = m.commActive.filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum).reduce((acc, c) => acc + c.outflow, 0);
-        const left = m.baseTotal - emiAfter - pk - m.billsTotal;
+        const left = m.baseTotal - emiAfter - pk - m.billsTotal - (m.loansMonthlyTotal || 0) - (m.cardsMonthlyTotal || 0);
         if (idx === 0) afterC1Left = left;
         afterCum12 += left;
       });
@@ -2588,6 +2814,284 @@
       }
     });
 
+        function renderSalaryFlowAndAecb(m) {
+      const flowEl = document.getElementById('salaryFlowBadges');
+      if (flowEl) {
+        const afterLoan = m.baseHamza - m.buyOutLoan;
+        flowEl.innerHTML = `
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100 font-semibold text-slate-800">Salary: ${fmt(m.baseHamza)}</span>
+          <span class="text-slate-400">→</span>
+          <span class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 font-semibold">Auto Loan: -${fmt(m.buyOutLoan)}</span>
+          <span class="text-slate-400">=</span>
+          <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 font-bold">Available: ${fmt(afterLoan)}</span>
+        `;
+      }
+
+      // Render Loans Desktop & Mobile
+      const loansBody = document.getElementById('loansBody');
+      const loansMob = document.getElementById('loansMobile');
+      if (loansBody && loansMob) {
+        loansBody.innerHTML = '';
+        loansMob.innerHTML = '';
+        (m.loansActive || []).forEach(l => {
+          const orig = state.loans.find(x => x.id === l.id);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="px-3 py-2"><input type="text" value="${escapeHtml(l.name)}" class="lname w-36 px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
+            <td class="px-3 py-2 text-right"><input type="number" value="${l.totalAmount}" class="ltot w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
+            <td class="px-3 py-2 text-right"><input type="number" value="${l.monthlyEmi}" class="lemi w-20 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-bold" /></td>
+            <td class="px-3 py-2 text-right"><input type="number" step="0.01" value="${l.interestRate}" class="lrate w-16 text-right px-2 py-1 rounded border border-slate-200" /></td>
+            <td class="px-3 py-2 text-center whitespace-nowrap"><input type="number" value="${l.paidMonths}" class="lpaid w-12 text-center px-1 py-1 rounded border border-slate-200 bg-amber-50" /> / <input type="number" value="${l.totalMonths}" class="ltmos w-12 text-center px-1 py-1 rounded border border-slate-200" /></td>
+            <td class="px-3 py-2 text-right font-bold text-amber-700">${fmtNum(l.remPrincipal)}</td>
+            <td class="px-3 py-2 text-right font-semibold text-rose-600">${fmtNum(l.remInterest)}</td>
+            <td class="px-3 py-2 text-right whitespace-nowrap space-x-1"><button type="button" class="lplus px-2 py-1 rounded bg-emerald-50 text-emerald-700 font-semibold">+1 Paid</button><button type="button" class="ldel text-rose-500 px-1.5">Del</button></td>
+          `;
+          tr.querySelector('.lname').addEventListener('change', e => { orig.name = e.target.value; commit('Updated loan name'); });
+          tr.querySelector('.ltot').addEventListener('change', e => { orig.totalAmount = Number(e.target.value) || 0; commit('Updated total loan amount'); });
+          tr.querySelector('.lemi').addEventListener('change', e => { orig.monthlyEmi = Number(e.target.value) || 0; orig.totalAmount = orig.monthlyEmi * (Number(orig.totalMonths) || 0); commit('Updated loan EMI & total'); });
+          tr.querySelector('.lrate').addEventListener('change', e => { orig.interestRate = Number(e.target.value) || 0; commit('Updated loan interest rate'); });
+          tr.querySelector('.lpaid').addEventListener('change', e => { orig.paidMonths = Number(e.target.value) || 0; commit('Updated loan months paid'); });
+          tr.querySelector('.ltmos').addEventListener('change', e => { orig.totalMonths = Number(e.target.value) || 1; orig.totalAmount = (Number(orig.monthlyEmi) || 0) * orig.totalMonths; commit('Updated loan months & total'); });
+          tr.querySelector('.lplus').addEventListener('click', () => { if (orig.paidMonths < orig.totalMonths) { orig.paidMonths += 1; commit(`+1 month paid on ${orig.name}`); } });
+          tr.querySelector('.ldel').addEventListener('click', () => { state.loans = state.loans.filter(x => x.id !== orig.id); commit(`Deleted loan ${orig.name}`); });
+          loansBody.appendChild(tr);
+
+          const card = document.createElement('div');
+          card.className = 'rounded-xl border border-slate-200 p-3 space-y-2.5';
+          card.innerHTML = `
+            <div class="flex justify-between items-center gap-2">
+              <input type="text" value="${escapeHtml(l.name)}" class="lname flex-1 px-2 py-1 rounded border border-slate-200 bg-amber-50 text-xs font-bold text-slate-900" />
+              <button type="button" class="ldel text-xs text-rose-500 font-medium px-2 py-1">Del</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div><span class="text-slate-400 block">Total Loan (AED)</span><input type="number" value="${l.totalAmount}" class="ltot w-full px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></div>
+              <div><span class="text-slate-400 block">Monthly EMI (AED)</span><input type="number" value="${l.monthlyEmi}" class="lemi w-full px-2 py-1 rounded border border-slate-200 bg-amber-50 font-bold" /></div>
+              <div><span class="text-slate-400 block">Interest % p.a.</span><input type="number" step="0.01" value="${l.interestRate}" class="lrate w-full px-2 py-1 rounded border border-slate-200 bg-white" /></div>
+              <div><span class="text-slate-400 block">Paid / Total Mos</span><div class="flex items-center gap-1"><input type="number" value="${l.paidMonths}" class="lpaid w-12 text-center px-1 py-1 rounded border border-slate-200 bg-amber-50" />/<input type="number" value="${l.totalMonths}" class="ltmos w-12 text-center px-1 py-1 rounded border border-slate-200" /></div></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px] bg-slate-50 px-2.5 py-2 rounded-lg">
+              <div><span class="text-slate-400 block">Rem. Loan (Prin.)</span><strong class="text-amber-700">${fmt(l.remPrincipal)}</strong></div>
+              <div><span class="text-slate-400 block">Rem. Interest</span><strong class="text-rose-600">${fmt(l.remInterest)}</strong></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-500">Total Left: <strong>${fmt(l.remTotalPayable)}</strong> (${l.leftMos}m)</span>
+              <button type="button" class="lplus px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">+1 Paid</button>
+            </div>
+          `;
+          card.querySelector('.lname').addEventListener('change', e => { orig.name = e.target.value; commit('Updated loan name'); });
+          card.querySelector('.ltot').addEventListener('change', e => { orig.totalAmount = Number(e.target.value) || 0; commit('Updated total loan amount'); });
+          card.querySelector('.lemi').addEventListener('change', e => { orig.monthlyEmi = Number(e.target.value) || 0; orig.totalAmount = orig.monthlyEmi * (Number(orig.totalMonths) || 0); commit('Updated loan EMI & total'); });
+          card.querySelector('.lrate').addEventListener('change', e => { orig.interestRate = Number(e.target.value) || 0; commit('Updated loan interest rate'); });
+          card.querySelector('.lpaid').addEventListener('change', e => { orig.paidMonths = Number(e.target.value) || 0; commit('Updated loan months paid'); });
+          card.querySelector('.ltmos').addEventListener('change', e => { orig.totalMonths = Number(e.target.value) || 1; orig.totalAmount = (Number(orig.monthlyEmi) || 0) * orig.totalMonths; commit('Updated loan months & total'); });
+          card.querySelector('.lplus').addEventListener('click', () => { if (orig.paidMonths < orig.totalMonths) { orig.paidMonths += 1; commit(`+1 month paid on ${orig.name}`); } });
+          card.querySelector('.ldel').addEventListener('click', () => { state.loans = state.loans.filter(x => x.id !== orig.id); commit(`Deleted loan ${orig.name}`); });
+          loansMob.appendChild(card);
+        });
+      }
+
+      // Render Credit Cards Desktop & Mobile
+      const cardsBody = document.getElementById('cardsBody');
+      const cardsMob = document.getElementById('cardsMobile');
+      if (cardsBody && cardsMob) {
+        cardsBody.innerHTML = '';
+        cardsMob.innerHTML = '';
+        (m.cardsList || []).forEach(c => {
+          const avail = Math.max(0, (Number(c.limit) || 0) - (Number(c.used) || 0));
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="px-3 py-2"><input type="text" value="${escapeHtml(c.name)}" class="cname w-36 px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
+            <td class="px-3 py-2 text-right"><input type="number" value="${c.limit}" class="climit w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50" /></td>
+            <td class="px-3 py-2 text-right"><input type="number" value="${c.used}" class="cused w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
+            <td class="px-3 py-2 text-right font-semibold text-emerald-600">${fmtNum(avail)}</td>
+            <td class="px-3 py-2 text-right"><input type="number" value="${c.monthlyInstalment}" class="cemi w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50" /></td>
+            <td class="px-3 py-2"><input type="number" value="${c.dueDay}" class="cdue w-14 px-2 py-1 rounded border border-slate-200" /></td>
+            <td class="px-3 py-2"><select class="csal px-1.5 py-1 rounded border border-slate-200 bg-white"><option value="1st (Hamza)" ${c.salary === '1st (Hamza)' ? 'selected' : ''}>1st (Hamza)</option><option value="27th (Fareen)" ${c.salary === '27th (Fareen)' ? 'selected' : ''}>27th (Fareen)</option></select></td>
+            <td class="px-3 py-2 text-right"><button type="button" class="cdel text-rose-500 font-medium">Del</button></td>
+          `;
+          tr.querySelector('.cname').addEventListener('change', e => { c.name = e.target.value; commit('Updated card name'); });
+          tr.querySelector('.climit').addEventListener('change', e => { c.limit = Number(e.target.value) || 0; commit(`Updated ${c.name} limit`); });
+          tr.querySelector('.cused').addEventListener('change', e => { c.used = Number(e.target.value) || 0; commit(`Updated ${c.name} used balance`); });
+          tr.querySelector('.cemi').addEventListener('change', e => { c.monthlyInstalment = Number(e.target.value) || 0; commit(`Updated ${c.name} monthly instalment`); });
+          tr.querySelector('.cdue').addEventListener('change', e => { c.dueDay = Number(e.target.value) || 1; commit(`Updated ${c.name} due day`); });
+          tr.querySelector('.csal').addEventListener('change', e => { c.salary = e.target.value; commit(`Updated ${c.name} salary`); });
+          tr.querySelector('.cdel').addEventListener('click', () => { state.creditCards = state.creditCards.filter(x => x.id !== c.id); commit(`Deleted ${c.name}`); });
+          cardsBody.appendChild(tr);
+
+          const card = document.createElement('div');
+          card.className = 'rounded-xl border border-slate-200 p-3 space-y-2';
+          card.innerHTML = `
+            <div class="flex justify-between items-start gap-2">
+              <div><p class="text-xs font-bold text-slate-900">${escapeHtml(c.name)}</p><p class="text-[11px] text-slate-500">Due ${c.dueDay} · ${escapeHtml(c.salary)}</p></div>
+              <button type="button" class="cdel text-xs text-rose-500 font-medium">Del</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-[11px]">
+              <div><span class="text-slate-400 block">Limit</span><input type="number" value="${c.limit}" class="climit w-full px-1.5 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></div>
+              <div><span class="text-slate-400 block">Used</span><input type="number" value="${c.used}" class="cused w-full px-1.5 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></div>
+              <div><span class="text-slate-400 block">Instalment</span><input type="number" value="${c.monthlyInstalment}" class="cemi w-full px-1.5 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></div>
+            </div>
+          `;
+          card.querySelector('.climit').addEventListener('change', e => { c.limit = Number(e.target.value) || 0; commit(`Updated ${c.name} limit`); });
+          card.querySelector('.cused').addEventListener('change', e => { c.used = Number(e.target.value) || 0; commit(`Updated ${c.name} used`); });
+          card.querySelector('.cemi').addEventListener('change', e => { c.monthlyInstalment = Number(e.target.value) || 0; commit(`Updated ${c.name} instalment`); });
+          card.querySelector('.cdel').addEventListener('click', () => { state.creditCards = state.creditCards.filter(x => x.id !== c.id); commit(`Deleted ${c.name}`); });
+          cardsMob.appendChild(card);
+        });
+      }
+
+      // AECB Score & DBR Estimator (HAMZA ONLY — excludes Fareen)
+      const incBnpl = document.getElementById('chkAecbIncludeBnpl')?.checked ?? true;
+      const hamzaIncome = m.baseHamza + m.extraHamza;
+      const hamzaLoansMonthly = (m.loansActive || []).filter(l => l.name.trim() && l.leftMos > 0 && l.salary !== '27th (Fareen)').reduce((s, l) => s + (Number(l.monthlyEmi) || 0), 0);
+      const hamzaCards = (m.cardsList || []).filter(c => c.name.trim() && c.salary !== '27th (Fareen)');
+      const hamzaCardLimit = hamzaCards.reduce((s, c) => s + (Number(c.limit) || 0), 0);
+      const hamzaCardUsed = hamzaCards.reduce((s, c) => s + (Number(c.used) || 0), 0);
+      const hamzaCardMonthly = hamzaCards.reduce((s, c) => s + (Number(c.monthlyInstalment) || 0), 0);
+
+      const utilPct = hamzaCardLimit > 0 ? (hamzaCardUsed / hamzaCardLimit) * 100 : 0;
+      const cardMinOblig = Math.max(hamzaCardMonthly, hamzaCardUsed * 0.05);
+      const debtObligations = hamzaLoansMonthly + cardMinOblig + (incBnpl ? m.tabbyHamzaMonthly : 0);
+      const dbrPct = hamzaIncome > 0 ? (debtObligations / hamzaIncome) * 100 : 0;
+
+      // Score model (300 - 900)
+      let score = 780;
+      if (utilPct > 70) score -= 95;
+      else if (utilPct > 50) score -= 60;
+      else if (utilPct > 30) score -= 25;
+      else if (utilPct > 0 && utilPct <= 10) score += 20;
+
+      if (dbrPct > 55) score -= 110;
+      else if (dbrPct > 50) score -= 75;
+      else if (dbrPct > 40) score -= 35;
+      else if (dbrPct <= 25) score += 25;
+
+      const hamzaBnplCount = m.tabbyActive.filter(p => p.who === 'HAMZA' && p.left > 0).length;
+      if (hamzaBnplCount > 15) score -= 35;
+      else if (hamzaBnplCount > 6) score -= 15;
+
+      score = Math.max(300, Math.min(900, Math.round(score)));
+      const band = score >= 800 ? 'Excellent' : score >= 740 ? 'Very Good' : score >= 670 ? 'Good' : score >= 580 ? 'Fair' : 'Needs Improvement';
+
+      document.getElementById('aecbTotalLimit').textContent = fmt(hamzaCardLimit);
+      document.getElementById('aecbTotalUsed').textContent = fmt(hamzaCardUsed);
+      document.getElementById('aecbUtilPct').textContent = `${utilPct.toFixed(1)}%`;
+      document.getElementById('aecbDbrPct').textContent = `${dbrPct.toFixed(1)}%`;
+      document.getElementById('aecbScoreValue').textContent = String(score);
+      document.getElementById('aecbBandBadge').textContent = band;
+      document.getElementById('aecbScoreBar').style.width = `${Math.round(((score - 300) / 600) * 100)}%`;
+
+      const tips = [];
+      tips.push(`Based on <strong>Hamza's income (${fmt(hamzaIncome)})</strong> and obligations (${fmt(debtObligations)}/mo: Loan ${fmtNum(hamzaLoansMonthly)} + Cards ${fmtNum(cardMinOblig)}${incBnpl ? ` + Hamza BNPL ${fmtNum(m.tabbyHamzaMonthly)}` : ''}).`);
+      if (dbrPct > 50) tips.push(`Your DBR is <strong>${dbrPct.toFixed(1)}%</strong> (above UAE's 50% bank limit)—clearing your Tabby/Tamara or card balances brings DBR into safe territory.`);
+      else tips.push(`Your DBR is <strong>${dbrPct.toFixed(1)}%</strong> (within UAE's 50% bank limit).`);
+      if (utilPct > 30) tips.push(`Card utilization is <strong>${utilPct.toFixed(1)}%</strong>—paying it below 30% boosts your AECB score.`);
+      if (hamzaBnplCount > 6) tips.push(`You have <strong>${hamzaBnplCount} active Hamza BNPL plans</strong>—closing smaller Tabby & Tamara orders improves your credit profile.`);
+      document.getElementById('aecbTipsBox').innerHTML = tips.map(t => `<p>• ${t}</p>`).join('');
+    }
+
+    document.getElementById('tabbySearchInput').addEventListener('input', renderAll);
+    document.getElementById('tabbyFilterSelect').addEventListener('change', renderAll);
+    document.getElementById('chkAecbIncludeBnpl').addEventListener('change', () => renderSalaryFlowAndAecb(computeMetrics()));
+    document.getElementById('btnAddLoan').addEventListener('click', () => {
+      state.loans.push({ id: 'ln_' + Date.now(), name: 'New Loan', totalAmount: 50000, monthlyEmi: 1000, interestRate: 5.0, totalMonths: 48, paidMonths: 0, salary: '1st (Hamza)', autoDeduct: false });
+      commit('Added new loan');
+    });
+    document.getElementById('btnAddCard').addEventListener('click', () => {
+      state.creditCards.push({ id: 'cc_' + Date.now(), name: 'New Credit Card', limit: 10000, used: 0, monthlyInstalment: 0, dueDay: 1, salary: '1st (Hamza)' });
+      commit('Added new credit card');
+    });
+
+    // Permanent Google Apps Script Sync (Zero OAuth expiry across all devices!)
+    const GAS_URL_KEY = 'family_budget_gas_url_v1';
+    let gasUrl = '';
+    try { gasUrl = localStorage.getItem(GAS_URL_KEY) || ''; } catch (e) {}
+    try {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get('syncUrl')) {
+        gasUrl = p.get('syncUrl').trim();
+        localStorage.setItem(GAS_URL_KEY, gasUrl);
+      }
+    } catch (e) {}
+
+    const GAS_SNIPPET = `function doGet() {
+  var files = DriveApp.getFilesByName('family-budget-sync.json');
+  var text = files.hasNext() ? files.next().getBlob().getDataAsString() : '{}';
+  return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  var files = DriveApp.getFilesByName('family-budget-sync.json');
+  var data = e.postData.contents;
+  if (files.hasNext()) { files.next().setContent(data); }
+  else { DriveApp.createFile('family-budget-sync.json', data, MimeType.PLAIN_TEXT); }
+  return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    document.getElementById('btnCopyGasCode').addEventListener('click', () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(GAS_SNIPPET).catch(() => {});
+      showToast('Apps Script code copied!');
+    });
+
+    async function pullFromGas(force = false) {
+      if (!gasUrl) return;
+      try {
+        const r = await fetch(gasUrl + (gasUrl.includes('?') ? '&' : '?') + '_t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) return;
+        const inc = await r.json();
+        if (inc && inc.salaries) {
+          const incTime = new Date(inc.lastSynced || 0).getTime();
+          const curTime = new Date(state.lastSynced || 0).getTime();
+          if (force || (state.version || 0) === 0 || incTime > curTime || (inc.version || 0) > (state.version || 0)) {
+            state = normalizeState(inc);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            renderAll();
+          }
+          document.getElementById('driveStatusText').textContent = `Permanent Sync Active · Checked ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+        }
+      } catch (e) {}
+    }
+
+    async function pushToGas() {
+      if (!gasUrl) return false;
+      try {
+        const r = await fetch(gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(state) });
+        if (r.ok) {
+          document.getElementById('driveStatusText').textContent = `Saved to Drive (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`;
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    document.getElementById('btnConnectGas').addEventListener('click', async () => {
+      const val = document.getElementById('gasSyncUrlInput').value.trim();
+      if (!val) { showToast('Paste your Apps Script Web App URL'); return; }
+      gasUrl = val;
+      try { localStorage.setItem(GAS_URL_KEY, gasUrl); } catch (e) {}
+      await pullFromGas(true);
+      await pushToGas();
+      document.getElementById('btnDisconnectGas').classList.remove('hidden');
+      document.getElementById('btnCopyPartnerLink').classList.remove('hidden');
+      document.getElementById('syncBadgeText').textContent = 'Auto-Synced';
+      showToast('Permanent Sync connected!');
+    });
+
+    document.getElementById('btnDisconnectGas').addEventListener('click', () => {
+      gasUrl = '';
+      try { localStorage.removeItem(GAS_URL_KEY); } catch (e) {}
+      document.getElementById('btnDisconnectGas').classList.add('hidden');
+      document.getElementById('syncBadgeText').textContent = 'Live';
+      showToast('Disconnected Permanent Sync');
+    });
+
+    if (gasUrl) {
+      document.getElementById('gasSyncUrlInput').value = gasUrl;
+      document.getElementById('btnDisconnectGas').classList.remove('hidden');
+      document.getElementById('btnCopyPartnerLink').classList.remove('hidden');
+      document.getElementById('syncBadgeText').textContent = 'Auto-Synced';
+      pullFromGas(true);
+      setInterval(() => { if (gasUrl && document.visibilityState !== 'hidden') pullFromGas(false); }, 3000);
+    }
+
     // Google Drive Continuous Auto-Sync Integration
     const DRIVE_SESSION_KEY = 'family_budget_drive_session_v1';
     let driveTokenClient = null;
@@ -2701,6 +3205,12 @@
     document.getElementById('btnConnectDrive').addEventListener('click', () => startDriveAuth('select_account'));
     document.getElementById('btnQuickDriveConnect').addEventListener('click', () => startDriveAuth('select_account'));
     async function manualSaveAndSync() {
+      if (gasUrl) {
+        showToast('Saving to Google Drive...');
+        const ok = await pushToGas();
+        showToast(ok ? 'Saved & synced to Google Drive!' : 'Save failed — check Script URL');
+        return;
+      }
       if (!driveToken || !driveCfg.fileId) {
         if (driveCfg.clientId && driveCfg.fileId) {
           await startDriveAuth('select_account');
@@ -2724,7 +3234,7 @@
 
     document.getElementById('btnCopyPartnerLink').addEventListener('click', () => {
       const base = window.location.href.split('?')[0].split('#')[0];
-      const url = `${base}?clientId=${encodeURIComponent(driveCfg.clientId)}&fileId=${encodeURIComponent(driveCfg.fileId)}`;
+      const url = gasUrl ? `${base}?syncUrl=${encodeURIComponent(gasUrl)}` : `${base}?clientId=${encodeURIComponent(driveCfg.clientId)}&fileId=${encodeURIComponent(driveCfg.fileId)}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).catch(() => {});
       }
@@ -2833,7 +3343,7 @@
           const incTime = new Date(inc.lastSynced || 0).getTime();
           const curTime = new Date(state.lastSynced || 0).getTime();
           if (forceUpdate || (state.version || 0) === 0 || incTime > curTime || (inc.version || 0) > (state.version || 0)) {
-            state = inc;
+            state = normalizeState(inc);
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
             renderAll();
           }
