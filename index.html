@@ -1394,6 +1394,7 @@
     let isMobileMode = false;
     let lumpSumTestActive = false;
     let lumpSumTestIds = new Set();
+    let lumpSumTestExtraPaid = new Map();
     let lumpSumTestAmount = 0;
     let projectionChart = null;
     let categoryDonutChart = null;
@@ -1536,12 +1537,16 @@
       const grandIncome = baseTotal + extraTotal;
 
       const tabbyActive = state.tabbyPlans.map(p => {
-        const effectivePaid = (lumpSumTestActive && lumpSumTestIds.has(p.id)) ? (Number(p.total) || 0) : (Number(p.paid) || 0);
-        const left = Math.max(0, (Number(p.total) || 0) - effectivePaid);
+        const tot = Number(p.total) || 0;
+        const basePaid = Number(p.paid) || 0;
+        const extraTestMos = lumpSumTestActive ? (lumpSumTestExtraPaid.get(p.id) || 0) : 0;
+        const effectivePaid = (lumpSumTestActive && lumpSumTestIds.has(p.id)) ? tot : Math.min(tot, basePaid + extraTestMos);
+        const left = Math.max(0, tot - effectivePaid);
         const autoRem = left * (Number(p.monthly) || 0);
-        const hasRemOverride = p.remOverride !== undefined && p.remOverride !== null && p.remOverride !== '' && !(lumpSumTestActive && lumpSumTestIds.has(p.id));
+        const isTested = lumpSumTestActive && (lumpSumTestIds.has(p.id) || extraTestMos > 0);
+        const hasRemOverride = p.remOverride !== undefined && p.remOverride !== null && p.remOverride !== '' && !isTested;
         const rem = hasRemOverride ? Number(p.remOverride) : autoRem;
-        return { ...p, paid: effectivePaid, left, autoRem, rem, hasRemOverride, testCleared: lumpSumTestActive && lumpSumTestIds.has(p.id) };
+        return { ...p, paid: effectivePaid, left, autoRem, rem, hasRemOverride, testCleared: isTested };
       });
       const tabbyMonthlyTotal = tabbyActive.filter(p => p.name.trim() && p.left > 0).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
       const tabbyFareenMonthly = tabbyActive.filter(p => p.who === 'FAREEN' && p.name.trim() && p.left > 0).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
@@ -2345,12 +2350,96 @@
       showToast(`Added ${name} to Tabby & Tamara`);
     });
 
+    function computeLumpSumPlan(budget) {
+      const realCands = state.tabbyPlans
+        .map(p => {
+          const tot = Number(p.total) || 0;
+          const paid = Number(p.paid) || 0;
+          const left = Math.max(0, tot - paid);
+          const monthly = Number(p.monthly) || 0;
+          const rem = (p.remOverride !== undefined && p.remOverride !== null && p.remOverride !== '') ? Number(p.remOverride) : (left * monthly);
+          return { ...p, left, monthly, rem };
+        })
+        .filter(p => p.name.trim() && p.left > 0 && p.monthly > 0 && p.rem > 0);
+
+      // PRIORITY 1: Clear complete orders (highest monthly EMI freed per AED spent)
+      const p1Sorted = [...realCands].sort((a, b) => (b.monthly / b.rem) - (a.monthly / a.rem) || b.monthly - a.monthly);
+      let spentP1 = 0;
+      let freedMonthly = 0;
+      const clearedOrders = [];
+      const clearedIds = new Set();
+
+      for (const p of p1Sorted) {
+        if (spentP1 + p.rem <= budget + 0.01) {
+          spentP1 += p.rem;
+          freedMonthly += p.monthly;
+          clearedOrders.push(p);
+          clearedIds.add(p.id);
+        }
+      }
+
+      // PRIORITY 2: Use remaining balance to prepay upcoming months on still-pending orders (highest EMI first)
+      let remainingCash = Math.max(0, budget - spentP1);
+      const p2Pool = realCands
+        .filter(p => !clearedIds.has(p.id))
+        .sort((a, b) => b.monthly - a.monthly || a.left - b.left);
+
+      const prepayMap = new Map(); // id -> { plan, months, cost }
+      let spentP2 = 0;
+      let progress = true;
+      while (progress) {
+        progress = false;
+        for (const p of p2Pool) {
+          const entry = prepayMap.get(p.id) || { plan: p, months: 0, cost: 0 };
+          const stillLeft = p.left - entry.months;
+          if (stillLeft > 0 && remainingCash >= p.monthly - 0.01) {
+            entry.months += 1;
+            entry.cost = Number((entry.cost + p.monthly).toFixed(2));
+            prepayMap.set(p.id, entry);
+            remainingCash = Math.max(0, remainingCash - p.monthly);
+            spentP2 += p.monthly;
+            progress = true;
+          }
+        }
+      }
+
+      const prepayItems = Array.from(prepayMap.values());
+      const extraPaidMap = new Map();
+      prepayItems.forEach(item => extraPaidMap.set(item.plan.id, item.months));
+
+      const totalSpent = Number((spentP1 + spentP2).toFixed(2));
+      const finalLeftCash = Math.max(0, Number((budget - totalSpent).toFixed(2)));
+      const totalPrepaidMonths = prepayItems.reduce((acc, i) => acc + i.months, 0);
+
+      return {
+        clearedOrders,
+        clearedIds,
+        prepayItems,
+        extraPaidMap,
+        spentP1: Number(spentP1.toFixed(2)),
+        spentP2: Number(spentP2.toFixed(2)),
+        totalSpent,
+        finalLeftCash,
+        freedMonthly: Number(freedMonthly.toFixed(2)),
+        totalPrepaidMonths
+      };
+    }
+
+    function applyTestPlanFromBudget(val) {
+      const plan = computeLumpSumPlan(val);
+      lumpSumTestIds = plan.clearedIds;
+      lumpSumTestExtraPaid = plan.extraPaidMap;
+      lumpSumTestAmount = plan.totalSpent;
+      return plan;
+    }
+
     function updateLumpTestBanner() {
       const banner = document.getElementById('lumpTestBanner');
       if (!banner) return;
-      if (lumpSumTestActive && lumpSumTestIds.size > 0) {
+      if (lumpSumTestActive && (lumpSumTestIds.size > 0 || lumpSumTestExtraPaid.size > 0)) {
         banner.classList.remove('hidden');
-        document.getElementById('lumpTestBannerText').innerHTML = `Temporarily simulating <strong>${fmt(lumpSumTestAmount)}</strong> lump sum (<strong>${lumpSumTestIds.size}</strong> orders cleared) — your real saved data is untouched.`;
+        const prepaidMos = Array.from(lumpSumTestExtraPaid.values()).reduce((a, b) => a + b, 0);
+        document.getElementById('lumpTestBannerText').innerHTML = `Temporarily simulating <strong>${fmt(lumpSumTestAmount)}</strong> (<strong>${lumpSumTestIds.size}</strong> cleared + <strong>${prepaidMos}</strong> upcoming month(s) prepaid) — real saved data is untouched.`;
       } else {
         banner.classList.add('hidden');
       }
@@ -2368,64 +2457,69 @@
         if (lumpSumTestActive) {
           lumpSumTestActive = false;
           lumpSumTestIds = new Set();
+          lumpSumTestExtraPaid = new Map();
           lumpSumTestAmount = 0;
           updateLumpTestBanner();
           renderAll();
           return;
         }
-        box.innerHTML = `<p class="text-xs text-slate-500">All <strong>${m.tabbyActive.filter(p => p.left > 0).length}</strong> unpaid Tabby &amp; Tamara orders are listed below. Enter a lump-sum amount above (for example, <strong>9500</strong>) to preview its impact or see which payments to cross off first.</p>`;
+        box.innerHTML = `<p class="text-xs text-slate-500">All <strong>${m.tabbyActive.filter(p => p.left > 0).length}</strong> unpaid Tabby &amp; Tamara orders are listed below. Enter a lump-sum amount above (for example, <strong>9500</strong>) — Priority 1 clears full orders first, and Priority 2 prepays upcoming months with the remaining cash.</p>`;
         return;
       }
 
-      // Compute against real (untested) plans so the picked list stays consistent while testing
-      const realCandidates = state.tabbyPlans
-        .map(p => {
-          const left = Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0));
-          const rem = left * (Number(p.monthly) || 0);
-          return { ...p, left, rem };
-        })
-        .filter(p => p.name.trim() && p.left > 0 && p.rem > 0)
-        .sort((a, b) => (b.monthly / b.rem) - (a.monthly / a.rem) || b.monthly - a.monthly);
-
-      let spent = 0;
-      let freedMonthly = 0;
-      const picked = [];
-      for (const p of realCandidates) {
-        if (spent + p.rem <= budget + 0.01) {
-          spent += p.rem;
-          freedMonthly += p.monthly;
-          picked.push(p);
-        }
-      }
-      const leftCash = Math.max(0, budget - spent);
-
-      if (!picked.length) {
-        box.innerHTML = `<p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">No single unpaid order fits under <strong>${fmt(budget)}</strong>. The smallest remaining order is <strong>${fmt(Math.min(...realCandidates.map(c => c.rem)))}</strong>.</p>`;
+      const plan = computeLumpSumPlan(budget);
+      if (!plan.clearedOrders.length && !plan.prepayItems.length) {
+        box.innerHTML = `<p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">Amount <strong>${fmt(budget)}</strong> is smaller than the smallest monthly instalment.</p>`;
         return;
       }
 
       box.innerHTML = `
-        <div class="space-y-3">
+        <div class="space-y-3.5">
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 rounded-xl p-3 text-xs border border-slate-200">
-            <div><span class="text-[11px] text-slate-400 block">Orders to Cross Off</span><strong class="text-indigo-700">${picked.length} orders</strong></div>
-            <div><span class="text-[11px] text-slate-400 block">Total Payoff Cost</span><strong class="text-slate-900">${fmt(spent)}</strong></div>
-            <div><span class="text-[11px] text-slate-400 block">Cash Left Over</span><strong class="text-slate-700">${fmt(leftCash)}</strong></div>
-            <div><span class="text-[11px] text-slate-400 block">Monthly EMI Freed</span><strong class="text-emerald-600">+${fmt(freedMonthly)}/mo</strong></div>
+            <div><span class="text-[11px] text-slate-400 block">Priority 1: Cleared</span><strong class="text-indigo-700">${plan.clearedOrders.length} orders (${fmtNum(plan.spentP1)})</strong></div>
+            <div><span class="text-[11px] text-slate-400 block">Priority 2: Prepaid</span><strong class="text-emerald-700">${plan.totalPrepaidMonths} mo (${fmtNum(plan.spentP2)})</strong></div>
+            <div><span class="text-[11px] text-slate-400 block">Monthly EMI Freed</span><strong class="text-emerald-600">+${fmt(plan.freedMonthly)}/mo</strong></div>
+            <div><span class="text-[11px] text-slate-400 block">Final Cash Left</span><strong class="text-slate-700">${fmt(plan.finalLeftCash)}</strong></div>
           </div>
-          <ul class="max-h-56 overflow-y-auto custom-scroll divide-y divide-slate-100 text-xs border border-slate-200 rounded-xl px-3">
-            ${picked.map((p, idx) => `
-              <li class="py-2 flex items-center justify-between gap-2">
-                <span class="truncate"><strong>#${idx + 1} ${escapeHtml(p.name)}</strong> <span class="text-slate-400">(${escapeHtml(p.who)} · ${p.left} mo left · frees ${fmtNum(p.monthly)}/mo)</span></span>
-                <span class="font-bold text-slate-900 shrink-0">${fmt(p.rem)}</span>
-              </li>
-            `).join('')}
-          </ul>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <!-- Priority 1 List -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="px-3 py-2 bg-indigo-50/70 border-b border-indigo-100 text-[11px] font-bold text-indigo-900">
+                Priority 1: Clear Completely (${plan.clearedOrders.length} orders · ${fmt(plan.spentP1)})
+              </div>
+              <ul class="max-h-48 overflow-y-auto custom-scroll divide-y divide-slate-100 text-xs px-3">
+                ${plan.clearedOrders.length ? plan.clearedOrders.map((p, idx) => `
+                  <li class="py-1.5 flex items-center justify-between gap-2">
+                    <span class="truncate"><strong>#${idx + 1} ${escapeHtml(p.name)}</strong> <span class="text-slate-400">(${escapeHtml(p.who)} · ${p.left}m)</span></span>
+                    <span class="font-bold text-slate-900 shrink-0">${fmt(p.rem)}</span>
+                  </li>
+                `).join('') : '<li class="py-2 text-slate-400">No full order fits in this amount — moving straight to Priority 2.</li>'}
+              </ul>
+            </div>
+
+            <!-- Priority 2 List -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="px-3 py-2 bg-emerald-50/70 border-b border-emerald-100 text-[11px] font-bold text-emerald-900">
+                Priority 2: Prepay Next Months (${plan.totalPrepaidMonths} mo · ${fmt(plan.spentP2)})
+              </div>
+              <ul class="max-h-48 overflow-y-auto custom-scroll divide-y divide-slate-100 text-xs px-3">
+                ${plan.prepayItems.length ? plan.prepayItems.map((it, idx) => `
+                  <li class="py-1.5 flex items-center justify-between gap-2">
+                    <span class="truncate"><strong>${escapeHtml(it.plan.name)}</strong> <span class="text-emerald-700 font-semibold">+${it.months} mo paid</span> <span class="text-slate-400">(${it.plan.left - it.months}m left after)</span></span>
+                    <span class="font-bold text-emerald-700 shrink-0">${fmt(it.cost)}</span>
+                  </li>
+                `).join('') : '<li class="py-2 text-slate-400">Remaining cash (${fmt(plan.finalLeftCash)}) is below the next pending EMI.</li>'}
+              </ul>
+            </div>
+          </div>
+
           <div class="flex flex-wrap gap-2">
             <button id="btnToggleLumpTest" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold transition ${lumpSumTestActive ? 'bg-amber-600 hover:bg-amber-700 text-white' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}">
               ${lumpSumTestActive ? 'Exit Test (Back to Normal)' : 'Test Impact (Temporary Preview)'}
             </button>
             <button id="btnApplyLumpSum" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-              Mark Paid Permanently (${fmt(spent)})
+              Apply Priority 1 + 2 Permanently (${fmt(plan.totalSpent)})
             </button>
           </div>
         </div>
@@ -2435,26 +2529,35 @@
         if (lumpSumTestActive) {
           lumpSumTestActive = false;
           lumpSumTestIds = new Set();
+          lumpSumTestExtraPaid = new Map();
           lumpSumTestAmount = 0;
           showToast('Exited test preview — back to normal');
         } else {
           lumpSumTestActive = true;
-          lumpSumTestIds = new Set(picked.map(x => x.id));
-          lumpSumTestAmount = spent;
+          applyTestPlanFromBudget(budget);
           showToast('Test preview active! Check Summary & 12-Month Chart');
         }
         renderAll();
       });
 
       document.getElementById('btnApplyLumpSum').addEventListener('click', () => {
-        const ids = new Set(picked.map(x => x.id));
-        state.tabbyPlans.forEach(p => { if (ids.has(p.id)) p.paid = p.total; });
+        state.tabbyPlans.forEach(p => {
+          if (plan.clearedIds.has(p.id)) {
+            p.paid = p.total;
+            delete p.remOverride;
+          } else if (plan.extraPaidMap.has(p.id)) {
+            p.paid = Math.min(p.total, (Number(p.paid) || 0) + plan.extraPaidMap.get(p.id));
+            delete p.remOverride;
+          }
+        });
         lumpSumTestActive = false;
         lumpSumTestIds = new Set();
+        lumpSumTestExtraPaid = new Map();
         lumpSumTestAmount = 0;
         budgetInput.value = '';
-        commit(`Cleared ${picked.length} Tabby/Tamara orders with ${fmt(spent)} lump sum`);
-        showToast(`Cleared ${picked.length} orders! Freed ${fmt(freedMonthly)}/mo`);
+        document.getElementById('summaryLumpInput').value = '';
+        commit(`Applied ${fmt(plan.totalSpent)} lump sum: cleared ${plan.clearedOrders.length} orders & prepaid ${plan.totalPrepaidMonths} mo`);
+        showToast(`Cleared ${plan.clearedOrders.length} orders & prepaid ${plan.totalPrepaidMonths} months!`);
       });
     }
 
@@ -2476,28 +2579,22 @@
 
       const val = Math.max(0, Number(sumInput.value) || 0);
       if (val <= 0) {
-        box.innerHTML = 'Enter a lump-sum amount (e.g. <strong>9500</strong>) and tap <strong>Test Impact</strong> to see your before-vs-after 12-month comparison. Clear the box anytime to return to normal.';
+        box.innerHTML = 'Enter a lump-sum amount (e.g. <strong>9500</strong>) and tap <strong>Test Impact</strong> to see Priority 1 (full payoffs) + Priority 2 (prepaid upcoming months) and your 12-month comparison.';
         return;
       }
 
-      const realCands = state.tabbyPlans
-        .map(p => ({ ...p, left: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)), rem: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) * (Number(p.monthly) || 0) }))
-        .filter(p => p.name.trim() && p.left > 0 && p.rem > 0)
-        .sort((a, b) => (b.monthly / b.rem) - (a.monthly / a.rem) || b.monthly - a.monthly);
-
-      let spent = 0, freed = 0; const picked = [];
-      for (const p of realCands) {
-        if (spent + p.rem <= val + 0.01) { spent += p.rem; freed += p.monthly; picked.push(p); }
-      }
-
-      // Compute hypothetical 12-month cumulative if not yet toggled
-      const pickedIds = new Set(picked.map(x => x.id));
+      const plan = computeLumpSumPlan(val);
       let afterCum12 = 0;
       let afterC1Left = 0;
       m.baseProjection.forEach((bp, idx) => {
         const cNum = idx + 1;
         const emiAfter = state.tabbyPlans
-          .filter(p => p.name.trim() && !pickedIds.has(p.id) && Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) >= cNum)
+          .filter(p => {
+            if (!p.name.trim() || plan.clearedIds.has(p.id)) return false;
+            const extra = plan.extraPaidMap.get(p.id) || 0;
+            const newLeft = Math.max(0, (Number(p.total) || 0) - ((Number(p.paid) || 0) + extra));
+            return newLeft >= cNum;
+          })
           .reduce((acc, p) => acc + (Number(p.monthly) || 0), 0);
         const pk = m.commActive.filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum).reduce((acc, c) => acc + c.outflow, 0);
         const left = m.baseTotal - emiAfter - pk - m.billsTotal - (m.loansMonthlyTotal || 0) - (m.cardsMonthlyTotal || 0);
@@ -2512,8 +2609,8 @@
       box.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-            <span class="text-[11px] text-slate-400 block">Orders Cleared (${fmt(spent)} used)</span>
-            <strong class="text-sm text-indigo-700">${picked.length} orders · +${fmt(freed)}/mo freed</strong>
+            <span class="text-[11px] text-slate-400 block">P1 Clear + P2 Prepay (${fmt(plan.totalSpent)})</span>
+            <strong class="text-sm text-indigo-700">${plan.clearedOrders.length} cleared + ${plan.totalPrepaidMonths} mo prepaid</strong>
           </div>
           <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
             <span class="text-[11px] text-slate-400 block">Month 1 Net (Before → After)</span>
@@ -2534,19 +2631,13 @@
       if (num <= 0 && lumpSumTestActive) {
         lumpSumTestActive = false;
         lumpSumTestIds = new Set();
+        lumpSumTestExtraPaid = new Map();
         lumpSumTestAmount = 0;
         renderAll();
         return;
       }
       if (lumpSumTestActive && num > 0) {
-        const realCands = state.tabbyPlans
-          .map(p => ({ ...p, left: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)), rem: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) * (Number(p.monthly) || 0) }))
-          .filter(p => p.name.trim() && p.left > 0 && p.rem > 0)
-          .sort((a, b) => (b.monthly / b.rem) - (a.monthly / a.rem) || b.monthly - a.monthly);
-        let sp = 0; const ids = new Set();
-        for (const p of realCands) { if (sp + p.rem <= num + 0.01) { sp += p.rem; ids.add(p.id); } }
-        lumpSumTestIds = ids;
-        lumpSumTestAmount = sp;
+        applyTestPlanFromBudget(num);
         renderAll();
         return;
       }
@@ -2560,18 +2651,12 @@
       if (lumpSumTestActive) {
         lumpSumTestActive = false;
         lumpSumTestIds = new Set();
+        lumpSumTestExtraPaid = new Map();
         lumpSumTestAmount = 0;
         showToast('Exited test preview — back to normal');
       } else {
-        const realCands = state.tabbyPlans
-          .map(p => ({ ...p, left: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)), rem: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) * (Number(p.monthly) || 0) }))
-          .filter(p => p.name.trim() && p.left > 0 && p.rem > 0)
-          .sort((a, b) => (b.monthly / b.rem) - (a.monthly / a.rem) || b.monthly - a.monthly);
-        let sp = 0; const ids = new Set();
-        for (const p of realCands) { if (sp + p.rem <= val + 0.01) { sp += p.rem; ids.add(p.id); } }
         lumpSumTestActive = true;
-        lumpSumTestIds = ids;
-        lumpSumTestAmount = sp;
+        applyTestPlanFromBudget(val);
         showToast('Test preview active across Summary, Checklist & 12-Month Chart!');
       }
       renderAll();
@@ -2580,6 +2665,7 @@
     document.getElementById('btnExitLumpTest').addEventListener('click', () => {
       lumpSumTestActive = false;
       lumpSumTestIds = new Set();
+      lumpSumTestExtraPaid = new Map();
       lumpSumTestAmount = 0;
       document.getElementById('bulkBudgetInput').value = '';
       document.getElementById('summaryLumpInput').value = '';
@@ -2589,23 +2675,17 @@
 
     document.getElementById('bulkBudgetInput').addEventListener('input', () => {
       const val = Number(document.getElementById('bulkBudgetInput').value) || 0;
+      document.getElementById('summaryLumpInput').value = document.getElementById('bulkBudgetInput').value;
       if (val <= 0 && lumpSumTestActive) {
         lumpSumTestActive = false;
         lumpSumTestIds = new Set();
+        lumpSumTestExtraPaid = new Map();
         lumpSumTestAmount = 0;
         renderAll();
         return;
       }
       if (lumpSumTestActive && val > 0) {
-        const mTmp = computeMetrics();
-        const realCands = state.tabbyPlans
-          .map(p => ({ ...p, left: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)), rem: Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) * (Number(p.monthly) || 0) }))
-          .filter(p => p.name.trim() && p.left > 0 && p.rem > 0)
-          .sort((a, b) => (b.monthly / b.rem) - (a.monthly / a.rem) || b.monthly - a.monthly);
-        let sp = 0; const ids = new Set();
-        for (const p of realCands) { if (sp + p.rem <= val + 0.01) { sp += p.rem; ids.add(p.id); } }
-        lumpSumTestIds = ids;
-        lumpSumTestAmount = sp;
+        applyTestPlanFromBudget(val);
         renderAll();
         return;
       }
