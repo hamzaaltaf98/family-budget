@@ -9,40 +9,83 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: var(--font-sans);
       -webkit-tap-highlight-color: transparent;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-      background: radial-gradient(circle at 8% 0%, rgba(16, 185, 129, 0.10), transparent 38%),
-                  radial-gradient(circle at 92% 10%, rgba(13, 148, 136, 0.08), transparent 38%),
-                  #f4f7f9;
+      background:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(16, 185, 129, 0.11), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 88% -5%, rgba(14, 165, 233, 0.08), transparent 55%),
+        #f4f7f9;
+      color: #0f172a;
+    }
+    h1, h2, h3, .font-display, #kpiIncome, #kpiOutflows, #kpiNet, #kpiTotalDebt, #aecbScoreValue {
+      font-family: var(--font-display);
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    .glass-card, section > .bg-white, .tab-panel > .bg-white, .tab-panel .bg-white.rounded-2xl {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      border-color: rgba(15, 23, 42, 0.07);
+      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03);
+      border-radius: 1.25rem;
     }
-    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    /* Modernize editable inputs away from harsh yellow spreadsheet tint into crisp fintech fields */
+    input.bg-amber-50, select.bg-amber-50 {
+      background-color: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+      transition: all 0.16s ease;
+    }
+    input.bg-amber-50:hover, select.bg-amber-50:hover {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+    }
+    input.bg-amber-50:focus, select.bg-amber-50:focus {
+      background-color: #ffffff !important;
+      border-color: #10b981 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+      outline: none;
+    }
+    table thead th {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+    }
+    table tbody tr {
+      transition: background-color 0.14s ease;
+    }
+    table tbody tr:hover {
+      background-color: rgba(241, 245, 249, 0.65);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    input[type="number"]::-webkit-inner-spin-button { opacity: 0.6; }
-    body.is-mobile main { padding-bottom: 5.75rem; }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 0.45; }
+    body.is-mobile main { padding-bottom: 6rem; }
+
+    /* Obsidian Dark Mode */
     body.dark-mode {
-      background: radial-gradient(circle at 10% 0%, rgba(99, 102, 241, 0.14), transparent 35%), #0f172a;
+      background:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(16, 185, 129, 0.14), transparent 60%),
+        #070b14;
       color: #f1f5f9;
     }
     body.dark-mode header,
     body.dark-mode #mobileBottomNav {
-      background: rgba(15, 23, 42, 0.88) !important;
-      border-color: #1e293b !important;
+      background: rgba(11, 17, 32, 0.88) !important;
+      border-color: rgba(148, 163, 184, 0.12) !important;
     }
     body.dark-mode .bg-white,
     body.dark-mode .glass-card {
-      background: rgba(30, 41, 59, 0.9) !important;
-      border-color: #334155 !important;
+      background: rgba(17, 24, 39, 0.88) !important;
+      border-color: rgba(148, 163, 184, 0.14) !important;
       color: #f1f5f9 !important;
     }
     body.dark-mode .bg-slate-50,
@@ -51,38 +94,37 @@
     body.dark-mode .bg-slate-50\/40,
     body.dark-mode .bg-slate-100,
     body.dark-mode .bg-slate-200\/60 {
-      background-color: #1e293b !important;
-      border-color: #334155 !important;
+      background-color: rgba(30, 41, 59, 0.65) !important;
+      border-color: rgba(148, 163, 184, 0.14) !important;
     }
     body.dark-mode .text-slate-900,
     body.dark-mode .text-slate-800,
-    body.dark-mode .text-slate-700 {
-      color: #f1f5f9 !important;
-    }
+    body.dark-mode .text-slate-700 { color: #f8fafc !important; }
     body.dark-mode .text-slate-600,
-    body.dark-mode .text-slate-500 {
-      color: #94a3b8 !important;
-    }
+    body.dark-mode .text-slate-500 { color: #94a3b8 !important; }
     body.dark-mode input,
     body.dark-mode select {
-      background-color: #0f172a !important;
+      background-color: #0b1120 !important;
       border-color: #334155 !important;
       color: #f8fafc !important;
+    }
+    body.dark-mode table tbody tr:hover {
+      background-color: rgba(30, 41, 59, 0.5) !important;
     }
     body.dark-mode .border-slate-200,
     body.dark-mode .border-slate-100,
     body.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-      border-color: #334155 !important;
+      border-color: rgba(148, 163, 184, 0.12) !important;
     }
     @media print {
-      header, #mobileBottomNav, #btnNextCycle, #btnAddSimEmi, #btnClearActivity { display: none !important; }
+      header, #mobileBottomNav, #startupSignInGate, #btnNextCycle, #btnAddSimEmi, #btnClearActivity { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
     }
   </style>
 </head>
 <body class="text-slate-900 min-h-screen flex flex-col tabular-nums">
 
-  <!-- Startup Sign-In & Sync Gate Overlay (Shown every time page opens or refreshes) -->
+  <!-- Startup Google Sign-In Gate Overlay (Shown every time page opens or refreshes) -->
   <div id="startupSignInGate" class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl border border-slate-200/80 max-w-md w-full p-6 sm:p-8 space-y-5 text-center">
       <div class="flex flex-col items-center gap-2.5">
@@ -92,33 +134,18 @@
         <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
           Fareen &amp; Hamza • 27th → 27th Budget
         </span>
-        <h2 class="text-xl font-bold tracking-tight text-slate-900">Sign in &amp; Sync Budget</h2>
+        <h2 class="text-xl font-bold tracking-tight text-slate-900">Sign in to Google Drive</h2>
         <p class="text-xs text-slate-500 leading-relaxed">
-          Choose who is editing to pull the latest updates from <code class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-700">family-budget-sync.json</code> automatically.
+          Sign in with your Google account to auto-detect who is editing and sync <code class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-700">family-budget-sync.json</code> across both devices.
         </p>
       </div>
 
-      <!-- 1-Tap Sign In as Hamza or Fareen (Uses Permanent Sync URL) -->
-      <div class="grid grid-cols-2 gap-2.5">
-        <button id="btnGateHamza" type="button" class="flex flex-col items-center justify-center gap-1 py-3.5 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-md transition">
-          <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold text-xs">H</span>
-          <span>Sign in as Hamza</span>
-          <span class="text-[10px] text-slate-400 font-normal">Sync &amp; Refresh</span>
-        </button>
-        <button id="btnGateFareen" type="button" class="flex flex-col items-center justify-center gap-1 py-3.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-md transition">
-          <span class="w-7 h-7 rounded-full bg-white/20 text-white flex items-center justify-center font-bold text-xs">F</span>
-          <span>Sign in as Fareen</span>
-          <span class="text-[10px] text-emerald-100 font-normal">Sync &amp; Refresh</span>
-        </button>
-      </div>
-
-      <!-- Optional Google OAuth Sign-In (Auto-detects Hamza/Fareen from Google Email) -->
-      <div class="pt-3 border-t border-slate-100 text-left space-y-2.5">
+      <div class="text-left space-y-2.5">
         <label for="gateClientIdInput" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-          Or Sign in with Google OAuth Web Client ID
+          Google OAuth Web Client ID
         </label>
         <input id="gateClientIdInput" type="text" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <button id="btnGateGoogleOAuth" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+        <button id="btnGateGoogleOAuth" type="button" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition">
           <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
           <span>Sign in with Google Account</span>
         </button>
@@ -129,7 +156,7 @@
       </button>
 
       <p id="gateStatusMsg" class="text-[11px] text-slate-400">
-        Your latest Google Drive sync is refreshed automatically upon sign-in.
+        Your Client ID is remembered on this device. Signing in automatically refreshes the latest updates.
       </p>
     </div>
   </div>
@@ -167,12 +194,12 @@
           <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
         </button>
 
-        <button id="btnHeaderSync" type="button" title="Save &amp; Sync to Google Drive" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+        <button id="btnHeaderSync" type="button" title="Save &amp; Sync to Google Drive" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20 transition">
           <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Save to Drive</span>
         </button>
 
-        <button id="btnOpenDrive" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+        <button id="btnOpenDrive" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition">
           <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Google Drive</span>
         </button>
@@ -260,8 +287,8 @@
 
     <!-- TAB 5: SUMMARY, DEBT & CHECKLIST -->
     <section id="tab-summary" class="tab-panel space-y-4 sm:space-y-6">
-      <!-- Cycle Bar -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5 shadow-xs">
+      <!-- Executive Cycle Control Strip -->
+      <div class="glass-card rounded-2xl border border-slate-200/80 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2 sm:gap-3 flex-wrap w-full sm:w-auto">
           <label for="cycleSelect" class="text-xs font-semibold text-slate-600">Cycle:</label>
           <select id="cycleSelect" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-amber-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -867,7 +894,7 @@
   </main>
 
   <!-- Mobile Bottom Navigation Bar (Visible only in Mobile Mode) -->
-  <nav id="mobileBottomNav" class="hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] rounded-t-2xl">
+  <nav id="mobileBottomNav" class="hidden fixed bottom-2 inset-x-2 z-40 bg-white/92 backdrop-blur-2xl border border-slate-200/80 shadow-[0_12px_40px_rgba(15,23,42,0.14)] rounded-2xl">
     <div class="grid grid-cols-6 h-16">
       <button data-tab="summary" class="mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-indigo-600">
         <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
@@ -3874,13 +3901,12 @@ function doPost(e) {
       showToast(`Welcome ${selectedUser}! Latest budget synced.`);
     }
 
-    document.getElementById('btnGateHamza').addEventListener('click', () => completeGateSignIn('Hamza'));
-    document.getElementById('btnGateFareen').addEventListener('click', () => completeGateSignIn('Fareen'));
+
 
     document.getElementById('btnGateGoogleOAuth').addEventListener('click', async () => {
       const cid = (gateClientInput.value || '').trim();
       if (!cid) {
-        gateStatusMsg.textContent = 'Enter your Google OAuth Client ID, or tap Hamza / Fareen above for 1-tap sync.';
+        gateStatusMsg.textContent = 'Please enter your Google OAuth Web Client ID above.';
         return;
       }
       document.getElementById('driveClientId').value = cid;
