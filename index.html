@@ -14,79 +14,124 @@
     :root {
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --hero-grad: linear-gradient(155deg, #690b0b 0%, #b92b12 45%, #e85d1a 82%, #f48c36 100%);
     }
     body {
       font-family: var(--font-sans);
       -webkit-tap-highlight-color: transparent;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-      background:
-        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(16, 185, 129, 0.11), transparent 60%),
-        radial-gradient(ellipse 70% 45% at 88% -5%, rgba(14, 165, 233, 0.08), transparent 55%),
-        #f4f7f9;
-      color: #0f172a;
+      background: #f5f5f7;
+      color: #111113;
     }
     h1, h2, h3, .font-display, #kpiIncome, #kpiOutflows, #kpiNet, #kpiTotalDebt, #aecbScoreValue {
       font-family: var(--font-display);
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    .glass-card, section > .bg-white, .tab-panel > .bg-white, .tab-panel .bg-white.rounded-2xl {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(16px);
-      border-color: rgba(15, 23, 42, 0.07);
-      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03);
-      border-radius: 1.25rem;
+
+    /* Signature Crimson-to-Tangerine Hero Header & Focal Cards */
+    .flame-hero {
+      background: var(--hero-grad);
+      color: #ffffff;
     }
-    /* Modernize editable inputs away from harsh yellow spreadsheet tint into crisp fintech fields */
+    .flame-glass {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .black-card-viz {
+      background: linear-gradient(135deg, #0d0d0f 0%, #1c1414 58%, #3a0f0f 100%);
+      box-shadow: 0 20px 40px -15px rgba(15, 15, 18, 0.55);
+    }
+
+    /* Crisp White & Soft Neutral Bento Cards */
+    .glass-card, section > .bg-white, .tab-panel > .bg-white, .tab-panel .bg-white.rounded-2xl {
+      background: #ffffff;
+      border: 1px solid rgba(17, 17, 19, 0.06);
+      box-shadow: 0 10px 28px -12px rgba(17, 17, 19, 0.07), 0 1px 2px rgba(17, 17, 19, 0.03);
+      border-radius: 1.5rem;
+    }
+    .kpi-tile {
+      background: #ffffff;
+      border: 1px solid rgba(17, 17, 19, 0.06);
+      border-radius: 1.35rem;
+      box-shadow: 0 8px 24px -12px rgba(17, 17, 19, 0.06);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .kpi-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -12px rgba(185, 43, 18, 0.14);
+    }
+
+    /* Modern Soft Pill Inputs */
     input.bg-amber-50, select.bg-amber-50 {
-      background-color: #f8fafc !important;
-      border-color: #e2e8f0 !important;
+      background-color: #f6f6f8 !important;
+      border-color: #e6e6eb !important;
+      border-radius: 0.75rem;
       transition: all 0.16s ease;
     }
     input.bg-amber-50:hover, select.bg-amber-50:hover {
       background-color: #ffffff !important;
-      border-color: #cbd5e1 !important;
+      border-color: #d1d1d9 !important;
     }
     input.bg-amber-50:focus, select.bg-amber-50:focus {
       background-color: #ffffff !important;
-      border-color: #10b981 !important;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+      border-color: #d94816 !important;
+      box-shadow: 0 0 0 3px rgba(217, 72, 22, 0.16) !important;
       outline: none;
     }
+
     table thead th {
       font-size: 10.5px;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #64748b;
+      letter-spacing: 0.05em;
+      color: #71717a;
     }
-    table tbody tr {
-      transition: background-color 0.14s ease;
+    table tbody tr { transition: background-color 0.14s ease; }
+    table tbody tr:hover { background-color: #fafafa; }
+
+    /* Floating Pill Bottom Dock (Matching Screenshot) */
+    #mobileBottomNav {
+      background: rgba(255, 255, 255, 0.96) !important;
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(17, 17, 19, 0.08) !important;
+      box-shadow: 0 16px 40px -8px rgba(17, 17, 19, 0.18) !important;
+      border-radius: 9999px !important;
+      bottom: 0.85rem !important;
+      left: 0.85rem !important;
+      right: 0.85rem !important;
     }
-    table tbody tr:hover {
-      background-color: rgba(241, 245, 249, 0.65);
+    .mob-tab-active-pill {
+      background: #111113;
+      color: #ffffff !important;
+      border-radius: 9999px;
+      padding: 0.45rem 0.65rem;
     }
+
     .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 9999px; }
     input[type="number"]::-webkit-inner-spin-button { opacity: 0.45; }
-    body.is-mobile main { padding-bottom: 6rem; }
+    body.is-mobile main { padding-bottom: 6.25rem; }
 
-    /* Obsidian Dark Mode */
+    /* Dark Obsidian Mode */
     body.dark-mode {
-      background:
-        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(16, 185, 129, 0.14), transparent 60%),
-        #070b14;
-      color: #f1f5f9;
+      background: #0c0c0e;
+      color: #f4f4f5;
     }
-    body.dark-mode header,
+    body.dark-mode header {
+      background: linear-gradient(155deg, #470707 0%, #8f1f0c 55%, #b84212 100%) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
     body.dark-mode #mobileBottomNav {
-      background: rgba(11, 17, 32, 0.88) !important;
-      border-color: rgba(148, 163, 184, 0.12) !important;
+      background: rgba(24, 24, 27, 0.95) !important;
+      border-color: rgba(255, 255, 255, 0.1) !important;
     }
     body.dark-mode .bg-white,
-    body.dark-mode .glass-card {
-      background: rgba(17, 24, 39, 0.88) !important;
-      border-color: rgba(148, 163, 184, 0.14) !important;
-      color: #f1f5f9 !important;
+    body.dark-mode .glass-card,
+    body.dark-mode .kpi-tile {
+      background: #18181b !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+      color: #f4f4f5 !important;
     }
     body.dark-mode .bg-slate-50,
     body.dark-mode .bg-slate-50\/60,
@@ -94,27 +139,25 @@
     body.dark-mode .bg-slate-50\/40,
     body.dark-mode .bg-slate-100,
     body.dark-mode .bg-slate-200\/60 {
-      background-color: rgba(30, 41, 59, 0.65) !important;
-      border-color: rgba(148, 163, 184, 0.14) !important;
+      background-color: #27272a !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
     }
     body.dark-mode .text-slate-900,
     body.dark-mode .text-slate-800,
-    body.dark-mode .text-slate-700 { color: #f8fafc !important; }
+    body.dark-mode .text-slate-700 { color: #f4f4f5 !important; }
     body.dark-mode .text-slate-600,
-    body.dark-mode .text-slate-500 { color: #94a3b8 !important; }
+    body.dark-mode .text-slate-500 { color: #a1a1aa !important; }
     body.dark-mode input,
     body.dark-mode select {
-      background-color: #0b1120 !important;
-      border-color: #334155 !important;
-      color: #f8fafc !important;
+      background-color: #09090b !important;
+      border-color: #3f3f46 !important;
+      color: #fafafa !important;
     }
-    body.dark-mode table tbody tr:hover {
-      background-color: rgba(30, 41, 59, 0.5) !important;
-    }
+    body.dark-mode table tbody tr:hover { background-color: rgba(39, 39, 42, 0.6) !important; }
     body.dark-mode .border-slate-200,
     body.dark-mode .border-slate-100,
     body.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-      border-color: rgba(148, 163, 184, 0.12) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
     }
     @media print {
       header, #mobileBottomNav, #startupSignInGate, #btnNextCycle, #btnAddSimEmi, #btnClearActivity { display: none !important; }
@@ -128,10 +171,10 @@
   <div id="startupSignInGate" class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl border border-slate-200/80 max-w-md w-full p-6 sm:p-8 space-y-5 text-center">
       <div class="flex flex-col items-center gap-2.5">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-emerald-500/30">
+        <div class="w-14 h-14 rounded-2xl flame-hero text-white flex items-center justify-center shadow-lg shadow-orange-600/30">
           <i data-lucide="cloud" class="w-7 h-7"></i>
         </div>
-        <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-orange-50 text-orange-700 border border-orange-200">
           Fareen &amp; Hamza • 27th → 27th Budget
         </span>
         <h2 class="text-xl font-bold tracking-tight text-slate-900">Sign in to Google Drive</h2>
@@ -146,7 +189,7 @@
         </label>
         <input id="gateClientIdInput" type="text" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         <button id="btnGateGoogleOAuth" type="button" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition">
-          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+          <i data-lucide="shield-check" class="w-4 h-4 text-orange-400"></i>
           <span>Sign in with Google Account</span>
         </button>
       </div>
@@ -161,64 +204,64 @@
     </div>
   </div>
 
-  <!-- Top Header -->
-  <header class="bg-white/80 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-30">
+  <!-- Top Header (Luxury Crimson-to-Tangerine Fintech Header) -->
+  <header class="flame-hero sticky top-0 z-30 shadow-lg shadow-orange-950/15">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-600 to-emerald-700 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/25">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flame-glass text-white flex items-center justify-center shrink-0">
           <i data-lucide="wallet" class="w-4 h-4 sm:w-5 sm:h-5"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <h1 class="font-bold text-sm sm:text-lg tracking-tight text-slate-900 truncate">Family Budget Sync</h1>
-            <span id="syncBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h1 class="font-bold text-sm sm:text-lg tracking-tight text-white truncate">Family Budget Sync</h1>
+            <span id="syncBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium flame-glass text-white">
+              <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
               <span id="syncBadgeText">Live</span>
             </span>
-            <span id="deviceModeBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+            <span id="deviceModeBadge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-black/25 text-white/90">
               <span id="deviceModeText">Auto: Web</span>
             </span>
           </div>
-          <p id="syncMeta" class="text-[11px] sm:text-xs text-slate-500 truncate">v1 · Local + Multi-Tab Sync · 27th → 27th</p>
+          <p id="syncMeta" class="text-[11px] sm:text-xs text-white/75 truncate">v1 · Local + Multi-Tab Sync · 27th → 27th</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <!-- Active User Switcher -->
-        <div class="flex items-center bg-slate-100 p-0.5 sm:p-1 rounded-lg border border-slate-200">
-          <button id="btnActorFareen" type="button" class="px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium transition bg-white text-indigo-700 shadow-sm">Fareen</button>
-          <button id="btnActorHamza" type="button" class="px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium transition text-slate-600 hover:text-slate-900">Hamza</button>
+        <div class="flex items-center bg-black/25 p-0.5 sm:p-1 rounded-full border border-white/15">
+          <button id="btnActorFareen" type="button" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition text-white/80 hover:text-white">Fareen</button>
+          <button id="btnActorHamza" type="button" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition bg-white text-neutral-950 shadow-sm">Hamza</button>
         </div>
 
-        <button id="btnToggleTheme" type="button" title="Toggle Dark Mode" aria-label="Toggle Dark Mode" class="p-1.5 sm:p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
+        <button id="btnToggleTheme" type="button" title="Toggle Dark Mode" aria-label="Toggle Dark Mode" class="p-2 rounded-full flame-glass hover:bg-white/25 text-white transition">
           <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
         </button>
 
-        <button id="btnHeaderSync" type="button" title="Save &amp; Sync to Google Drive" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20 transition">
-          <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+        <button id="btnHeaderSync" type="button" title="Save &amp; Sync to Google Drive" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold bg-white text-neutral-950 hover:bg-white/90 shadow-sm transition">
+          <i data-lucide="cloud-upload" class="w-3.5 h-3.5 text-orange-600"></i>
           <span class="hidden sm:inline">Save to Drive</span>
         </button>
 
-        <button id="btnOpenDrive" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition">
-          <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Google Drive</span>
+        <button id="btnOpenDrive" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold bg-neutral-950 hover:bg-neutral-900 text-white shadow-sm transition">
+          <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-orange-400"></i>
+          <span class="hidden sm:inline">Drive</span>
         </button>
 
-        <button id="btnMoreMenu" type="button" aria-label="More options" class="p-1.5 sm:p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
+        <button id="btnMoreMenu" type="button" aria-label="More options" class="p-2 rounded-full flame-glass hover:bg-white/25 text-white transition">
           <i data-lucide="more-vertical" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
 
-    <!-- Desktop Navigation Tabs (Hidden in Mobile Mode) -->
-    <div id="desktopNav" class="max-w-7xl mx-auto px-4 sm:px-6 py-2 border-t border-slate-100/80 bg-slate-50/40">
-      <nav class="inline-flex gap-1 p-1 rounded-xl bg-slate-200/60 overflow-x-auto max-w-full custom-scroll">
-        <button data-tab="summary" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs whitespace-nowrap transition">5. Summary &amp; Checklist</button>
-        <button data-tab="income" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition">1. Salary &amp; Extra Income</button>
-        <button data-tab="tabby" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition">2. Tabby &amp; Tamara</button>
-        <button data-tab="committees" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition">3. PK Committees (1st)</button>
-        <button data-tab="bills" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition">4. Bills &amp; Living</button>
-        <button data-tab="aecb" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition">6. Credit &amp; AECB</button>
+    <!-- Desktop Segmented Pill Navigation (Matching Screenshot's Top Glass Pill Bar) -->
+    <div id="desktopNav" class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 pt-1">
+      <nav class="inline-flex gap-1 p-1 rounded-full bg-black/20 border border-white/15 overflow-x-auto max-w-full custom-scroll">
+        <button data-tab="summary" class="tab-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-neutral-950 shadow-sm whitespace-nowrap transition">5. Summary &amp; Checklist</button>
+        <button data-tab="income" class="tab-btn px-4 py-1.5 rounded-full text-xs font-medium text-white/85 hover:text-white whitespace-nowrap transition">1. Salary &amp; Extra Income</button>
+        <button data-tab="tabby" class="tab-btn px-4 py-1.5 rounded-full text-xs font-medium text-white/85 hover:text-white whitespace-nowrap transition">2. Tabby &amp; Tamara</button>
+        <button data-tab="committees" class="tab-btn px-4 py-1.5 rounded-full text-xs font-medium text-white/85 hover:text-white whitespace-nowrap transition">3. PK Committees (1st)</button>
+        <button data-tab="bills" class="tab-btn px-4 py-1.5 rounded-full text-xs font-medium text-white/85 hover:text-white whitespace-nowrap transition">4. Bills &amp; Living</button>
+        <button data-tab="aecb" class="tab-btn px-4 py-1.5 rounded-full text-xs font-medium text-white/85 hover:text-white whitespace-nowrap transition">6. Credit &amp; AECB</button>
       </nav>
     </div>
 
@@ -287,65 +330,151 @@
 
     <!-- TAB 5: SUMMARY, DEBT & CHECKLIST -->
     <section id="tab-summary" class="tab-panel space-y-4 sm:space-y-6">
-      <!-- Executive Cycle Control Strip -->
-      <div class="glass-card rounded-2xl border border-slate-200/80 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2 sm:gap-3 flex-wrap w-full sm:w-auto">
-          <label for="cycleSelect" class="text-xs font-semibold text-slate-600">Cycle:</label>
-          <select id="cycleSelect" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-amber-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="27 Nov 2026">27 Nov 2026 → 27 Dec 2026</option>
-            <option value="27 Dec 2026">27 Dec 2026 → 27 Jan 2027</option>
-            <option value="27 Jan 2027">27 Jan 2027 → 27 Feb 2027</option>
-            <option value="27 Feb 2027">27 Feb 2027 → 27 Mar 2027</option>
-            <option value="27 Mar 2027">27 Mar 2027 → 27 Apr 2027</option>
-            <option value="27 Apr 2027">27 Apr 2027 → 27 May 2027</option>
-            <option value="27 May 2027">27 May 2027 → 27 Jun 2027</option>
-          </select>
-        </div>
-        <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-between sm:justify-end">
-          <div id="cycleProgressBanner" class="text-xs font-medium text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100 text-center"></div>
-          <button id="btnNextCycle" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition">
-            <span>Next 27th Cycle</span>
-            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-          </button>
+      <!-- FULL-BLEED INTERACTIVE HERO STAGE (Inspired by Reference Design) -->
+      <div class="flame-hero rounded-[2rem] p-5 sm:p-7 shadow-2xl shadow-orange-950/20 relative overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Left / Main: Segmented Pill + Giant Hero Figure + Interactive White Area Graph -->
+          <div class="lg:col-span-8 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <!-- Income / Expenses / Net Segmented Glass Pill -->
+              <div class="inline-flex items-center p-1 rounded-full bg-black/25 border border-white/15">
+                <button id="btnHeroIncome" type="button" class="hero-mode-btn px-4 py-1.5 rounded-full text-xs font-semibold text-white/80 hover:text-white transition">Income</button>
+                <button id="btnHeroExpenses" type="button" class="hero-mode-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white/25 text-white shadow-sm transition">Expenses</button>
+                <button id="btnHeroNet" type="button" class="hero-mode-btn px-4 py-1.5 rounded-full text-xs font-semibold text-white/80 hover:text-white transition">Net Left</button>
+              </div>
+
+              <!-- Cycle Selector Pill -->
+              <div class="flex items-center gap-2">
+                <select id="cycleSelect" class="px-3 py-1.5 rounded-full bg-black/25 border border-white/20 text-white text-xs font-semibold focus:outline-none">
+                  <option value="27 Nov 2026" class="text-slate-900">27 Nov 2026 → 27 Dec 2026</option>
+                  <option value="27 Dec 2026" class="text-slate-900">27 Dec 2026 → 27 Jan 2027</option>
+                  <option value="27 Jan 2027" class="text-slate-900">27 Jan 2027 → 27 Feb 2027</option>
+                  <option value="27 Feb 2027" class="text-slate-900">27 Feb 2027 → 27 Mar 2027</option>
+                  <option value="27 Mar 2027" class="text-slate-900">27 Mar 2027 → 27 Apr 2027</option>
+                  <option value="27 Apr 2027" class="text-slate-900">27 Apr 2027 → 27 May 2027</option>
+                  <option value="27 May 2027" class="text-slate-900">27 May 2027 → 27 Jun 2027</option>
+                </select>
+                <button id="btnNextCycle" type="button" title="Start Next 27th Cycle" class="px-3.5 py-1.5 rounded-full bg-neutral-950 hover:bg-neutral-900 text-white text-xs font-semibold shadow-md transition inline-flex items-center gap-1">
+                  <span>Next Cycle</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-orange-400"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Hero Status Pill + Giant Currency Display -->
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-medium text-white/95 mb-2">
+                  <span id="heroTrendBadge">↗ 27th → 27th Active Cycle</span>
+                </div>
+                <div id="heroMainFigure" class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-none">
+                  AED 20,526<span class="text-white/55 font-semibold">.63</span>
+                </div>
+              </div>
+              <div id="cycleProgressBanner" class="px-3.5 py-1.5 rounded-full bg-black/30 border border-white/15 text-xs font-medium text-white/90"></div>
+            </div>
+
+            <!-- Interactive White Area Graph (Exact Reference Style with Black Floating Tooltip) -->
+            <div class="relative h-44 sm:h-52 pt-2">
+              <canvas id="heroAreaChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Right: 3D Metallic Black Card (Matching Reference Black Visa Card) -->
+          <div class="lg:col-span-4 space-y-3">
+            <div class="black-card-viz rounded-3xl p-5 text-white border border-white/10 relative overflow-hidden">
+              <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-red-600/20 blur-2xl pointer-events-none"></div>
+              <div class="flex items-center justify-between mb-5">
+                <!-- Metallic Gold EMV Chip -->
+                <div class="w-10 h-7 rounded-md bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 border border-amber-300/60 shadow-inner"></div>
+                <span class="text-[11px] font-bold tracking-widest uppercase text-white/60">HAMZA • AECB</span>
+              </div>
+              <div class="space-y-1 mb-4">
+                <p class="text-[11px] text-white/60">Net Remaining This Cycle</p>
+                <p id="kpiNet" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">AED 0.00</p>
+                <p id="kpiSavingsRate" class="text-[11px] text-orange-300 font-medium">Savings Rate: 0.0%</p>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t border-white/10 text-[11px]">
+                <div>
+                  <span class="text-white/50 block">Total Income</span>
+                  <strong id="kpiIncome" class="text-white text-xs">AED 16,100.00</strong>
+                </div>
+                <div class="text-right">
+                  <span class="text-white/50 block">Total Outflows</span>
+                  <strong id="kpiOutflows" class="text-orange-300 text-xs">AED 20,526.63</strong>
+                </div>
+              </div>
+              <p id="kpiOutflowSplit" class="hidden"></p>
+            </div>
+
+            <!-- Remaining Total Debt Pill Card -->
+            <div class="flame-glass rounded-2xl px-4 py-3 flex items-center justify-between text-white">
+              <div>
+                <p class="text-[11px] text-white/75">Total Remaining Debt</p>
+                <p id="kpiTotalDebt" class="text-lg font-bold tracking-tight text-white">AED 0.00</p>
+                <p id="kpiDebtBreakdown" class="text-[10px] text-white/75 leading-tight"></p>
+              </div>
+              <button id="btnHeroJumpAecb" type="button" class="px-3 py-1.5 rounded-full bg-white text-neutral-950 text-xs font-bold shadow-sm hover:bg-white/90 transition shrink-0">
+                AECB →
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- Upcoming Due-Date Alerts -->
       <div id="dueAlertBanner" class="hidden rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2"></div>
 
-      <!-- Top KPIs (2x2 compact grid on mobile, 4-col on desktop) -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="glass-card rounded-2xl border border-slate-200/80 p-4 sm:p-5 transition hover:-translate-y-0.5">
-          <div class="flex items-center justify-between">
-            <p class="text-[11px] sm:text-xs font-medium text-slate-500">Total Income</p>
-            <span class="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i></span>
-          </div>
-          <p id="kpiIncome" class="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 mt-2">AED 0.00</p>
-          <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1 leading-tight">Fareen 27th + Hamza 1st</p>
+      <!-- CATEGORIES BENTO TILES (Exact Reference Light-Gray Rounded Tiles) -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base sm:text-lg font-bold text-neutral-900 tracking-tight">Categories</h2>
+          <span class="text-xs font-medium text-neutral-400">Tap any category to edit</span>
         </div>
-        <div class="glass-card rounded-2xl border border-slate-200/80 p-4 sm:p-5 transition hover:-translate-y-0.5">
-          <div class="flex items-center justify-between">
-            <p class="text-[11px] sm:text-xs font-medium text-slate-500">Total Outflows</p>
-            <span class="w-7 h-7 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>
-          </div>
-          <p id="kpiOutflows" class="text-lg sm:text-2xl font-bold tracking-tight text-rose-600 mt-2">AED 0.00</p>
-          <p id="kpiOutflowSplit" class="text-[10px] sm:text-[11px] text-slate-400 mt-1 leading-tight">Bills + EMIs + PK</p>
-        </div>
-        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 text-white p-4 sm:p-5 shadow-xl shadow-slate-900/15 transition hover:-translate-y-0.5">
-          <div class="flex items-center justify-between">
-            <p class="text-[11px] sm:text-xs font-medium text-slate-300">Net Remaining</p>
-            <span class="w-7 h-7 rounded-xl bg-white/10 text-emerald-300 flex items-center justify-center"><i data-lucide="piggy-bank" class="w-3.5 h-3.5"></i></span>
-          </div>
-          <p id="kpiNet" class="text-lg sm:text-2xl font-bold tracking-tight text-emerald-400 mt-2">AED 0.00</p>
-          <p id="kpiSavingsRate" class="text-[10px] sm:text-[11px] text-slate-300 mt-1">Savings Rate: 0.0%</p>
-        </div>
-        <div class="glass-card rounded-2xl border border-slate-200/80 p-4 sm:p-5 transition hover:-translate-y-0.5">
-          <div class="flex items-center justify-between">
-            <p class="text-[11px] sm:text-xs font-medium text-slate-500">Remaining Debt</p>
-            <span class="w-7 h-7 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="layers" class="w-3.5 h-3.5"></i></span>
-          </div>
-          <p id="kpiTotalDebt" class="text-lg sm:text-2xl font-bold tracking-tight text-amber-600 mt-2">AED 0.00</p>
-          <p id="kpiDebtBreakdown" class="text-[10px] sm:text-[11px] text-slate-400 mt-1 leading-tight">Tabby/Tamara + PK</p>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <button data-jump="bills" type="button" class="cat-jump-btn kpi-tile p-4 text-left flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-neutral-500">Bills &amp; Living</span>
+              <i data-lucide="shopping-cart" class="w-4 h-4 text-neutral-400"></i>
+            </div>
+            <div>
+              <p id="catTileBills" class="font-display text-lg sm:text-xl font-extrabold text-neutral-900">AED 0.00</p>
+              <p class="text-[11px] text-orange-600 font-medium mt-0.5">↗ Recurring monthly</p>
+            </div>
+          </button>
+
+          <button data-jump="tabby" type="button" class="cat-jump-btn kpi-tile p-4 text-left flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-neutral-500">Tabby &amp; Tamara</span>
+              <i data-lucide="shopping-bag" class="w-4 h-4 text-neutral-400"></i>
+            </div>
+            <div>
+              <p id="catTileTabby" class="font-display text-lg sm:text-xl font-extrabold text-neutral-900">AED 0.00</p>
+              <p id="catTileTabbySub" class="text-[11px] text-rose-600 font-medium mt-0.5">Active BNPL plans</p>
+            </div>
+          </button>
+
+          <button data-jump="committees" type="button" class="cat-jump-btn kpi-tile p-4 text-left flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-neutral-500">PK Committees</span>
+              <i data-lucide="landmark" class="w-4 h-4 text-neutral-400"></i>
+            </div>
+            <div>
+              <p id="catTilePk" class="font-display text-lg sm:text-xl font-extrabold text-neutral-900">AED 0.00</p>
+              <p class="text-[11px] text-emerald-600 font-medium mt-0.5">Sent every 1st (PKR→AED)</p>
+            </div>
+          </button>
+
+          <button data-jump="aecb" type="button" class="cat-jump-btn kpi-tile p-4 text-left flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-neutral-500">Loan &amp; Cards</span>
+              <i data-lucide="credit-card" class="w-4 h-4 text-neutral-400"></i>
+            </div>
+            <div>
+              <p id="catTileLoan" class="font-display text-lg sm:text-xl font-extrabold text-neutral-900">AED 0.00</p>
+              <p class="text-[11px] text-neutral-500 font-medium mt-0.5">Auto-deducted + AECB</p>
+            </div>
+          </button>
         </div>
       </div>
 
@@ -770,7 +899,7 @@
     <section id="tab-aecb" class="tab-panel hidden space-y-4 sm:space-y-6">
       <!-- AECB Credit Score & DBR Estimator -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
-        <div class="lg:col-span-5 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-5 shadow-lg space-y-4">
+        <div class="lg:col-span-5 rounded-3xl black-card-viz text-white p-5 sm:p-6 space-y-4 border border-white/10">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-xs text-slate-300 font-medium">Hamza's Etihad Credit Bureau (AECB) Score</p>
@@ -1477,6 +1606,8 @@
     let lumpSumTestAmount = 0;
     let projectionChart = null;
     let categoryDonutChart = null;
+    let heroAreaChart = null;
+    let heroMode = 'expenses';
     let driveToken = null;
     let drivePollTimer = null;
     let driveCfg = loadDriveCfg();
@@ -1797,7 +1928,7 @@
       document.getElementById('kpiOutflowSplit').textContent = `Bills ${fmtNum(m.billsTotal)} · EMIs ${fmtNum(m.tabbyMonthlyTotal)} · PK ${fmtNum(m.pkMonthlyTotal)}`;
       const netEl = document.getElementById('kpiNet');
       netEl.textContent = fmt(m.netRemaining);
-      netEl.className = `text-lg sm:text-2xl font-bold tracking-tight mt-2 ${m.netRemaining >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      netEl.className = `text-lg sm:text-2xl font-extrabold tracking-tight mt-2 ${m.netRemaining >= 0 ? 'text-white' : 'text-amber-200'}`;
       document.getElementById('kpiSavingsRate').textContent = `Savings Rate: ${m.savingsRate.toFixed(1)}%`;
       document.getElementById('kpiTotalDebt').textContent = fmt(m.tabbyRemTotal + m.pkRemTotal + m.loansRemTotal + m.cardsUsedTotal);
       document.getElementById('kpiDebtBreakdown').textContent = `Tabby ${fmtNum(m.tabbyRemTotal)} · Loan ${fmtNum(m.loansRemTotal)} · PK ${fmtNum(m.pkRemTotal)}`;
@@ -2210,6 +2341,7 @@
       renderDueAlertsAndGoalAndDonut(m);
       renderBulkPayoffPlanner(m);
       renderSalaryFlowAndAecb(m);
+      renderHeroStage(m);
 
       // Activity List
       document.getElementById('activityList').innerHTML = (state.activity || []).map(a => `
@@ -2230,8 +2362,8 @@
       const baseCumData = mNow.baseProjection.map(p => Number(p.cumSavings.toFixed(2)));
 
       const datasets = [
-        { label: 'Monthly Left Over (AED)', data: leftData, backgroundColor: 'rgba(16, 185, 129, 0.75)', borderRadius: 4, yAxisID: 'y' },
-        { label: lumpSumTestActive ? 'Test Cumulative (AED)' : 'Cumulative Savings (AED)', data: cumData, type: 'line', borderColor: '#4f46e5', backgroundColor: 'rgba(79, 70, 229, 0.15)', tension: 0.3, yAxisID: 'y1' }
+        { label: 'Monthly Left Over (AED)', data: leftData, backgroundColor: 'rgba(232, 93, 26, 0.82)', borderRadius: 6, yAxisID: 'y' },
+        { label: lumpSumTestActive ? 'Test Cumulative (AED)' : 'Cumulative Savings (AED)', data: cumData, type: 'line', borderColor: '#111113', backgroundColor: 'rgba(17, 17, 19, 0.08)', tension: 0.3, yAxisID: 'y1' }
       ];
       if (lumpSumTestActive) {
         datasets.push({ label: 'Normal Cumulative (Before)', data: baseCumData, type: 'line', borderColor: '#94a3b8', borderDash: [5, 5], tension: 0.3, yAxisID: 'y1' });
@@ -3027,19 +3159,151 @@
       window.print();
     });
 
+    function formatSplitCurrency(val) {
+      const sign = val < 0 ? '-' : '';
+      const abs = Math.abs(Number(val) || 0);
+      const [whole, dec] = abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).split('.');
+      return `${sign}AED ${whole}<span class="text-white/55 font-semibold">.${dec}</span>`;
+    }
+
+    function renderHeroStage(m) {
+      // Update Category Bento Tiles
+      const catBills = document.getElementById('catTileBills');
+      if (catBills) catBills.textContent = fmt(m.billsTotal);
+      const catTabby = document.getElementById('catTileTabby');
+      if (catTabby) catTabby.textContent = fmt(m.tabbyMonthlyTotal);
+      const catTabbySub = document.getElementById('catTileTabbySub');
+      if (catTabbySub) catTabbySub.textContent = `${m.tabbyActive.filter(p => p.left > 0).length} active BNPL plans`;
+      const catPk = document.getElementById('catTilePk');
+      if (catPk) catPk.textContent = fmt(m.pkMonthlyTotal);
+      const catLoan = document.getElementById('catTileLoan');
+      if (catLoan) catLoan.textContent = fmt((m.loansMonthlyTotal || 0) + (m.cardsMonthlyTotal || 0));
+
+      // Update Hero Figure & Trend Pill based on heroMode
+      const figEl = document.getElementById('heroMainFigure');
+      const trendEl = document.getElementById('heroTrendBadge');
+      let series = [];
+      let seriesLabel = '';
+
+      if (heroMode === 'income') {
+        if (figEl) figEl.innerHTML = formatSplitCurrency(m.grandIncome);
+        if (trendEl) trendEl.textContent = `↗ Fareen ${fmtNum(m.baseFareen)} + Hamza ${fmtNum(m.baseHamza)}`;
+        series = m.projection.map(p => Number(p.baseTotal.toFixed(2)));
+        seriesLabel = 'Monthly Income (AED)';
+      } else if (heroMode === 'net') {
+        if (figEl) figEl.innerHTML = formatSplitCurrency(m.netRemaining);
+        if (trendEl) trendEl.textContent = `${m.netRemaining >= 0 ? '↗' : '↘'} Savings Rate: ${m.savingsRate.toFixed(1)}% this cycle`;
+        series = m.projection.map(p => Number(p.leftOver.toFixed(2)));
+        seriesLabel = 'Net Balance Left (AED)';
+      } else {
+        if (figEl) figEl.innerHTML = formatSplitCurrency(m.totalOutflows);
+        if (trendEl) trendEl.textContent = `↘ Outflows drop as EMIs & PK Committees finish`;
+        series = m.projection.map(p => Number((p.emi + p.pk + p.billsTotal + (m.loansMonthlyTotal || 0) + (m.cardsMonthlyTotal || 0)).toFixed(2)));
+        seriesLabel = 'Monthly Outflows (AED)';
+      }
+
+      // Render Interactive White Area Graph with Pitch-Black Floating Tooltip (Matching Reference Screenshot)
+      const hCtx = document.getElementById('heroAreaChart');
+      if (hCtx && typeof Chart !== 'undefined') {
+        const shortLabels = m.projection.map(p => (p.label.split(' ')[1] || p.label.slice(0, 3)));
+        const ctx2d = hCtx.getContext('2d');
+        const grad = ctx2d.createLinearGradient(0, 0, 0, 190);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
+
+        if (heroAreaChart) {
+          heroAreaChart.data.labels = shortLabels;
+          heroAreaChart.data.datasets[0].label = seriesLabel;
+          heroAreaChart.data.datasets[0].data = series;
+          heroAreaChart.data.datasets[0].backgroundColor = grad;
+          heroAreaChart.update();
+        } else {
+          heroAreaChart = new Chart(hCtx, {
+            type: 'line',
+            data: {
+              labels: shortLabels,
+              datasets: [{
+                label: seriesLabel,
+                data: series,
+                borderColor: '#ffffff',
+                borderWidth: 2.2,
+                backgroundColor: grad,
+                fill: true,
+                tension: 0.38,
+                pointRadius: 3,
+                pointHoverRadius: 6,
+                pointBackgroundColor: '#111113',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  backgroundColor: '#09090b',
+                  titleColor: '#a1a1aa',
+                  bodyColor: '#ffffff',
+                  bodyFont: { size: 13, weight: 'bold', family: 'Plus Jakarta Sans' },
+                  padding: 12,
+                  cornerRadius: 14,
+                  displayColors: false,
+                  callbacks: {
+                    label: ctx => `AED ${Number(ctx.parsed.y || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  border: { display: false },
+                  ticks: { color: 'rgba(255,255,255,0.78)', font: { size: 11, weight: '500' } }
+                },
+                y: { display: false }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    function setHeroMode(mode) {
+      heroMode = mode;
+      const map = { income: 'btnHeroIncome', expenses: 'btnHeroExpenses', net: 'btnHeroNet' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = k === mode
+          ? 'hero-mode-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white/25 text-white shadow-sm transition'
+          : 'hero-mode-btn px-4 py-1.5 rounded-full text-xs font-semibold text-white/80 hover:text-white transition';
+      });
+      renderHeroStage(computeMetrics());
+    }
+
+    document.getElementById('btnHeroIncome').addEventListener('click', () => setHeroMode('income'));
+    document.getElementById('btnHeroExpenses').addEventListener('click', () => setHeroMode('expenses'));
+    document.getElementById('btnHeroNet').addEventListener('click', () => setHeroMode('net'));
+    document.getElementById('btnHeroJumpAecb').addEventListener('click', () => switchTab('aecb'));
+    document.querySelectorAll('.cat-jump-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.jump));
+    });
+
     function switchTab(tabName) {
       activeTab = tabName;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + activeTab).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(b => {
         b.className = b.dataset.tab === activeTab
-          ? 'tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs whitespace-nowrap transition'
-          : 'tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap transition';
+          ? 'tab-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-neutral-950 shadow-sm whitespace-nowrap transition'
+          : 'tab-btn px-4 py-1.5 rounded-full text-xs font-medium text-white/85 hover:text-white whitespace-nowrap transition';
       });
       document.querySelectorAll('.mob-tab-btn').forEach(b => {
         b.className = b.dataset.tab === activeTab
-          ? 'mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-indigo-600'
-          : 'mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-500';
+          ? 'mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold mob-tab-active-pill mx-auto my-auto'
+          : 'mob-tab-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-zinc-500';
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -3063,11 +3327,11 @@
       activeActor = name === 'Fareen' ? 'Fareen' : 'Hamza';
       try { localStorage.setItem(ACTOR_KEY, activeActor); } catch (e) {}
       document.getElementById('btnActorFareen').className = activeActor === 'Fareen'
-        ? 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium transition bg-white text-indigo-700 shadow-sm'
-        : 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium transition text-slate-600 hover:text-slate-900';
+        ? 'px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition bg-white text-neutral-950 shadow-sm'
+        : 'px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition text-white/80 hover:text-white';
       document.getElementById('btnActorHamza').className = activeActor === 'Hamza'
-        ? 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium transition bg-white text-emerald-700 shadow-sm'
-        : 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium transition text-slate-600 hover:text-slate-900';
+        ? 'px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition bg-white text-neutral-950 shadow-sm'
+        : 'px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold transition text-white/80 hover:text-white';
     }
     setActiveActor(activeActor);
 
