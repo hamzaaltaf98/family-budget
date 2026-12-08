@@ -14,7 +14,7 @@
     :root {
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      --hero-grad: linear-gradient(155deg, #690b0b 0%, #b92b12 45%, #e85d1a 82%, #f48c36 100%);
+      --hero-grad: linear-gradient(155deg, #2d4426 0%, #4a6b3e 42%, #769866 78%, #a9c499 100%);
     }
     body {
       font-family: var(--font-sans);
@@ -39,7 +39,7 @@
       border: 1px solid rgba(255, 255, 255, 0.22);
     }
     .black-card-viz {
-      background: linear-gradient(135deg, #0d0d0f 0%, #1c1414 58%, #3a0f0f 100%);
+      background: linear-gradient(135deg, #0d0e0d 0%, #171c16 58%, #263622 100%);
       box-shadow: 0 20px 40px -15px rgba(15, 15, 18, 0.55);
     }
 
@@ -59,7 +59,7 @@
     }
     .kpi-tile:hover {
       transform: translateY(-2px);
-      box-shadow: 0 14px 30px -12px rgba(185, 43, 18, 0.14);
+      box-shadow: 0 14px 30px -12px rgba(74, 107, 62, 0.16);
     }
 
     /* Modern Soft Pill Inputs */
@@ -75,8 +75,8 @@
     }
     input.bg-amber-50:focus, select.bg-amber-50:focus {
       background-color: #ffffff !important;
-      border-color: #d94816 !important;
-      box-shadow: 0 0 0 3px rgba(217, 72, 22, 0.16) !important;
+      border-color: #4a6b3e !important;
+      box-shadow: 0 0 0 3px rgba(74, 107, 62, 0.18) !important;
       outline: none;
     }
 
@@ -113,47 +113,132 @@
     input[type="number"]::-webkit-inner-spin-button { opacity: 0.45; }
     body.is-mobile main { padding-bottom: 6.25rem; }
 
-    /* Dark Obsidian Mode */
+    /* Comprehensive Night / Dark Obsidian Mode (Zero Black-on-Black Text!) */
     body.dark-mode {
-      background: #0c0c0e;
+      background: #0a0a0c;
       color: #f4f4f5;
     }
     body.dark-mode header {
-      background: linear-gradient(155deg, #470707 0%, #8f1f0c 55%, #b84212 100%) !important;
+      background: linear-gradient(155deg, #1b2a17 0%, #2e4627 55%, #46663b 100%) !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
     }
     body.dark-mode #mobileBottomNav {
-      background: rgba(24, 24, 27, 0.95) !important;
-      border-color: rgba(255, 255, 255, 0.1) !important;
+      background: rgba(24, 24, 27, 0.96) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    body.dark-mode .mob-tab-active-pill {
+      background: #5b7d4c !important;
+      color: #ffffff !important;
     }
     body.dark-mode .bg-white,
     body.dark-mode .glass-card,
     body.dark-mode .kpi-tile {
-      background: #18181b !important;
-      border-color: rgba(255, 255, 255, 0.08) !important;
+      background: #16161a !important;
+      border-color: rgba(255, 255, 255, 0.09) !important;
       color: #f4f4f5 !important;
     }
     body.dark-mode .bg-slate-50,
     body.dark-mode .bg-slate-50\/60,
+    body.dark-mode .bg-slate-50\/70,
     body.dark-mode .bg-slate-50\/50,
     body.dark-mode .bg-slate-50\/40,
     body.dark-mode .bg-slate-100,
-    body.dark-mode .bg-slate-200\/60 {
-      background-color: #27272a !important;
-      border-color: rgba(255, 255, 255, 0.08) !important;
+    body.dark-mode .bg-slate-200\/60,
+    body.dark-mode .bg-neutral-50,
+    body.dark-mode .bg-neutral-100 {
+      background-color: #202026 !important;
+      border-color: rgba(255, 255, 255, 0.09) !important;
     }
+    /* Tinted section headers & alert boxes in dark mode */
+    body.dark-mode .bg-indigo-50,
+    body.dark-mode .bg-indigo-50\/70,
+    body.dark-mode .bg-indigo-50\/40,
+    body.dark-mode .bg-indigo-50\/90,
+    body.dark-mode .bg-orange-50,
+    body.dark-mode .bg-orange-50\/70 {
+      background: rgba(118, 152, 102, 0.16) !important;
+      border-color: rgba(118, 152, 102, 0.35) !important;
+      color: #d9f99d !important;
+    }
+    body.dark-mode .bg-amber-50,
+    body.dark-mode .bg-amber-50\/90 {
+      background: rgba(245, 158, 11, 0.14) !important;
+      border-color: rgba(245, 158, 11, 0.3) !important;
+      color: #fde68a !important;
+    }
+    body.dark-mode .bg-emerald-50,
+    body.dark-mode .bg-emerald-50\/50,
+    body.dark-mode .bg-emerald-50\/30,
+    body.dark-mode .bg-emerald-50\/70 {
+      background: rgba(16, 185, 129, 0.14) !important;
+      border-color: rgba(16, 185, 129, 0.3) !important;
+      color: #a7f3d0 !important;
+    }
+    body.dark-mode .bg-rose-50 {
+      background: rgba(244, 63, 94, 0.15) !important;
+      border-color: rgba(244, 63, 94, 0.32) !important;
+      color: #fecdd3 !important;
+    }
+    body.dark-mode .bg-gradient-to-r {
+      background-image: linear-gradient(to right, rgba(118, 152, 102, 0.16), rgba(24, 24, 27, 0.9)) !important;
+    }
+    /* ALL dark text classes -> crisp readable light text in Night Mode */
     body.dark-mode .text-slate-900,
     body.dark-mode .text-slate-800,
-    body.dark-mode .text-slate-700 { color: #f4f4f5 !important; }
+    body.dark-mode .text-slate-700,
+    body.dark-mode .text-neutral-900,
+    body.dark-mode .text-neutral-800,
+    body.dark-mode .text-neutral-700,
+    body.dark-mode .text-black {
+      color: #f4f4f5 !important;
+    }
     body.dark-mode .text-slate-600,
-    body.dark-mode .text-slate-500 { color: #a1a1aa !important; }
+    body.dark-mode .text-slate-500,
+    body.dark-mode .text-neutral-600,
+    body.dark-mode .text-neutral-500,
+    body.dark-mode .text-zinc-500 {
+      color: #a1a1aa !important;
+    }
+    body.dark-mode .text-indigo-950,
+    body.dark-mode .text-indigo-900,
+    body.dark-mode .text-indigo-700,
+    body.dark-mode .text-orange-900,
+    body.dark-mode .text-orange-700 {
+      color: #a7f3d0 !important;
+    }
+    body.dark-mode .text-amber-950,
+    body.dark-mode .text-amber-900,
+    body.dark-mode .text-amber-700 {
+      color: #fcd34d !important;
+    }
+    body.dark-mode .text-emerald-900,
+    body.dark-mode .text-emerald-800,
+    body.dark-mode .text-emerald-700,
+    body.dark-mode .text-emerald-600 {
+      color: #6ee7b7 !important;
+    }
+    body.dark-mode .text-rose-900,
+    body.dark-mode .text-rose-700,
+    body.dark-mode .text-rose-600 {
+      color: #fda4af !important;
+    }
+    /* Keep white buttons with black text readable in header & hero */
+    body.dark-mode header .bg-white,
+    body.dark-mode .flame-hero .bg-white {
+      background: #ffffff !important;
+      color: #111113 !important;
+    }
+    body.dark-mode header .bg-white *,
+    body.dark-mode .flame-hero .bg-white * {
+      color: #111113 !important;
+    }
     body.dark-mode input,
     body.dark-mode select {
-      background-color: #09090b !important;
+      background-color: #0e0e11 !important;
       border-color: #3f3f46 !important;
       color: #fafafa !important;
     }
-    body.dark-mode table tbody tr:hover { background-color: rgba(39, 39, 42, 0.6) !important; }
+    body.dark-mode table tbody tr:hover { background-color: rgba(39, 39, 42, 0.55) !important; }
     body.dark-mode .border-slate-200,
     body.dark-mode .border-slate-100,
     body.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
@@ -171,10 +256,10 @@
   <div id="startupSignInGate" class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl border border-slate-200/80 max-w-md w-full p-6 sm:p-8 space-y-5 text-center">
       <div class="flex flex-col items-center gap-2.5">
-        <div class="w-14 h-14 rounded-2xl flame-hero text-white flex items-center justify-center shadow-lg shadow-orange-600/30">
+        <div class="w-14 h-14 rounded-2xl flame-hero text-white flex items-center justify-center shadow-lg shadow-emerald-700/30">
           <i data-lucide="cloud" class="w-7 h-7"></i>
         </div>
-        <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-orange-50 text-orange-700 border border-orange-200">
+        <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
           Fareen &amp; Hamza • 27th → 27th Budget
         </span>
         <h2 class="text-xl font-bold tracking-tight text-slate-900">Sign in to Google Drive</h2>
@@ -189,7 +274,7 @@
         </label>
         <input id="gateClientIdInput" type="text" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         <button id="btnGateGoogleOAuth" type="button" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-md transition">
-          <i data-lucide="shield-check" class="w-4 h-4 text-orange-400"></i>
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-300"></i>
           <span>Sign in with Google Account</span>
         </button>
       </div>
@@ -205,7 +290,7 @@
   </div>
 
   <!-- Top Header (Luxury Crimson-to-Tangerine Fintech Header) -->
-  <header class="flame-hero sticky top-0 z-30 shadow-lg shadow-orange-950/15">
+  <header class="flame-hero sticky top-0 z-30 shadow-lg shadow-emerald-950/15">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flame-glass text-white flex items-center justify-center shrink-0">
@@ -238,12 +323,12 @@
         </button>
 
         <button id="btnHeaderSync" type="button" title="Save &amp; Sync to Google Drive" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold bg-white text-neutral-950 hover:bg-white/90 shadow-sm transition">
-          <i data-lucide="cloud-upload" class="w-3.5 h-3.5 text-orange-600"></i>
+          <i data-lucide="cloud-upload" class="w-3.5 h-3.5 text-emerald-700"></i>
           <span class="hidden sm:inline">Save to Drive</span>
         </button>
 
         <button id="btnOpenDrive" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold bg-neutral-950 hover:bg-neutral-900 text-white shadow-sm transition">
-          <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-orange-400"></i>
+          <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-emerald-300"></i>
           <span class="hidden sm:inline">Drive</span>
         </button>
 
@@ -323,7 +408,7 @@
         <i data-lucide="hard-drive" class="w-4 h-4 text-indigo-600 shrink-0"></i>
         <span><strong>Google Drive Sync Ready:</strong> Tap once to sign in and start automatic real-time sync with your partner.</span>
       </div>
-      <button id="btnQuickDriveConnect" type="button" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-xs transition">
+      <button id="btnQuickDriveConnect" type="button" class="px-3.5 py-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white rounded-full shadow-sm font-semibold shadow-xs transition">
         Connect &amp; Auto-Sync
       </button>
     </div>
@@ -331,7 +416,7 @@
     <!-- TAB 5: SUMMARY, DEBT & CHECKLIST -->
     <section id="tab-summary" class="tab-panel space-y-4 sm:space-y-6">
       <!-- FULL-BLEED INTERACTIVE HERO STAGE (Inspired by Reference Design) -->
-      <div class="flame-hero rounded-[2rem] p-5 sm:p-7 shadow-2xl shadow-orange-950/20 relative overflow-hidden">
+      <div class="flame-hero rounded-[2rem] p-5 sm:p-7 shadow-2xl shadow-emerald-950/20 relative overflow-hidden">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <!-- Left / Main: Segmented Pill + Giant Hero Figure + Interactive White Area Graph -->
           <div class="lg:col-span-8 space-y-4">
@@ -356,7 +441,7 @@
                 </select>
                 <button id="btnNextCycle" type="button" title="Start Next 27th Cycle" class="px-3.5 py-1.5 rounded-full bg-neutral-950 hover:bg-neutral-900 text-white text-xs font-semibold shadow-md transition inline-flex items-center gap-1">
                   <span>Next Cycle</span>
-                  <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-orange-400"></i>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-emerald-300"></i>
                 </button>
               </div>
             </div>
@@ -383,7 +468,7 @@
           <!-- Right: 3D Metallic Black Card (Matching Reference Black Visa Card) -->
           <div class="lg:col-span-4 space-y-3">
             <div class="black-card-viz rounded-3xl p-5 text-white border border-white/10 relative overflow-hidden">
-              <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-red-600/20 blur-2xl pointer-events-none"></div>
+              <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-emerald-500/20 blur-2xl pointer-events-none"></div>
               <div class="flex items-center justify-between mb-5">
                 <!-- Metallic Gold EMV Chip -->
                 <div class="w-10 h-7 rounded-md bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 border border-amber-300/60 shadow-inner"></div>
@@ -392,7 +477,7 @@
               <div class="space-y-1 mb-4">
                 <p class="text-[11px] text-white/60">Net Remaining This Cycle</p>
                 <p id="kpiNet" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">AED 0.00</p>
-                <p id="kpiSavingsRate" class="text-[11px] text-orange-300 font-medium">Savings Rate: 0.0%</p>
+                <p id="kpiSavingsRate" class="text-[11px] text-emerald-200 font-medium">Savings Rate: 0.0%</p>
               </div>
               <div class="flex items-center justify-between pt-3 border-t border-white/10 text-[11px]">
                 <div>
@@ -401,7 +486,7 @@
                 </div>
                 <div class="text-right">
                   <span class="text-white/50 block">Total Outflows</span>
-                  <strong id="kpiOutflows" class="text-orange-300 text-xs">AED 20,526.63</strong>
+                  <strong id="kpiOutflows" class="text-emerald-200 text-xs">AED 20,526.63</strong>
                 </div>
               </div>
               <p id="kpiOutflowSplit" class="hidden"></p>
@@ -439,7 +524,7 @@
             </div>
             <div>
               <p id="catTileBills" class="font-display text-lg sm:text-xl font-extrabold text-neutral-900">AED 0.00</p>
-              <p class="text-[11px] text-orange-600 font-medium mt-0.5">↗ Recurring monthly</p>
+              <p class="text-[11px] text-emerald-700 font-medium mt-0.5">↗ Recurring monthly</p>
             </div>
           </button>
 
@@ -482,9 +567,9 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
         <!-- Smart Payment Priority Advisor -->
         <div id="aiAdvisorCard" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-indigo-50 to-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+          <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-orange-50/70 to-white border-b border-slate-200 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+              <div class="w-8 h-8 rounded-full flame-hero text-white shadow-sm flex items-center justify-center shrink-0">
                 <i data-lucide="sparkles" class="w-4 h-4"></i>
               </div>
               <div>
@@ -499,9 +584,9 @@
 
         <!-- 12-Month New EMI Impact Simulator -->
         <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-amber-50 to-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+          <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-neutral-100/80 to-white border-b border-slate-200 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <div class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0">
+              <div class="w-8 h-8 rounded-full bg-neutral-950 text-emerald-300 shadow-sm flex items-center justify-center shrink-0">
                 <i data-lucide="calculator" class="w-4 h-4"></i>
               </div>
               <div>
@@ -533,7 +618,7 @@
                   <option value="2">Next Cycle (C2)</option>
                 </select>
               </label>
-              <button id="btnAddSimEmi" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition">
+              <button id="btnAddSimEmi" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white rounded-full shadow-sm text-xs font-medium transition">
                 + Add to Tabby &amp; Tamara
               </button>
             </div>
@@ -544,14 +629,14 @@
 
       <!-- Lump-Sum 12-Month Comparison & Test Box (Summary) -->
       <div class="glass-card rounded-2xl border border-slate-200/80 overflow-hidden">
-        <div class="px-4 sm:px-5 py-3 bg-gradient-to-r from-emerald-50 to-indigo-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="px-4 sm:px-5 py-3 bg-gradient-to-r from-orange-50/70 to-neutral-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-xs sm:text-sm font-bold text-slate-900">Lump-Sum Test &amp; 12-Month Comparison</h2>
             <p class="text-[11px] text-slate-500">Test a lump-sum payoff right here to compare 12-month savings before vs. after</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <input id="summaryLumpInput" type="number" step="100" value="" placeholder="Lump sum (AED)" class="w-32 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-bold text-right" />
-            <button id="btnSummaryToggleTest" type="button" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+            <button id="btnSummaryToggleTest" type="button" class="px-3.5 py-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white rounded-full shadow-sm text-xs font-semibold transition">
               Test Impact
             </button>
           </div>
@@ -678,7 +763,7 @@
           </div>
           <div>
             <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
-              <div id="savingsGoalBar" class="h-full rounded-full bg-gradient-to-r from-indigo-600 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+              <div id="savingsGoalBar" class="h-full rounded-full bg-gradient-to-r from-emerald-900 via-emerald-600 to-lime-500 transition-all duration-500" style="width: 0%"></div>
             </div>
             <p id="savingsGoalSummary" class="text-[11px] text-slate-600 mt-2"></p>
           </div>
@@ -719,7 +804,7 @@
             <h2 class="text-xs sm:text-sm font-semibold text-slate-900">B. Overtime &amp; Extra Income</h2>
             <p class="text-[11px] text-slate-500">Updates Summary automatically</p>
           </div>
-          <button id="btnAddExtraIncome" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Extra</button>
+          <button id="btnAddExtraIncome" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white rounded-full shadow-sm text-xs font-medium">+ Add Extra</button>
         </div>
         <div id="extraIncomeDesktop" class="overflow-x-auto">
           <table class="w-full text-xs text-left">
@@ -759,7 +844,7 @@
 
       <!-- Lump-Sum Payoff Guide (Enter amount when received) -->
       <div class="glass-card rounded-2xl border border-slate-200/80 overflow-hidden">
-        <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-emerald-50 to-indigo-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-orange-50/70 to-neutral-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-xs sm:text-sm font-bold text-slate-900">Lump-Sum Payoff Guide</h2>
             <p class="text-[11px] text-slate-500">Enter a lump-sum amount in the future to see which unpaid Tabby &amp; Tamara payments to clear first</p>
@@ -786,7 +871,7 @@
               <option value="HAMZA">Hamza</option>
               <option value="FAREEN">Fareen</option>
             </select>
-            <button id="btnAddTabby" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Plan</button>
+            <button id="btnAddTabby" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white rounded-full shadow-sm text-xs font-medium">+ Add Plan</button>
           </div>
         </div>
         <div id="tabbyDesktop" class="overflow-x-auto">
@@ -843,7 +928,7 @@
             <h2 class="text-xs sm:text-sm font-semibold text-slate-900">Pakistan Committees Sent Every 1st</h2>
             <p class="text-[11px] text-slate-500">Auto-converts PKR to AED + transfer fee</p>
           </div>
-          <button id="btnAddCommittee" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Committee</button>
+          <button id="btnAddCommittee" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white rounded-full shadow-sm text-xs font-medium">+ Add Committee</button>
         </div>
         <div id="committeesDesktop" class="overflow-x-auto">
           <table class="w-full text-xs text-left">
@@ -873,7 +958,7 @@
             <h2 class="text-xs sm:text-sm font-semibold text-slate-900">Monthly Bills &amp; Living Expenses</h2>
             <p id="billsSummarySubtitle" class="text-[11px] text-slate-500">Total: AED 0.00</p>
           </div>
-          <button id="btnAddBill" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Expense</button>
+          <button id="btnAddBill" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white rounded-full shadow-sm text-xs font-medium">+ Add Expense</button>
         </div>
         <div id="billsDesktop" class="overflow-x-auto">
           <table class="w-full text-xs text-left">
@@ -956,7 +1041,7 @@
             <h2 class="text-xs sm:text-sm font-semibold text-slate-900">Loans Tracker (Auto-Deducted From Salary)</h2>
             <p class="text-[11px] text-slate-500">Buy Out Loan (AED 4,193) deducts from Hamza's fixed AED 12,100 salary</p>
           </div>
-          <button id="btnAddLoan" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Loan</button>
+          <button id="btnAddLoan" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white rounded-full shadow-sm text-xs font-medium">+ Add Loan</button>
         </div>
         <div id="loansDesktop" class="overflow-x-auto">
           <table class="w-full text-xs text-left">
@@ -985,7 +1070,7 @@
             <h2 class="text-xs sm:text-sm font-semibold text-slate-900">Credit Cards Tracker (AECB Utilization &amp; Instalments)</h2>
             <p class="text-[11px] text-slate-500">Track credit limit, used balance, available credit, and monthly instalment</p>
           </div>
-          <button id="btnAddCard" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium">+ Add Credit Card</button>
+          <button id="btnAddCard" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white rounded-full shadow-sm text-xs font-medium">+ Add Credit Card</button>
         </div>
         <div id="cardsDesktop" class="overflow-x-auto">
           <table class="w-full text-xs text-left">
@@ -1113,7 +1198,7 @@
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button id="btnConnectDrive" type="button" class="flex-1 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Authorize &amp; Sync</button>
+              <button id="btnConnectDrive" type="button" class="flex-1 px-4 py-2 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white rounded-full shadow-sm font-semibold">Authorize &amp; Sync</button>
               <button id="btnSyncNow" type="button" class="hidden px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Sync Now</button>
               <button id="btnDisconnectDrive" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Disconnect</button>
             </div>
@@ -2013,17 +2098,31 @@
       clContainer.innerHTML = '';
       filteredChecklist.forEach(item => {
         const checked = !!state.paidMap[item.key];
+        const iconBg = item.type === 'Loan (Auto)' ? 'bg-red-100 text-red-700'
+          : item.type === 'Tabby/Tamara' ? 'bg-emerald-100 text-emerald-800'
+          : item.type === 'PK Committee' ? 'bg-emerald-100 text-emerald-700'
+          : item.type === 'Card Instalment' || item.type === 'Credit Card' ? 'bg-neutral-900 text-amber-300'
+          : 'bg-neutral-100 text-neutral-700';
+        const badgeLetter = item.type === 'Loan (Auto)' ? 'L'
+          : item.type === 'Tabby/Tamara' ? 'T'
+          : item.type === 'PK Committee' ? 'PK'
+          : item.type === 'Card Instalment' || item.type === 'Credit Card' ? 'CC'
+          : 'B';
         const row = document.createElement('label');
-        row.className = `flex items-center justify-between gap-3 px-4 sm:px-5 py-3 cursor-pointer hover:bg-slate-50 transition ${checked ? 'bg-emerald-50/30' : ''}`;
+        row.className = `flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 cursor-pointer hover:bg-slate-50 transition ${checked ? 'bg-emerald-50/30' : ''}`;
         row.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
-            <input type="checkbox" ${checked ? 'checked' : ''} class="w-5 h-5 sm:w-4 sm:h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" />
+            <input type="checkbox" ${checked ? 'checked' : ''} class="w-5 h-5 sm:w-4 sm:h-4 rounded-md border-slate-300 text-emerald-700 focus:ring-emerald-600 shrink-0" />
+            <span class="w-8 h-8 rounded-full ${iconBg} text-[10px] font-extrabold flex items-center justify-center shrink-0">${badgeLetter}</span>
             <div class="min-w-0">
-              <p class="text-xs font-medium truncate ${checked ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(item.name)}</p>
-              <p class="text-[11px] text-slate-400">${escapeHtml(item.type)} · Due ${escapeHtml(item.due)} · ${escapeHtml(item.salary)}</p>
+              <p class="text-xs font-semibold truncate ${checked ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(item.name)}</p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(item.type)} · Due ${escapeHtml(item.due)} · ${escapeHtml(item.salary)}</p>
             </div>
           </div>
-          <span class="text-xs font-semibold shrink-0 ${checked ? 'text-emerald-600' : 'text-slate-800'}">${fmtNum(item.amount)}</span>
+          <div class="text-right shrink-0">
+            <span class="text-xs font-bold block ${checked ? 'text-emerald-600' : 'text-slate-900'}">${checked ? '✓ ' : '-'}AED ${fmtNum(item.amount)}</span>
+            <span class="text-[10px] text-slate-400">${checked ? 'Paid' : 'Pending'}</span>
+          </div>
         `;
         row.querySelector('input').addEventListener('change', e => {
           const isChecked = e.target.checked;
@@ -2362,7 +2461,7 @@
       const baseCumData = mNow.baseProjection.map(p => Number(p.cumSavings.toFixed(2)));
 
       const datasets = [
-        { label: 'Monthly Left Over (AED)', data: leftData, backgroundColor: 'rgba(232, 93, 26, 0.82)', borderRadius: 6, yAxisID: 'y' },
+        { label: 'Monthly Left Over (AED)', data: leftData, backgroundColor: 'rgba(91, 125, 76, 0.85)', borderRadius: 6, yAxisID: 'y' },
         { label: lumpSumTestActive ? 'Test Cumulative (AED)' : 'Cumulative Savings (AED)', data: cumData, type: 'line', borderColor: '#111113', backgroundColor: 'rgba(17, 17, 19, 0.08)', tension: 0.3, yAxisID: 'y1' }
       ];
       if (lumpSumTestActive) {
@@ -2726,7 +2825,7 @@
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <button id="btnToggleLumpTest" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold transition ${lumpSumTestActive ? 'bg-amber-600 hover:bg-amber-700 text-white' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}">
+            <button id="btnToggleLumpTest" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold transition ${lumpSumTestActive ? 'bg-amber-600 hover:bg-amber-700 text-white' : 'bg-neutral-950 hover:bg-neutral-800 text-white rounded-full shadow-sm'}">
               ${lumpSumTestActive ? 'Exit Test (Back to Normal)' : 'Test Impact (Temporary Preview)'}
             </button>
             <button id="btnApplyLumpSum" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
@@ -2786,7 +2885,7 @@
       btn.textContent = lumpSumTestActive ? 'Exit Test' : 'Test Impact';
       btn.className = lumpSumTestActive
         ? 'px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition'
-        : 'px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition';
+        : 'px-3.5 py-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white rounded-full shadow-sm text-xs font-semibold transition';
 
       const val = Math.max(0, Number(sumInput.value) || 0);
       if (val <= 0) {
@@ -2994,7 +3093,7 @@
               labels,
               datasets: [{
                 data: vals,
-                backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'],
+                backgroundColor: ['#2d4426', '#4a6b3e', '#111113', '#769866', '#a9c499', '#10b981'],
                 borderWidth: 0
               }]
             },
