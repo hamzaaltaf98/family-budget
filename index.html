@@ -15,9 +15,9 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-      background: radial-gradient(circle at 10% 0%, rgba(99, 102, 241, 0.07), transparent 35%),
-                  radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.06), transparent 35%),
-                  #f8fafc;
+      background: radial-gradient(circle at 8% 0%, rgba(16, 185, 129, 0.10), transparent 38%),
+                  radial-gradient(circle at 92% 10%, rgba(13, 148, 136, 0.08), transparent 38%),
+                  #f4f7f9;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .glass-card {
@@ -82,11 +82,63 @@
 </head>
 <body class="text-slate-900 min-h-screen flex flex-col tabular-nums">
 
+  <!-- Startup Sign-In & Sync Gate Overlay (Shown every time page opens or refreshes) -->
+  <div id="startupSignInGate" class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200/80 max-w-md w-full p-6 sm:p-8 space-y-5 text-center">
+      <div class="flex flex-col items-center gap-2.5">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-emerald-500/30">
+          <i data-lucide="cloud" class="w-7 h-7"></i>
+        </div>
+        <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          Fareen &amp; Hamza • 27th → 27th Budget
+        </span>
+        <h2 class="text-xl font-bold tracking-tight text-slate-900">Sign in &amp; Sync Budget</h2>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Choose who is editing to pull the latest updates from <code class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-700">family-budget-sync.json</code> automatically.
+        </p>
+      </div>
+
+      <!-- 1-Tap Sign In as Hamza or Fareen (Uses Permanent Sync URL) -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btnGateHamza" type="button" class="flex flex-col items-center justify-center gap-1 py-3.5 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-md transition">
+          <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold text-xs">H</span>
+          <span>Sign in as Hamza</span>
+          <span class="text-[10px] text-slate-400 font-normal">Sync &amp; Refresh</span>
+        </button>
+        <button id="btnGateFareen" type="button" class="flex flex-col items-center justify-center gap-1 py-3.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-md transition">
+          <span class="w-7 h-7 rounded-full bg-white/20 text-white flex items-center justify-center font-bold text-xs">F</span>
+          <span>Sign in as Fareen</span>
+          <span class="text-[10px] text-emerald-100 font-normal">Sync &amp; Refresh</span>
+        </button>
+      </div>
+
+      <!-- Optional Google OAuth Sign-In (Auto-detects Hamza/Fareen from Google Email) -->
+      <div class="pt-3 border-t border-slate-100 text-left space-y-2.5">
+        <label for="gateClientIdInput" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          Or Sign in with Google OAuth Web Client ID
+        </label>
+        <input id="gateClientIdInput" type="text" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <button id="btnGateGoogleOAuth" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+          <span>Sign in with Google Account</span>
+        </button>
+      </div>
+
+      <button id="btnGateOffline" type="button" class="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-medium transition">
+        Continue Offline (Local Browser Only)
+      </button>
+
+      <p id="gateStatusMsg" class="text-[11px] text-slate-400">
+        Your latest Google Drive sync is refreshed automatically upon sign-in.
+      </p>
+    </div>
+  </div>
+
   <!-- Top Header -->
   <header class="bg-white/80 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-indigo-700 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/20">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-600 to-emerald-700 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/25">
           <i data-lucide="wallet" class="w-4 h-4 sm:w-5 sm:h-5"></i>
         </div>
         <div class="min-w-0">
@@ -252,7 +304,7 @@
           <p id="kpiOutflows" class="text-lg sm:text-2xl font-bold tracking-tight text-rose-600 mt-2">AED 0.00</p>
           <p id="kpiOutflowSplit" class="text-[10px] sm:text-[11px] text-slate-400 mt-1 leading-tight">Bills + EMIs + PK</p>
         </div>
-        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-4 sm:p-5 shadow-lg shadow-indigo-950/15 transition hover:-translate-y-0.5">
+        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 text-white p-4 sm:p-5 shadow-xl shadow-slate-900/15 transition hover:-translate-y-0.5">
           <div class="flex items-center justify-between">
             <p class="text-[11px] sm:text-xs font-medium text-slate-300">Net Remaining</p>
             <span class="w-7 h-7 rounded-xl bg-white/10 text-emerald-300 flex items-center justify-center"><i data-lucide="piggy-bank" class="w-3.5 h-3.5"></i></span>
@@ -3405,8 +3457,12 @@
 
     // Permanent Google Apps Script Sync (Zero OAuth expiry across all devices!)
     const GAS_URL_KEY = 'family_budget_gas_url_v1';
-    let gasUrl = '';
-    try { gasUrl = localStorage.getItem(GAS_URL_KEY) || ''; } catch (e) {}
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbx8dx_-6taK2K6wn5Olu0iYLZk_KaWdbALiy2XXIr_0VwGO1jKpClGmyyZxINBNVIc8oA/exec';
+    let gasUrl = DEFAULT_GAS_URL;
+    try {
+      const savedGas = localStorage.getItem(GAS_URL_KEY);
+      if (savedGas !== null) gasUrl = savedGas;
+    } catch (e) {}
     try {
       const p = new URLSearchParams(window.location.search);
       if (p.get('syncUrl')) {
@@ -3500,7 +3556,7 @@ function doPost(e) {
     document.getElementById('btnDisconnectGas').addEventListener('click', () => {
       gasUrl = '';
       clearInterval(gasPollTimer);
-      try { localStorage.removeItem(GAS_URL_KEY); } catch (e) {}
+      try { localStorage.setItem(GAS_URL_KEY, ''); } catch (e) {}
       document.getElementById('btnDisconnectGas').classList.add('hidden');
       document.getElementById('syncBadgeText').textContent = 'Live';
       showToast('Disconnected Permanent Sync');
@@ -3793,6 +3849,90 @@ function doPost(e) {
       pullFromDrive(true);
     }
     updateDriveUiState();
+
+    // Startup Sign-In & Refresh Gate Controller
+    const startupGate = document.getElementById('startupSignInGate');
+    const gateClientInput = document.getElementById('gateClientIdInput');
+    const gateStatusMsg = document.getElementById('gateStatusMsg');
+
+    if (gateClientInput && driveCfg.clientId) {
+      gateClientInput.value = driveCfg.clientId;
+    }
+
+    async function completeGateSignIn(selectedUser) {
+      setActiveActor(selectedUser);
+      gateStatusMsg.textContent = `Signed in as ${selectedUser} — refreshing latest data from Google Drive...`;
+      if (gasUrl) {
+        await pullFromGas(true);
+        startGasPolling();
+      } else if (driveToken && driveCfg.fileId) {
+        await pullFromDrive(true);
+        startDrivePolling();
+      }
+      startupGate.classList.add('hidden');
+      renderAll();
+      showToast(`Welcome ${selectedUser}! Latest budget synced.`);
+    }
+
+    document.getElementById('btnGateHamza').addEventListener('click', () => completeGateSignIn('Hamza'));
+    document.getElementById('btnGateFareen').addEventListener('click', () => completeGateSignIn('Fareen'));
+
+    document.getElementById('btnGateGoogleOAuth').addEventListener('click', async () => {
+      const cid = (gateClientInput.value || '').trim();
+      if (!cid) {
+        gateStatusMsg.textContent = 'Enter your Google OAuth Client ID, or tap Hamza / Fareen above for 1-tap sync.';
+        return;
+      }
+      document.getElementById('driveClientId').value = cid;
+      driveCfg.clientId = cid;
+      try { localStorage.setItem(DRIVE_KEY, JSON.stringify(driveCfg)); } catch (e) {}
+      gateStatusMsg.textContent = 'Opening Google Sign-In...';
+      try {
+        await ensureGsiLoaded();
+        driveTokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: cid,
+          scope: 'https://www.googleapis.com/auth/drive email profile',
+          callback: async resp => {
+            if (resp.error) {
+              gateStatusMsg.textContent = 'Google Sign-In error: ' + resp.error;
+              return;
+            }
+            driveToken = resp.access_token;
+            saveDriveSession(driveToken, resp.expires_in);
+            let detected = activeActor;
+            try {
+              const uRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${driveToken}` } });
+              if (uRes.ok) {
+                const uInfo = await uRes.json();
+                const em = (uInfo.email || uInfo.name || '').toLowerCase();
+                if (em.includes('fareen')) detected = 'Fareen';
+                else if (em.includes('hamza')) detected = 'Hamza';
+              }
+            } catch (e) {}
+            setActiveActor(detected);
+            if (gasUrl) {
+              await pullFromGas(true);
+              startGasPolling();
+            } else if (driveCfg.fileId) {
+              await pullFromDrive(true);
+              startDrivePolling();
+            }
+            updateDriveUiState();
+            startupGate.classList.add('hidden');
+            renderAll();
+            showToast(`Signed in as ${detected} via Google!`);
+          }
+        });
+        driveTokenClient.requestAccessToken({ prompt: 'select_account' });
+      } catch (err) {
+        gateStatusMsg.textContent = 'Google Sign-In requires hosting on your GitHub Pages HTTPS URL.';
+      }
+    });
+
+    document.getElementById('btnGateOffline').addEventListener('click', () => {
+      startupGate.classList.add('hidden');
+      showToast(`Offline mode (${activeActor})`);
+    });
 
     if (window.lucide) window.lucide.createIcons();
     applyResponsiveLayout();
