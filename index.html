@@ -1760,6 +1760,11 @@
       }
       obj.creditCards.forEach(c => { if (!Array.isArray(c.instalments)) c.instalments = []; });
       if (!obj.paidMap) obj.paidMap = {};
+      if (Array.isArray(obj.tabbyPlans)) {
+        obj.tabbyPlans.forEach(p => {
+          if (p.prepaidMos === undefined || p.prepaidMos === null || isNaN(Number(p.prepaidMos))) p.prepaidMos = 0;
+        });
+      }
       return obj;
     }
 
@@ -1824,23 +1829,26 @@
 
     const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-    function resolveCycleDueDate(cycleStartStr, dueStr) {
+    function resolveCycleDueDate(cycleStartStr, dueStr, monthOffset = 0) {
       const parts = (cycleStartStr || '27 Dec 2026').split(' ');
       const startMonthIdx = SHORT_MONTHS.indexOf(parts[1]);
       const startYear = parseInt(parts[2], 10) || new Date().getFullYear();
-      const baseM = startMonthIdx >= 0 ? startMonthIdx : 11;
+      const offset = Math.max(0, parseInt(monthOffset, 10) || 0);
+      const baseTotalM = (startMonthIdx >= 0 ? startMonthIdx : 11) + offset;
+      const baseM = baseTotalM % 12;
+      const baseY = startYear + Math.floor(baseTotalM / 12);
 
       const dayMatch = String(dueStr || '').match(/\d+/);
       if (!dayMatch) {
         const nextM = (baseM + 1) % 12;
-        const nextY = nextM === 0 ? startYear + 1 : startYear;
+        const nextY = nextM === 0 ? baseY + 1 : baseY;
         return { dateObj: null, label: `${SHORT_MONTHS[baseM]}/${SHORT_MONTHS[nextM]} ${nextY}` };
       }
 
       const d = Math.min(31, Math.max(1, parseInt(dayMatch[0], 10)));
       // In a 27th -> 27th cycle: days 27-31 belong to startMonth; days 1-26 belong to nextMonth
       let targetM = baseM;
-      let targetY = startYear;
+      let targetY = baseY;
       if (d < 27) {
         targetM = (baseM + 1) % 12;
         if (targetM === 0) targetY += 1;
@@ -1868,15 +1876,19 @@
         const extraTestMos = lumpSumTestActive ? (lumpSumTestExtraPaid.get(p.id) || 0) : 0;
         const effectivePaid = (lumpSumTestActive && lumpSumTestIds.has(p.id)) ? tot : Math.min(tot, basePaid + extraTestMos);
         const left = Math.max(0, tot - effectivePaid);
+        const basePrepaid = Math.max(0, Number(p.prepaidMos) || 0);
+        const effectivePrepaid = left <= 0 ? 0 : (basePrepaid + extraTestMos);
+        const dueThisCycle = left > 0 && effectivePrepaid === 0;
+        const nextDueRes = left > 0 ? resolveCycleDueDate(state.cycleStart, p.due, effectivePrepaid) : { dateObj: null, label: 'Cleared' };
         const autoRem = left * (Number(p.monthly) || 0);
         const isTested = lumpSumTestActive && (lumpSumTestIds.has(p.id) || extraTestMos > 0);
         const hasRemOverride = p.remOverride !== undefined && p.remOverride !== null && p.remOverride !== '' && !isTested;
         const rem = hasRemOverride ? Number(p.remOverride) : autoRem;
-        return { ...p, paid: effectivePaid, left, autoRem, rem, hasRemOverride, testCleared: isTested };
+        return { ...p, paid: effectivePaid, left, effectivePrepaid, dueThisCycle, nextDueDateObj: nextDueRes.dateObj, nextDueLabel: nextDueRes.label, autoRem, rem, hasRemOverride, testCleared: isTested };
       });
-      const tabbyMonthlyTotal = tabbyActive.filter(p => p.name.trim() && p.left > 0).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
-      const tabbyFareenMonthly = tabbyActive.filter(p => p.who === 'FAREEN' && p.name.trim() && p.left > 0).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
-      const tabbyHamzaMonthly = tabbyActive.filter(p => p.who === 'HAMZA' && p.name.trim() && p.left > 0).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
+      const tabbyMonthlyTotal = tabbyActive.filter(p => p.name.trim() && p.dueThisCycle).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
+      const tabbyFareenMonthly = tabbyActive.filter(p => p.who === 'FAREEN' && p.name.trim() && p.dueThisCycle).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
+      const tabbyHamzaMonthly = tabbyActive.filter(p => p.who === 'HAMZA' && p.name.trim() && p.dueThisCycle).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
       const tabbyRemTotal = tabbyActive.filter(p => p.name.trim()).reduce((s, p) => s + p.rem, 0);
 
       const rate = Number(state.pkrRate) || 0;
@@ -1983,7 +1995,7 @@
         ...state.bills.filter(b => b.name.trim()).map(b => ({
           key: b.id, type: 'Bill', name: b.name, due: b.due, salary: b.salary, amount: Number(b.amount) || 0
         })),
-        ...tabbyActive.filter(p => p.name.trim() && (p.left > 0 || state.paidMap[p.id])).map(p => ({
+        ...tabbyActive.filter(p => p.name.trim() && (p.dueThisCycle || state.paidMap[p.id])).map(p => ({
           key: p.id, type: 'Tabby/Tamara', name: `${p.name} (${p.left} mo left)`, due: String(p.due), salary: p.salary, amount: Number(p.monthly) || 0
         })),
         ...commActive.filter(c => c.active || (c.name.trim() && state.paidMap[c.id])).map(c => ({
@@ -2006,7 +2018,7 @@
       let cumSavings = 0;
       const projection = cycleLabels.map((label, idx) => {
         const cNum = idx + 1;
-        const emi = tabbyActive.filter(p => p.name.trim() && p.left >= cNum).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
+        const emi = tabbyActive.filter(p => p.name.trim() && p.left > 0 && cNum > p.effectivePrepaid && (cNum - p.effectivePrepaid) <= p.left).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
         const pk = commActive.filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum).reduce((s, c) => s + c.outflow, 0);
         const leftOver = baseTotal - emi - pk - billsTotal - loansMonthlyTotal - cardsMonthlyTotal;
         cumSavings += leftOver;
@@ -2017,13 +2029,22 @@
       let baseCum = 0;
       const baseProjection = cycleLabels.map((label, idx) => {
         const cNum = idx + 1;
-        const emi = state.tabbyPlans.filter(p => p.name.trim() && Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) >= cNum).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
+        const emi = state.tabbyPlans.filter(p => {
+          if (!p.name.trim()) return false;
+          const bLeft = Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0));
+          const bPre = bLeft > 0 ? Math.max(0, Number(p.prepaidMos) || 0) : 0;
+          return bLeft > 0 && cNum > bPre && (cNum - bPre) <= bLeft;
+        }).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
         const pk = commActive.filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum).reduce((s, c) => s + c.outflow, 0);
         const leftOver = baseTotal - emi - pk - billsTotal - loansMonthlyTotal - cardsMonthlyTotal;
         baseCum += leftOver;
         return { label, leftOver, cumSavings: baseCum };
       });
-      const baseMonthlyEmi = state.tabbyPlans.filter(p => p.name.trim() && ((Number(p.total) || 0) - (Number(p.paid) || 0)) > 0).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
+      const baseMonthlyEmi = state.tabbyPlans.filter(p => {
+        const bLeft = Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0));
+        const bPre = Math.max(0, Number(p.prepaidMos) || 0);
+        return p.name.trim() && bLeft > 0 && bPre === 0;
+      }).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
       const baseTabbyRem = state.tabbyPlans.filter(p => p.name.trim()).reduce((s, p) => s + Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) * (Number(p.monthly) || 0), 0);
 
       return {
@@ -2150,7 +2171,7 @@
             <span class="w-8 h-8 rounded-full ${iconBg} text-[10px] font-extrabold flex items-center justify-center shrink-0">${badgeLetter}</span>
             <div class="min-w-0">
               <p class="text-xs font-semibold truncate ${checked ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(item.name)}</p>
-              <p class="text-[11px] text-slate-500">${escapeHtml(item.type)} · Next Due: <strong>${escapeHtml(item.dueDateLabel)}</strong> · ${escapeHtml(item.salary)}</p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(item.type)} · ${checked ? `Paid for this cycle · Next: <strong class="text-emerald-700">${escapeHtml(resolveCycleDueDate(state.cycleStart, item.due, 1).label)}</strong>` : `Due: <strong>${escapeHtml(item.dueDateLabel)}</strong>`} · ${escapeHtml(item.salary)}</p>
             </div>
           </div>
           <div class="text-right shrink-0">
@@ -2315,7 +2336,11 @@
         tr.innerHTML = `
           <td class="px-3 py-2"><select class="who-sel px-1.5 py-1 rounded border border-slate-200 bg-white"><option value="FAREEN" ${p.who === 'FAREEN' ? 'selected' : ''}>FAREEN</option><option value="HAMZA" ${p.who === 'HAMZA' ? 'selected' : ''}>HAMZA</option></select></td>
           <td class="px-3 py-2"><input type="text" value="${escapeHtml(p.name)}" class="name-inp w-44 px-2 py-1 rounded border border-slate-200 bg-amber-50 font-medium" /></td>
-          <td class="px-3 py-2"><input type="number" value="${p.due}" class="due-inp w-14 px-2 py-1 rounded border border-slate-200" /><span class="block text-[10px] text-emerald-700 font-medium mt-0.5">${escapeHtml(resolveCycleDueDate(state.cycleStart, p.due).label)}</span></td>
+          <td class="px-3 py-2">
+            <input type="number" value="${p.due}" class="due-inp w-14 px-2 py-1 rounded border border-slate-200" />
+            <span class="block text-[10px] ${p.effectivePrepaid > 0 ? 'text-emerald-700 font-bold' : 'text-emerald-700 font-medium'} mt-0.5">${escapeHtml(p.nextDueLabel)}</span>
+            ${p.effectivePrepaid > 0 ? `<span class="inline-block text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold mt-0.5">Prepaid ${p.effectivePrepaid}m · Skips this mo</span>` : ''}
+          </td>
           <td class="px-3 py-2 text-right"><input type="number" step="0.01" value="${p.monthly}" class="mon-inp w-20 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
           <td class="px-3 py-2 text-center whitespace-nowrap">
             <input type="number" value="${p.paid}" class="paid-inp w-12 text-center px-1 py-1 rounded border border-slate-200 bg-amber-50" /> /
@@ -2325,7 +2350,8 @@
           <td class="px-3 py-2 text-right"><input type="number" step="0.01" value="${p.rem.toFixed(2)}" title="Auto-calculated — edit to override" class="rem-inp w-24 text-right px-2 py-1 rounded border ${p.hasRemOverride ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 bg-slate-50'} font-semibold text-amber-700" /></td>
           <td class="px-3 py-2"><select class="sal-sel px-1.5 py-1 rounded border border-slate-200 bg-white"><option value="27th (Fareen)" ${p.salary === '27th (Fareen)' ? 'selected' : ''}>27th (Fareen)</option><option value="1st (Hamza)" ${p.salary === '1st (Hamza)' ? 'selected' : ''}>1st (Hamza)</option></select></td>
           <td class="px-3 py-2 text-right whitespace-nowrap space-x-1">
-            <button type="button" class="plus1-btn px-2 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold">+1 Paid</button>
+            <button type="button" title="Paid early from lump sum — shifts next due date to next month and increases this month balance" class="plus1-btn px-2 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold">+1 Prepay</button>
+            ${(orig.prepaidMos || 0) > 0 ? `<button type="button" title="Undo 1 prepaid month" class="undo-prepay-btn px-2 py-1 rounded bg-amber-50 text-amber-700 hover:bg-amber-100 font-semibold">Undo</button>` : ''}
             <button type="button" class="del-btn px-2 py-1 rounded text-rose-500 hover:bg-rose-50">Del</button>
           </td>
         `;
@@ -2333,11 +2359,30 @@
         tr.querySelector('.name-inp').addEventListener('change', e => { orig.name = e.target.value; commit(`Renamed plan to ${orig.name}`); });
         tr.querySelector('.due-inp').addEventListener('change', e => { orig.due = Number(e.target.value) || 1; commit(`Updated due day for ${orig.name}`); });
         tr.querySelector('.mon-inp').addEventListener('change', e => { orig.monthly = Number(e.target.value) || 0; commit(`Updated monthly EMI for ${orig.name}`); });
-        tr.querySelector('.paid-inp').addEventListener('change', e => { orig.paid = Number(e.target.value) || 0; commit(`Updated paid months for ${orig.name}`); });
+        tr.querySelector('.paid-inp').addEventListener('change', e => { orig.paid = Number(e.target.value) || 0; if (orig.paid >= orig.total) orig.prepaidMos = 0; commit(`Updated paid months for ${orig.name}`); });
         tr.querySelector('.tot-inp').addEventListener('change', e => { orig.total = Number(e.target.value) || 1; commit(`Updated total months for ${orig.name}`); });
         tr.querySelector('.rem-inp').addEventListener('change', e => { requestCalcOverride(`${orig.name} — Remaining Amount`, p.autoRem, Number(e.target.value) || 0, p.hasRemOverride, v => { orig.remOverride = v; commit(`Overrode remaining balance for ${orig.name}`); }, () => { delete orig.remOverride; commit(`Reset ${orig.name} remaining to auto`); }); });
         tr.querySelector('.sal-sel').addEventListener('change', e => { orig.salary = e.target.value; commit(`Updated salary source for ${orig.name}`); });
-        tr.querySelector('.plus1-btn').addEventListener('click', () => { if (orig.paid < orig.total) { orig.paid += 1; commit(`+1 month paid on ${orig.name}`); } });
+        tr.querySelector('.plus1-btn').addEventListener('click', () => {
+          if (orig.paid < orig.total) {
+            orig.paid += 1;
+            orig.prepaidMos = orig.paid >= orig.total ? 0 : ((Number(orig.prepaidMos) || 0) + 1);
+            delete state.paidMap[orig.id];
+            const nextLbl = orig.paid >= orig.total ? 'Cleared' : resolveCycleDueDate(state.cycleStart, orig.due, orig.prepaidMos).label;
+            commit(`Prepaid +1 mo on ${orig.name} (Next due: ${nextLbl})`);
+            showToast(`${orig.name}: next payment shifted to ${nextLbl} (+${fmt(orig.monthly)} left this month)`);
+          }
+        });
+        const undoBtn = tr.querySelector('.undo-prepay-btn');
+        if (undoBtn) {
+          undoBtn.addEventListener('click', () => {
+            if ((orig.prepaidMos || 0) > 0) {
+              orig.prepaidMos -= 1;
+              if (orig.paid > 0) orig.paid -= 1;
+              commit(`Undid 1 prepaid month on ${orig.name}`);
+            }
+          });
+        }
         tr.querySelector('.del-btn').addEventListener('click', () => { state.tabbyPlans = state.tabbyPlans.filter(x => x.id !== orig.id); commit(`Deleted ${orig.name}`); });
         tabbyBody.appendChild(tr);
 
@@ -2347,7 +2392,8 @@
           <div class="flex items-start justify-between gap-2">
             <div class="flex-1 min-w-0">
               <input type="text" value="${escapeHtml(p.name)}" class="name-inp w-full px-2 py-1 rounded border border-slate-200 bg-amber-50 text-xs font-bold text-slate-900" />
-              <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(p.who)} · Due ${p.due} · ${escapeHtml(p.salary)}</p>
+              <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(p.who)} · Next Due: <strong class="text-emerald-700">${escapeHtml(p.nextDueLabel)}</strong> · ${escapeHtml(p.salary)}</p>
+              ${p.effectivePrepaid > 0 ? `<span class="inline-block text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold mt-1">Prepaid ${p.effectivePrepaid}m · Skipped this cycle</span>` : ''}
             </div>
             <input type="number" step="0.01" value="${p.monthly}" class="mon-inp w-20 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 text-xs font-bold text-indigo-700 shrink-0" />
           </div>
@@ -2356,15 +2402,35 @@
             <span class="font-semibold text-amber-700">Rem: ${fmt(p.rem)}</span>
           </div>
           <div class="flex items-center justify-between gap-2">
-            <button type="button" class="plus1-btn flex-1 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">+1 Month Paid</button>
+            <button type="button" class="plus1-btn flex-1 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">+1 Prepay (Next Mo)</button>
+            ${(orig.prepaidMos || 0) > 0 ? `<button type="button" class="undo-prepay-btn px-3 py-2 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold">Undo</button>` : ''}
             <button type="button" class="del-btn px-3 py-2 rounded-lg bg-rose-50 text-rose-600 text-xs font-medium">Delete</button>
           </div>
         `;
         card.querySelector('.name-inp').addEventListener('change', e => { orig.name = e.target.value; commit(`Renamed plan to ${orig.name}`); });
         card.querySelector('.mon-inp').addEventListener('change', e => { orig.monthly = Number(e.target.value) || 0; commit(`Updated monthly EMI for ${orig.name}`); });
-        card.querySelector('.paid-inp').addEventListener('change', e => { orig.paid = Number(e.target.value) || 0; commit(`Updated paid months for ${orig.name}`); });
+        card.querySelector('.paid-inp').addEventListener('change', e => { orig.paid = Number(e.target.value) || 0; if (orig.paid >= orig.total) orig.prepaidMos = 0; commit(`Updated paid months for ${orig.name}`); });
         card.querySelector('.tot-inp').addEventListener('change', e => { orig.total = Number(e.target.value) || 1; commit(`Updated total months for ${orig.name}`); });
-        card.querySelector('.plus1-btn').addEventListener('click', () => { if (orig.paid < orig.total) { orig.paid += 1; commit(`+1 month paid on ${orig.name}`); } });
+        card.querySelector('.plus1-btn').addEventListener('click', () => {
+          if (orig.paid < orig.total) {
+            orig.paid += 1;
+            orig.prepaidMos = orig.paid >= orig.total ? 0 : ((Number(orig.prepaidMos) || 0) + 1);
+            delete state.paidMap[orig.id];
+            const nextLbl = orig.paid >= orig.total ? 'Cleared' : resolveCycleDueDate(state.cycleStart, orig.due, orig.prepaidMos).label;
+            commit(`Prepaid +1 mo on ${orig.name} (Next due: ${nextLbl})`);
+            showToast(`${orig.name}: next payment shifted to ${nextLbl} (+${fmt(orig.monthly)} left this month)`);
+          }
+        });
+        const cardUndoBtn = card.querySelector('.undo-prepay-btn');
+        if (cardUndoBtn) {
+          cardUndoBtn.addEventListener('click', () => {
+            if ((orig.prepaidMos || 0) > 0) {
+              orig.prepaidMos -= 1;
+              if (orig.paid > 0) orig.paid -= 1;
+              commit(`Undid 1 prepaid month on ${orig.name}`);
+            }
+          });
+        }
         card.querySelector('.del-btn').addEventListener('click', () => { state.tabbyPlans = state.tabbyPlans.filter(x => x.id !== orig.id); commit(`Deleted ${orig.name}`); });
         tabbyMob.appendChild(card);
       });
@@ -2754,6 +2820,9 @@
       const totalSpent = Number((spentP1 + spentP2).toFixed(2));
       const finalLeftCash = Math.max(0, Number((budget - totalSpent).toFixed(2)));
       const totalPrepaidMonths = prepayItems.reduce((acc, i) => acc + i.months, 0);
+      const freedThisCycleP1 = clearedOrders.filter(p => (Number(p.prepaidMos) || 0) === 0).reduce((acc, p) => acc + p.monthly, 0);
+      const freedThisCycleP2 = prepayItems.filter(it => (Number(it.plan.prepaidMos) || 0) === 0 && it.months > 0).reduce((acc, it) => acc + it.plan.monthly, 0);
+      const freedThisCycle = Number((freedThisCycleP1 + freedThisCycleP2).toFixed(2));
 
       return {
         clearedOrders,
@@ -2765,6 +2834,7 @@
         totalSpent,
         finalLeftCash,
         freedMonthly: Number(freedMonthly.toFixed(2)),
+        freedThisCycle,
         totalPrepaidMonths
       };
     }
@@ -2822,7 +2892,7 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 rounded-xl p-3 text-xs border border-slate-200">
             <div><span class="text-[11px] text-slate-400 block">Priority 1: Cleared</span><strong class="text-indigo-700">${plan.clearedOrders.length} orders (${fmtNum(plan.spentP1)})</strong></div>
             <div><span class="text-[11px] text-slate-400 block">Priority 2: Prepaid</span><strong class="text-emerald-700">${plan.totalPrepaidMonths} mo (${fmtNum(plan.spentP2)})</strong></div>
-            <div><span class="text-[11px] text-slate-400 block">Monthly EMI Freed</span><strong class="text-emerald-600">+${fmt(plan.freedMonthly)}/mo</strong></div>
+            <div><span class="text-[11px] text-slate-400 block">This Month Balance Boost</span><strong class="text-emerald-600">+${fmt(plan.freedThisCycle)}</strong></div>
             <div><span class="text-[11px] text-slate-400 block">Final Cash Left</span><strong class="text-slate-700">${fmt(plan.finalLeftCash)}</strong></div>
           </div>
 
@@ -2850,7 +2920,7 @@
               <ul class="max-h-48 overflow-y-auto custom-scroll divide-y divide-slate-100 text-xs px-3">
                 ${plan.prepayItems.length ? plan.prepayItems.map((it, idx) => `
                   <li class="py-1.5 flex items-center justify-between gap-2">
-                    <span class="truncate"><strong>${escapeHtml(it.plan.name)}</strong> <span class="text-emerald-700 font-semibold">+${it.months} mo paid</span> <span class="text-slate-400">(${it.plan.left - it.months}m left after)</span></span>
+                    <span class="truncate"><strong>${escapeHtml(it.plan.name)}</strong> <span class="text-emerald-700 font-semibold">+${it.months} mo paid</span> <span class="text-slate-400">(Next: ${escapeHtml((it.plan.left - it.months) <= 0 ? 'Cleared' : resolveCycleDueDate(state.cycleStart, it.plan.due, (Number(it.plan.prepaidMos) || 0) + it.months).label)})</span></span>
                     <span class="font-bold text-emerald-700 shrink-0">${fmt(it.cost)}</span>
                   </li>
                 `).join('') : '<li class="py-2 text-slate-400">Remaining cash (${fmt(plan.finalLeftCash)}) is below the next pending EMI.</li>'}
@@ -2888,10 +2958,15 @@
         state.tabbyPlans.forEach(p => {
           if (plan.clearedIds.has(p.id)) {
             p.paid = p.total;
+            p.prepaidMos = 0;
             delete p.remOverride;
+            delete state.paidMap[p.id];
           } else if (plan.extraPaidMap.has(p.id)) {
-            p.paid = Math.min(p.total, (Number(p.paid) || 0) + plan.extraPaidMap.get(p.id));
+            const added = plan.extraPaidMap.get(p.id);
+            p.paid = Math.min(p.total, (Number(p.paid) || 0) + added);
+            p.prepaidMos = p.paid >= p.total ? 0 : ((Number(p.prepaidMos) || 0) + added);
             delete p.remOverride;
+            delete state.paidMap[p.id];
           }
         });
         lumpSumTestActive = false;
@@ -2937,7 +3012,8 @@
             if (!p.name.trim() || plan.clearedIds.has(p.id)) return false;
             const extra = plan.extraPaidMap.get(p.id) || 0;
             const newLeft = Math.max(0, (Number(p.total) || 0) - ((Number(p.paid) || 0) + extra));
-            return newLeft >= cNum;
+            const effPrepaid = newLeft > 0 ? ((Number(p.prepaidMos) || 0) + extra) : 0;
+            return newLeft > 0 && cNum > effPrepaid && (cNum - effPrepaid) <= newLeft;
           })
           .reduce((acc, p) => acc + (Number(p.monthly) || 0), 0);
         const pk = m.commActive.filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum).reduce((acc, c) => acc + c.outflow, 0);
@@ -3267,6 +3343,12 @@
       const skippedCount = m.checklist.filter(item => !state.paidMap[item.key]).length;
       ensureCycleOption(nextLabel);
       state.cycleStart = nextLabel;
+      // Decrement prepaid cycle counter on prepaid Tabby/Tamara plans so they resume in their exact next due month
+      (state.tabbyPlans || []).forEach(p => {
+        if ((Number(p.prepaidMos) || 0) > 0) {
+          p.prepaidMos = Math.max(0, Number(p.prepaidMos) - 1);
+        }
+      });
       // Checked items already incremented paid / decremented monthsLeft when ticked.
       // Unchecked items are intentionally skipped and keep their exact remaining months for next cycle.
       state.paidMap = {};
