@@ -1629,7 +1629,7 @@
         }
 ],
       loans: [
-        { id: 'ln1', name: 'Buy Out Loan', totalAmount: 175000, monthlyEmi: 4193, interestRate: 7.46, totalMonths: 48, paidMonths: 1, salary: '1st (Hamza)', autoDeduct: true }
+        { id: 'ln1', name: 'Buy Out Loan', totalAmount: 175000, monthlyEmi: 4193, interestRate: 7.46, totalMonths: 48, paidMonths: 1, dueDay: 5, salary: '1st (Hamza)', autoDeduct: true }
       ],
       creditCards: [
         { id: 'cc1', name: 'Primary Credit Card', limit: 20000, used: 0, monthlyInstalment: 0, dueDay: 1, salary: '1st (Hamza)', instalments: [] }
@@ -1754,6 +1754,7 @@
       if (!Array.isArray(obj.loans) || obj.loans.length === 0) {
         obj.loans = JSON.parse(JSON.stringify(INITIAL_DATA.loans));
       }
+      obj.loans.forEach(l => { if (!l.dueDay) l.dueDay = l.name === 'Buy Out Loan' ? 5 : 1; });
       if (!Array.isArray(obj.creditCards)) {
         obj.creditCards = JSON.parse(JSON.stringify(INITIAL_DATA.creditCards));
       }
@@ -1819,6 +1820,36 @@
       if (gasUrl) pushToGas();
       if (driveToken && driveCfg.fileId) pushToDrive();
       renderAll();
+    }
+
+    const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function resolveCycleDueDate(cycleStartStr, dueStr) {
+      const parts = (cycleStartStr || '27 Dec 2026').split(' ');
+      const startMonthIdx = SHORT_MONTHS.indexOf(parts[1]);
+      const startYear = parseInt(parts[2], 10) || new Date().getFullYear();
+      const baseM = startMonthIdx >= 0 ? startMonthIdx : 11;
+
+      const dayMatch = String(dueStr || '').match(/\d+/);
+      if (!dayMatch) {
+        const nextM = (baseM + 1) % 12;
+        const nextY = nextM === 0 ? startYear + 1 : startYear;
+        return { dateObj: null, label: `${SHORT_MONTHS[baseM]}/${SHORT_MONTHS[nextM]} ${nextY}` };
+      }
+
+      const d = Math.min(31, Math.max(1, parseInt(dayMatch[0], 10)));
+      // In a 27th -> 27th cycle: days 27-31 belong to startMonth; days 1-26 belong to nextMonth
+      let targetM = baseM;
+      let targetY = startYear;
+      if (d < 27) {
+        targetM = (baseM + 1) % 12;
+        if (targetM === 0) targetY += 1;
+      }
+      const lastDayOfTargetMonth = new Date(targetY, targetM + 1, 0).getDate();
+      const clampedDay = Math.min(d, lastDayOfTargetMonth);
+      const dateObj = new Date(targetY, targetM, clampedDay);
+      const dd = String(clampedDay).padStart(2, '0');
+      return { dateObj, label: `${dd} ${SHORT_MONTHS[targetM]} ${targetY}` };
     }
 
     function computeMetrics() {
@@ -1928,7 +1959,7 @@
 
       const checklist = [
         ...loansActive.filter(l => l.name.trim() && (l.leftMos > 0 || state.paidMap[l.id])).map(l => ({
-          key: l.id, type: 'Loan (Auto)', name: `${l.name} (${l.leftMos} mo left)`, due: '1st', salary: l.salary, amount: Number(l.monthlyEmi) || 0
+          key: l.id, type: 'Loan (Auto)', name: `${l.name} (${l.leftMos} mo left)`, due: String(l.dueDay || 5), salary: l.salary, amount: Number(l.monthlyEmi) || 0
         })),
         ...cardsList.flatMap(c => {
           if (!c.name.trim()) return [];
@@ -1958,7 +1989,10 @@
         ...commActive.filter(c => c.active || (c.name.trim() && state.paidMap[c.id])).map(c => ({
           key: c.id, type: 'PK Committee', name: `${c.name} (${c.monthsLeft} mo left)`, due: '1st', salary: '1st (Hamza)', amount: Number(c.pkr || 0) * rate + c.effectiveFee
         }))
-      ];
+      ].map(it => {
+        const res = resolveCycleDueDate(state.cycleStart, it.due);
+        return { ...it, dueDateObj: res.dateObj, dueDateLabel: res.label };
+      });
 
       const mNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       const startParts = (state.cycleStart || '27 Nov 2026').split(' ');
@@ -2116,7 +2150,7 @@
             <span class="w-8 h-8 rounded-full ${iconBg} text-[10px] font-extrabold flex items-center justify-center shrink-0">${badgeLetter}</span>
             <div class="min-w-0">
               <p class="text-xs font-semibold truncate ${checked ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(item.name)}</p>
-              <p class="text-[11px] text-slate-500">${escapeHtml(item.type)} · Due ${escapeHtml(item.due)} · ${escapeHtml(item.salary)}</p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(item.type)} · Next Due: <strong>${escapeHtml(item.dueDateLabel)}</strong> · ${escapeHtml(item.salary)}</p>
             </div>
           </div>
           <div class="text-right shrink-0">
@@ -2281,7 +2315,7 @@
         tr.innerHTML = `
           <td class="px-3 py-2"><select class="who-sel px-1.5 py-1 rounded border border-slate-200 bg-white"><option value="FAREEN" ${p.who === 'FAREEN' ? 'selected' : ''}>FAREEN</option><option value="HAMZA" ${p.who === 'HAMZA' ? 'selected' : ''}>HAMZA</option></select></td>
           <td class="px-3 py-2"><input type="text" value="${escapeHtml(p.name)}" class="name-inp w-44 px-2 py-1 rounded border border-slate-200 bg-amber-50 font-medium" /></td>
-          <td class="px-3 py-2"><input type="number" value="${p.due}" class="due-inp w-14 px-2 py-1 rounded border border-slate-200" /></td>
+          <td class="px-3 py-2"><input type="number" value="${p.due}" class="due-inp w-14 px-2 py-1 rounded border border-slate-200" /><span class="block text-[10px] text-emerald-700 font-medium mt-0.5">${escapeHtml(resolveCycleDueDate(state.cycleStart, p.due).label)}</span></td>
           <td class="px-3 py-2 text-right"><input type="number" step="0.01" value="${p.monthly}" class="mon-inp w-20 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
           <td class="px-3 py-2 text-center whitespace-nowrap">
             <input type="number" value="${p.paid}" class="paid-inp w-12 text-center px-1 py-1 rounded border border-slate-200 bg-amber-50" /> /
@@ -2398,7 +2432,7 @@
         tr.innerHTML = `
           <td class="px-3 py-2"><input type="text" value="${escapeHtml(b.category)}" class="cat-inp w-28 px-2 py-1 rounded border border-slate-200" /></td>
           <td class="px-3 py-2"><input type="text" value="${escapeHtml(b.name)}" class="name-inp w-44 px-2 py-1 rounded border border-slate-200 bg-amber-50 font-medium" /></td>
-          <td class="px-3 py-2"><input type="text" value="${escapeHtml(b.due)}" class="due-inp w-20 px-2 py-1 rounded border border-slate-200" /></td>
+          <td class="px-3 py-2"><input type="text" value="${escapeHtml(b.due)}" class="due-inp w-16 px-2 py-1 rounded border border-slate-200" /><span class="block text-[10px] text-emerald-700 font-medium mt-0.5">${escapeHtml(resolveCycleDueDate(state.cycleStart, b.due).label)}</span></td>
           <td class="px-3 py-2 text-right"><input type="number" step="0.01" value="${b.amount}" class="amt-inp w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
           <td class="px-3 py-2"><select class="sal-sel px-2 py-1 rounded border border-slate-200 bg-white"><option value="1st (Hamza)" ${b.salary === '1st (Hamza)' ? 'selected' : ''}>1st (Hamza)</option><option value="27th (Fareen)" ${b.salary === '27th (Fareen)' ? 'selected' : ''}>27th (Fareen)</option></select></td>
           <td class="px-3 py-2"><input type="text" value="${escapeHtml(b.notes || '')}" class="note-inp w-44 px-2 py-1 rounded border border-slate-200 text-slate-500" /></td>
@@ -3032,15 +3066,17 @@
       ensureCycleOption(state.cycleStart);
       document.getElementById('cycleSelect').value = state.cycleStart;
 
-      // Due-Date Alerts (within next 3 days)
-      const todayDay = new Date().getDate();
+      // Date-Aware Due Alerts (compares real calendar date of active cycle vs today — zero false alerts when cycle is ahead!)
+      const nowDate = new Date();
+      const todayMidnight = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
+      const msPerDay = 86400000;
+
       const dueSoon = m.checklist.filter(item => {
-        if (state.paidMap[item.key]) return false;
-        const d = parseDueDay(item.due);
-        if (!d) return false;
-        const diff = (d - todayDay + 31) % 31;
-        return diff >= 0 && diff <= 3;
-      });
+        if (state.paidMap[item.key] || !item.dueDateObj) return false;
+        const diffDays = Math.round((item.dueDateObj.getTime() - todayMidnight.getTime()) / msPerDay);
+        return diffDays <= 3; // overdue or due within next 3 actual calendar days
+      }).sort((a, b) => a.dueDateObj - b.dueDateObj);
+
       const alertEl = document.getElementById('dueAlertBanner');
       if (dueSoon.length > 0) {
         const totalDue = dueSoon.reduce((s, i) => s + i.amount, 0);
@@ -3048,7 +3084,7 @@
         alertEl.innerHTML = `
           <div class="flex items-center gap-2 flex-wrap">
             <span class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 font-bold text-[11px]">Due Soon</span>
-            <span><strong>${dueSoon.length} unpaid item(s)</strong> due within 3 days (${dueSoon.slice(0, 3).map(i => `${escapeHtml(i.name)} · Due ${escapeHtml(i.due)}`).join(', ')}${dueSoon.length > 3 ? '...' : ''})</span>
+            <span><strong>${dueSoon.length} unpaid item(s)</strong> due now or within 3 days (${dueSoon.slice(0, 3).map(i => `${escapeHtml(i.name)} · ${escapeHtml(i.dueDateLabel)}`).join(', ')}${dueSoon.length > 3 ? '...' : ''})</span>
           </div>
           <span class="font-bold text-amber-950">${fmt(totalDue)}</span>
         `;
@@ -3213,7 +3249,7 @@
               <li class="py-2 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <p class="font-semibold text-slate-900 truncate">${escapeHtml(p.name)}</p>
-                  <p class="text-[11px] text-slate-500">${escapeHtml(p.type)} · Due: <strong>${escapeHtml(p.due)}</strong> · ${escapeHtml(p.salary)}</p>
+                  <p class="text-[11px] text-slate-500">${escapeHtml(p.type)} · Due: <strong>${escapeHtml(p.dueDateLabel)}</strong> · ${escapeHtml(p.salary)}</p>
                 </div>
                 <span class="font-bold text-amber-700 shrink-0">${fmt(p.amount)}</span>
               </li>
@@ -3548,7 +3584,7 @@
           const orig = state.loans.find(x => x.id === l.id);
           const tr = document.createElement('tr');
           tr.innerHTML = `
-            <td class="px-3 py-2"><input type="text" value="${escapeHtml(l.name)}" class="lname w-36 px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
+            <td class="px-3 py-2"><input type="text" value="${escapeHtml(l.name)}" class="lname w-36 px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /><div class="flex items-center gap-1 mt-1 text-[10px] text-emerald-700 font-medium"><span>Due Day:</span><input type="number" min="1" max="31" value="${l.dueDay || 5}" class="ldue w-10 text-center px-1 py-0.5 rounded border border-slate-200 bg-white text-slate-800" /><span>(${escapeHtml(resolveCycleDueDate(state.cycleStart, l.dueDay || 5).label)})</span></div></td>
             <td class="px-3 py-2 text-right"><input type="number" value="${l.totalAmount}" class="ltot w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
             <td class="px-3 py-2 text-right"><input type="number" value="${l.monthlyEmi}" class="lemi w-20 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-bold" /></td>
             <td class="px-3 py-2 text-right"><input type="number" step="0.01" value="${l.interestRate}" class="lrate w-16 text-right px-2 py-1 rounded border border-slate-200" /></td>
@@ -3558,6 +3594,7 @@
             <td class="px-3 py-2 text-right whitespace-nowrap space-x-1"><button type="button" class="lplus px-2 py-1 rounded bg-emerald-50 text-emerald-700 font-semibold">+1 Paid</button><button type="button" class="ldel text-rose-500 px-1.5">Del</button></td>
           `;
           tr.querySelector('.lname').addEventListener('change', e => { orig.name = e.target.value; commit('Updated loan name'); });
+          tr.querySelector('.ldue').addEventListener('change', e => { orig.dueDay = Math.min(31, Math.max(1, Number(e.target.value) || 1)); commit(`Updated due day for ${orig.name}`); });
           tr.querySelector('.ltot').addEventListener('change', e => { orig.totalAmount = Number(e.target.value) || 0; commit('Updated total loan amount'); });
           tr.querySelector('.lemi').addEventListener('change', e => { orig.monthlyEmi = Number(e.target.value) || 0; orig.totalAmount = orig.monthlyEmi * (Number(orig.totalMonths) || 0); commit('Updated loan EMI & total'); });
           tr.querySelector('.lrate').addEventListener('change', e => { orig.interestRate = Number(e.target.value) || 0; commit('Updated loan interest rate'); });
@@ -3837,7 +3874,7 @@
     document.getElementById('tabbyFilterSelect').addEventListener('change', renderAll);
     document.getElementById('chkAecbIncludeBnpl').addEventListener('change', () => renderSalaryFlowAndAecb(computeMetrics()));
     document.getElementById('btnAddLoan').addEventListener('click', () => {
-      state.loans.push({ id: 'ln_' + Date.now(), name: 'New Loan', totalAmount: 50000, monthlyEmi: 1000, interestRate: 5.0, totalMonths: 48, paidMonths: 0, salary: '1st (Hamza)', autoDeduct: false });
+      state.loans.push({ id: 'ln_' + Date.now(), name: 'New Loan', totalAmount: 50000, monthlyEmi: 1000, interestRate: 5.0, totalMonths: 48, paidMonths: 0, dueDay: 1, salary: '1st (Hamza)', autoDeduct: false });
       commit('Added new loan');
     });
     document.getElementById('btnAddCard').addEventListener('click', () => {
