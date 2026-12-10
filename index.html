@@ -1040,6 +1040,33 @@
         </div>
         <div id="billsMobile" class="hidden p-3 space-y-3"></div>
       </div>
+
+      <!-- Separate Credit Card Bills (Used vs Instalments) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs sm:text-sm font-semibold text-slate-900">Credit Card Bills (Separated: Used vs Instalments)</h2>
+            <p class="text-[11px] text-slate-500">Auto-synced from Credit &amp; AECB — pay statement used balance in full or monthly instalments separately</p>
+          </div>
+          <span id="billsCcTotalBadge" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">AED 0.00</span>
+        </div>
+        <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-3.5 py-2 bg-amber-50/80 border-b border-amber-100 flex items-center justify-between text-xs font-bold text-amber-900">
+              <span>1. Card Statement Bills (Regular Used)</span>
+              <span id="billsCcUsedSum">AED 0.00</span>
+            </div>
+            <div id="billsCcUsedList" class="divide-y divide-slate-100 text-xs"></div>
+          </div>
+          <div class="rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-3.5 py-2 bg-indigo-50/80 border-b border-indigo-100 flex items-center justify-between text-xs font-bold text-indigo-900">
+              <span>2. Card Monthly Instalments</span>
+              <span id="billsCcInstSum">AED 0.00</span>
+            </div>
+            <div id="billsCcInstList" class="divide-y divide-slate-100 text-xs"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 6: CREDIT CARDS, LOANS & ETIHAD CREDIT BUREAU (AECB) -->
@@ -1302,6 +1329,48 @@
   </div>
 
   <!-- Calculated Cell Override Confirmation Modal -->
+  <!-- ADD CREDIT CARD INSTALMENT MODAL -->
+  <div id="addCardInstModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Add Credit Card Instalment</h3>
+          <p id="addCardInstCardLabel" class="text-[11px] text-emerald-700 font-semibold mt-0.5"></p>
+        </div>
+        <button id="btnCloseAddInst" type="button" class="text-slate-400 hover:text-slate-700 text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs">
+        <div>
+          <label for="newInstName" class="block font-semibold text-slate-700 mb-1">Instalment Description</label>
+          <input id="newInstName" type="text" placeholder="e.g. iPhone / Electronics / Furniture" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-amber-50 font-medium" />
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="newInstSpend" class="block font-semibold text-slate-700 mb-1">Spend (AED)</label>
+            <input id="newInstSpend" type="number" step="0.01" value="1200" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-amber-50 font-bold text-right" />
+          </div>
+          <div>
+            <label for="newInstRate" class="block font-semibold text-slate-700 mb-1">Interest %</label>
+            <input id="newInstRate" type="number" step="0.01" value="0" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-semibold text-right" />
+          </div>
+          <div>
+            <label for="newInstMonths" class="block font-semibold text-slate-700 mb-1">Months</label>
+            <input id="newInstMonths" type="number" min="1" value="6" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-semibold text-center" />
+          </div>
+        </div>
+        <div>
+          <label for="newInstStartCycle" class="block font-semibold text-slate-700 mb-1">Which Cycle Does First Payment Start?</label>
+          <select id="newInstStartCycle" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold"></select>
+        </div>
+        <div id="newInstPreviewBox" class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-emerald-900 space-y-1"></div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="btnCancelAddInst" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50">Cancel</button>
+          <button id="btnSaveAddInst" type="button" class="px-4 py-2 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white font-semibold">Add Instalment</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="calcOverrideModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 space-y-4">
       <div class="flex items-center gap-2.5">
@@ -1925,6 +1994,46 @@
       return { dateObj, label: `${dd} ${SHORT_MONTHS[targetM]} ${targetY}` };
     }
 
+    function cleanupCompletedItems() {
+      const removed = [];
+      state.tabbyPlans = (state.tabbyPlans || []).filter(p => {
+        if ((Number(p.total) || 0) > 0 && (Number(p.paid) || 0) >= (Number(p.total) || 0)) {
+          removed.push(p.name || 'Tabby/Tamara plan');
+          delete state.paidMap[p.id];
+          return false;
+        }
+        return true;
+      });
+      state.loans = (state.loans || []).filter(l => {
+        if ((Number(l.totalMonths) || 0) > 0 && (Number(l.paidMonths) || 0) >= (Number(l.totalMonths) || 0)) {
+          removed.push(l.name || 'Loan');
+          delete state.paidMap[l.id];
+          return false;
+        }
+        return true;
+      });
+      state.committees = (state.committees || []).filter(c => {
+        if (c.name && c.name.trim() && (Number(c.monthsLeft) || 0) <= 0) {
+          removed.push(c.name);
+          delete state.paidMap[c.id];
+          return false;
+        }
+        return true;
+      });
+      (state.creditCards || []).forEach(cc => {
+        if (!Array.isArray(cc.instalments)) return;
+        cc.instalments = cc.instalments.filter(inst => {
+          if ((Number(inst.totalMonths) || 0) > 0 && (Number(inst.paidMonths) || 0) >= (Number(inst.totalMonths) || 0)) {
+            removed.push(`${cc.name}: ${inst.name}`);
+            delete state.paidMap[inst.id];
+            return false;
+          }
+          return true;
+        });
+      });
+      return removed;
+    }
+
     function computeMetrics() {
       const baseFareen = Number(state.salaries.fareen) || 0;
       const baseHamza = Number(state.salaries.hamza) || 0;
@@ -2010,6 +2119,9 @@
           const totMos = Math.max(1, Number(inst.totalMonths) || 1);
           const paidMos = Math.max(0, Number(inst.paidMonths) || 0);
           const leftMos = Math.max(0, totMos - paidMos);
+          const startOffset = Math.max(0, Number(inst.startOffset) || 0);
+          const dueThisCycle = leftMos > 0 && startOffset === 0;
+          const nextDueRes = leftMos > 0 ? resolveCycleDueDate(state.cycleStart, c.dueDay || 1, startOffset) : { dateObj: null, label: 'Cleared' };
           let autoEmi = spend / totMos;
           if (ratePct > 0) {
             const mr = (ratePct / 100) / 12;
@@ -2017,20 +2129,22 @@
           }
           const emi = (inst.emi !== undefined && inst.emi !== null && inst.emi !== '') ? Number(inst.emi) : Number(autoEmi.toFixed(2));
           const rem = Number((emi * leftMos).toFixed(2));
-          return { ...inst, spendAmount: spend, interestRate: ratePct, totalMonths: totMos, paidMonths: paidMos, leftMos, autoEmi: Number(autoEmi.toFixed(2)), emi, rem };
+          return { ...inst, spendAmount: spend, interestRate: ratePct, totalMonths: totMos, paidMonths: paidMos, leftMos, startOffset, dueThisCycle, nextDueLabel: nextDueRes.label, autoEmi: Number(autoEmi.toFixed(2)), emi, rem };
         });
-        const instMonthlySum = insts.filter(i => i.leftMos > 0).reduce((acc, i) => acc + i.emi, 0);
+        const instMonthlySum = insts.filter(i => i.dueThisCycle).reduce((acc, i) => acc + i.emi, 0);
         const instBlocked = insts.filter(i => i.leftMos > 0).reduce((acc, i) => acc + (i.spendAmount * (i.leftMos / i.totalMonths)), 0);
-        const effectiveUsed = Number(((Number(c.used) || 0) + instBlocked).toFixed(2));
+        const regularUsedBill = Math.max(0, Number(c.used) || 0);
+        const effectiveUsed = Number((regularUsedBill + instBlocked).toFixed(2));
         const availableCredit = Math.max(0, Number(((Number(c.limit) || 0) - effectiveUsed).toFixed(2)));
         const effectiveMonthly = insts.length > 0 ? instMonthlySum : (Number(c.monthlyInstalment) || 0);
-        return { ...c, computedInstalments: insts, instBlocked: Number(instBlocked.toFixed(2)), effectiveUsed, availableCredit, effectiveMonthly };
+        return { ...c, computedInstalments: insts, regularUsedBill, instBlocked: Number(instBlocked.toFixed(2)), effectiveUsed, availableCredit, effectiveMonthly };
       });
       const cardsMonthlyTotal = cardsList.filter(c => c.name.trim()).reduce((s, c) => s + c.effectiveMonthly, 0);
+      const cardsUsedBillTotal = cardsList.filter(c => c.name.trim()).reduce((s, c) => s + c.regularUsedBill, 0);
       const cardsLimitTotal = cardsList.filter(c => c.name.trim()).reduce((s, c) => s + (Number(c.limit) || 0), 0);
       const cardsUsedTotal = cardsList.filter(c => c.name.trim()).reduce((s, c) => s + c.effectiveUsed, 0);
 
-      const totalOutflows = billsTotal + loansMonthlyTotal + cardsMonthlyTotal + tabbyMonthlyTotal + pkMonthlyTotal;
+      const totalOutflows = billsTotal + loansMonthlyTotal + cardsMonthlyTotal + cardsUsedBillTotal + tabbyMonthlyTotal + pkMonthlyTotal;
       const netRemaining = grandIncome - totalOutflows;
       const savingsRate = grandIncome > 0 ? (netRemaining / grandIncome) * 100 : 0;
 
@@ -2040,22 +2154,36 @@
         })),
         ...cardsList.flatMap(c => {
           if (!c.name.trim()) return [];
+          const items = [];
+          const billKey = 'ccbill_' + c.id;
+          const billAmt = c.regularUsedBill > 0 ? c.regularUsedBill : (state.paidMap[billKey] ? (Number(c.lastPaidUsed) || 0) : 0);
+          if (billAmt > 0) {
+            items.push({
+              key: billKey,
+              type: 'Card Bill (Used)',
+              name: `${c.name} — Statement Bill (Used)`,
+              due: String(c.dueDay || 1),
+              salary: c.salary,
+              amount: billAmt
+            });
+          }
           if (c.computedInstalments.length > 0) {
-            return c.computedInstalments
-              .filter(inst => inst.leftMos > 0 || state.paidMap[inst.id])
-              .map(inst => ({
-                key: inst.id,
-                type: 'Card Instalment',
-                name: `${c.name}: ${inst.name} (${inst.leftMos} mo left)`,
-                due: String(c.dueDay || 1),
-                salary: c.salary,
-                amount: inst.emi
-              }));
+            c.computedInstalments
+              .filter(inst => inst.dueThisCycle || state.paidMap[inst.id])
+              .forEach(inst => {
+                items.push({
+                  key: inst.id,
+                  type: 'Card Instalment',
+                  name: `${c.name}: ${inst.name} (${inst.leftMos} mo left)`,
+                  due: String(c.dueDay || 1),
+                  salary: c.salary,
+                  amount: inst.emi
+                });
+              });
+          } else if ((Number(c.monthlyInstalment) || 0) > 0 || state.paidMap[c.id]) {
+            items.push({ key: c.id, type: 'Credit Card', name: `${c.name} Instalment`, due: String(c.dueDay || 1), salary: c.salary, amount: Number(c.monthlyInstalment) || 0 });
           }
-          if ((Number(c.monthlyInstalment) || 0) > 0 || state.paidMap[c.id]) {
-            return [{ key: c.id, type: 'Credit Card', name: `${c.name} Instalment`, due: String(c.dueDay || 1), salary: c.salary, amount: Number(c.monthlyInstalment) || 0 }];
-          }
-          return [];
+          return items;
         }),
         ...state.bills.filter(b => b.name.trim()).map(b => ({
           key: b.id, type: 'Bill', name: b.name, due: b.due, salary: b.salary, amount: Number(b.amount) || 0
@@ -2080,19 +2208,36 @@
         const m2 = mNames[(startM + idx + 1) % 12];
         return `27 ${m1} – 27 ${m2} (C${idx + 1})`;
       });
+      const getCardsOutflowForCycle = (cNum) => {
+        let sum = cNum === 1 ? cardsUsedBillTotal : 0;
+        cardsList.filter(c => c.name.trim()).forEach(c => {
+          if (c.computedInstalments.length > 0) {
+            c.computedInstalments.forEach(inst => {
+              if (inst.leftMos > 0 && cNum > inst.startOffset && (cNum - inst.startOffset) <= inst.leftMos) {
+                sum += inst.emi;
+              }
+            });
+          } else {
+            sum += (Number(c.monthlyInstalment) || 0);
+          }
+        });
+        return sum;
+      };
+
       let cumSavings = 0;
       const projection = cycleLabels.map((label, idx) => {
         const cNum = idx + 1;
         const emi = tabbyActive.filter(p => p.name.trim() && p.left > 0 && cNum > p.effectivePrepaid && (cNum - p.effectivePrepaid) <= p.left).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
         const pk = commActive.filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum).reduce((s, c) => s + c.outflow, 0);
+        const cardOut = getCardsOutflowForCycle(cNum);
         let cycleIncome = baseTotal;
         if (salaryTestActive && Array.isArray(salaryTestScenarios) && salaryTestScenarios[idx]) {
           const sc = salaryTestScenarios[idx];
           cycleIncome = (Number(sc.hamzaBase) || 0) + (Number(sc.hamzaOt) || 0) + (Number(sc.fareenBase) || 0) + (Number(sc.fareenOt) || 0);
         }
-        const leftOver = cycleIncome - emi - pk - billsTotal - loansMonthlyTotal - cardsMonthlyTotal;
+        const leftOver = cycleIncome - emi - pk - billsTotal - loansMonthlyTotal - cardOut;
         cumSavings += leftOver;
-        return { label, baseTotal: cycleIncome, emi, pk, billsTotal, leftOver, cumSavings };
+        return { label, baseTotal: cycleIncome, emi, pk, billsTotal, cardOut, leftOver, cumSavings };
       });
 
       // Baseline (untested) 12-month projection for comparison
@@ -2106,7 +2251,8 @@
           return bLeft > 0 && cNum > bPre && (cNum - bPre) <= bLeft;
         }).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
         const pk = commActive.filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum).reduce((s, c) => s + c.outflow, 0);
-        const leftOver = baseTotal - emi - pk - billsTotal - loansMonthlyTotal - cardsMonthlyTotal;
+        const cardOut = getCardsOutflowForCycle(cNum);
+        const leftOver = baseTotal - emi - pk - billsTotal - loansMonthlyTotal - cardOut;
         baseCum += leftOver;
         return { label, leftOver, cumSavings: baseCum };
       });
@@ -2122,7 +2268,7 @@
         baseProjection, baseMonthlyEmi, baseTabbyRem,
         tabbyActive, tabbyMonthlyTotal, tabbyFareenMonthly, tabbyHamzaMonthly, tabbyRemTotal,
         commActive, pkMonthlyTotal, pkRemTotal,
-        billsTotal, loansActive, loansMonthlyTotal, loansRemTotal, buyOutLoan, cardsList, cardsMonthlyTotal, cardsLimitTotal, cardsUsedTotal, totalOutflows, netRemaining, savingsRate,
+        billsTotal, loansActive, loansMonthlyTotal, loansRemTotal, buyOutLoan, cardsList, cardsMonthlyTotal, cardsUsedBillTotal, cardsLimitTotal, cardsUsedTotal, totalOutflows, netRemaining, savingsRate,
         checklist, projection
       };
     }
@@ -2253,7 +2399,22 @@
           const isChecked = e.target.checked;
           state.paidMap[item.key] = isChecked;
 
-          // Auto-update Loan / Tabby & Tamara / PK Committee balances across all pages
+          // Credit Card Regular Statement Bill (Used): checking paid brings Used -> 0 (unchecking restores it)
+          if (item.key.startsWith('ccbill_')) {
+            const ccId = item.key.slice('ccbill_'.length);
+            const cc = (state.creditCards || []).find(x => x.id === ccId);
+            if (cc) {
+              if (isChecked) {
+                cc.lastPaidUsed = Number(cc.used) || 0;
+                cc.used = 0;
+              } else {
+                cc.used = Number(cc.lastPaidUsed) || 0;
+                delete cc.lastPaidUsed;
+              }
+            }
+          }
+
+          // Auto-update Loan / Tabby & Tamara / PK Committee / Card Instalment balances across all pages
           const loan = (state.loans || []).find(l => l.id === item.key);
           if (loan) {
             if (isChecked && loan.paidMonths < loan.totalMonths) loan.paidMonths += 1;
@@ -2277,7 +2438,9 @@
             }
           });
 
+          const removed = isChecked ? cleanupCompletedItems() : [];
           commit(`${isChecked ? 'Marked paid' : 'Marked unpaid'}: ${item.name}`);
+          if (removed.length) showToast(`All payments finished — removed: ${removed.join(', ')}`);
         });
         clContainer.appendChild(row);
       });
@@ -2439,8 +2602,9 @@
             orig.prepaidMos = orig.paid >= orig.total ? 0 : ((Number(orig.prepaidMos) || 0) + 1);
             delete state.paidMap[orig.id];
             const nextLbl = orig.paid >= orig.total ? 'Cleared' : resolveCycleDueDate(state.cycleStart, orig.due, orig.prepaidMos).label;
+            const remList = cleanupCompletedItems();
             commit(`Prepaid +1 mo on ${orig.name} (Next due: ${nextLbl})`);
-            showToast(`${orig.name}: next payment shifted to ${nextLbl} (+${fmt(orig.monthly)} left this month)`);
+            showToast(remList.length ? `Completed & removed: ${remList.join(', ')}` : `${orig.name}: next payment shifted to ${nextLbl} (+${fmt(orig.monthly)} left this month)`);
           }
         });
         const undoBtn = tr.querySelector('.undo-prepay-btn');
@@ -2487,8 +2651,9 @@
             orig.prepaidMos = orig.paid >= orig.total ? 0 : ((Number(orig.prepaidMos) || 0) + 1);
             delete state.paidMap[orig.id];
             const nextLbl = orig.paid >= orig.total ? 'Cleared' : resolveCycleDueDate(state.cycleStart, orig.due, orig.prepaidMos).label;
+            const remList = cleanupCompletedItems();
             commit(`Prepaid +1 mo on ${orig.name} (Next due: ${nextLbl})`);
-            showToast(`${orig.name}: next payment shifted to ${nextLbl} (+${fmt(orig.monthly)} left this month)`);
+            showToast(remList.length ? `Completed & removed: ${remList.join(', ')}` : `${orig.name}: next payment shifted to ${nextLbl} (+${fmt(orig.monthly)} left this month)`);
           }
         });
         const cardUndoBtn = card.querySelector('.undo-prepay-btn');
@@ -2609,6 +2774,46 @@
       renderSmartAdvisorAndSimulator(m);
       renderDueAlertsAndGoalAndDonut(m);
       renderBulkPayoffPlanner(m);
+      // Render separated Credit Card Bills (Used vs Instalments) inside Bills tab
+      const ccUsedList = document.getElementById('billsCcUsedList');
+      const ccInstList = document.getElementById('billsCcInstList');
+      const ccUsedSumEl = document.getElementById('billsCcUsedSum');
+      const ccInstSumEl = document.getElementById('billsCcInstSum');
+      const ccTotalBadge = document.getElementById('billsCcTotalBadge');
+      if (ccUsedList && ccInstList) {
+        const usedCards = (m.cardsList || []).filter(c => c.name.trim() && c.regularUsedBill > 0);
+        const activeInsts = (m.cardsList || []).flatMap(c =>
+          (c.computedInstalments || []).filter(i => i.leftMos > 0).map(i => ({ card: c, inst: i }))
+        );
+        if (ccUsedSumEl) ccUsedSumEl.textContent = fmt(m.cardsUsedBillTotal || 0);
+        if (ccInstSumEl) ccInstSumEl.textContent = fmt(m.cardsMonthlyTotal || 0);
+        if (ccTotalBadge) ccTotalBadge.textContent = `This Cycle: ${fmt((m.cardsUsedBillTotal || 0) + (m.cardsMonthlyTotal || 0))}`;
+
+        ccUsedList.innerHTML = usedCards.length
+          ? usedCards.map(c => `
+              <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-semibold text-slate-900 truncate">${escapeHtml(c.name)} (Statement Used)</p>
+                  <p class="text-[11px] text-slate-500">Due: <strong>${escapeHtml(resolveCycleDueDate(state.cycleStart, c.dueDay || 1).label)}</strong> · ${escapeHtml(c.salary)}</p>
+                </div>
+                <span class="font-bold text-amber-700 shrink-0">${fmt(c.regularUsedBill)}</span>
+              </div>
+            `).join('')
+          : '<p class="px-3.5 py-3 text-slate-400">No regular card statement bill due.</p>';
+
+        ccInstList.innerHTML = activeInsts.length
+          ? activeInsts.map(({ card, inst }) => `
+              <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-semibold text-slate-900 truncate">${escapeHtml(card.name)}: ${escapeHtml(inst.name)}</p>
+                  <p class="text-[11px] text-slate-500">${inst.startOffset > 0 ? `<span class="text-indigo-700 font-semibold">Starts ${escapeHtml(inst.nextDueLabel)}</span>` : `Due: <strong>${escapeHtml(inst.nextDueLabel)}</strong>`} · ${inst.leftMos}m left · ${escapeHtml(card.salary)}</p>
+                </div>
+                <span class="font-bold text-indigo-700 shrink-0">${fmt(inst.emi)}/mo</span>
+              </div>
+            `).join('')
+          : '<p class="px-3.5 py-3 text-slate-400">No active credit card instalments.</p>';
+      }
+
       renderSalaryFlowAndAecb(m);
       renderSalaryTestSimulator(m);
       renderHeroStage(m);
@@ -3055,6 +3260,7 @@
         lumpSumTestAmount = 0;
         budgetInput.value = '';
         document.getElementById('summaryLumpInput').value = '';
+        cleanupCompletedItems();
         commit(`Applied ${fmt(plan.totalSpent)} lump sum: cleared ${plan.clearedOrders.length} orders & prepaid ${plan.totalPrepaidMonths} mo`);
         showToast(`Cleared ${plan.clearedOrders.length} orders & prepaid ${plan.totalPrepaidMonths} months!`);
       });
@@ -3094,7 +3300,7 @@
 
     function computeSalaryTestCycleMetrics(m) {
       const scenarios = ensureSalaryTestScenarios(m);
-      const fixedMonthly = m.billsTotal + m.loansMonthlyTotal + m.cardsMonthlyTotal;
+      const baseFixedNoCards = m.billsTotal + m.loansMonthlyTotal;
       let runningCum = 0;
       let runningNormalCum = 0;
       const cycleTitles = ['Cycle 1 (This Month)', 'Cycle 2 (Next Month)', 'Cycle 3 (+2 Months)', 'Cycle 4 (+3 Months)'];
@@ -3116,6 +3322,8 @@
         const pkOut = m.commActive
           .filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum)
           .reduce((s, c) => s + c.outflow, 0);
+        const cardOut = m.projection[idx]?.cardOut ?? ((idx === 0 ? (m.cardsUsedBillTotal || 0) : 0) + (m.cardsMonthlyTotal || 0));
+        const fixedMonthly = baseFixedNoCards + cardOut;
         const totalExp = fixedMonthly + tabbyEmi + pkOut;
         const netLeft = testIncome - totalExp;
         const normalNet = normalIncome - totalExp;
@@ -3685,6 +3893,83 @@
     // Calculated Field Override Confirmation Modal
     let pendingCalcApprove = null;
     let pendingCalcReset = null;
+    // Add Credit Card Instalment Modal (asks which cycle/month it starts!)
+    const addCardInstModal = document.getElementById('addCardInstModal');
+    let pendingInstCard = null;
+    function updateNewInstPreview() {
+      if (!pendingInstCard) return;
+      const spend = Math.max(0, Number(document.getElementById('newInstSpend').value) || 0);
+      const rate = Math.max(0, Number(document.getElementById('newInstRate').value) || 0);
+      const mos = Math.max(1, parseInt(document.getElementById('newInstMonths').value, 10) || 1);
+      const offset = Math.max(0, parseInt(document.getElementById('newInstStartCycle').value, 10) || 0);
+      let emi = spend / mos;
+      if (rate > 0) {
+        const mr = (rate / 100) / 12;
+        emi = spend * mr / (1 - Math.pow(1 + mr, -mos));
+      }
+      const firstDue = resolveCycleDueDate(state.cycleStart, pendingInstCard.dueDay || 1, offset).label;
+      document.getElementById('newInstPreviewBox').innerHTML = `
+        <div class="flex items-center justify-between"><span>Monthly EMI:</span><strong>${fmt(emi)} / mo (${mos} mos)</strong></div>
+        <div class="flex items-center justify-between"><span>First Payment Due:</span><strong>${escapeHtml(firstDue)}</strong></div>
+        <p class="text-[11px] text-emerald-800 pt-1">Adds <strong>${fmt(spend)}</strong> into <strong>${escapeHtml(pendingInstCard.name)} Used</strong> and ${offset === 0 ? 'immediately adds a checklist item for this cycle.' : 'schedules the checklist item for that starting cycle.'}</p>
+      `;
+    }
+    function openAddCardInstModal(origCard, m) {
+      pendingInstCard = origCard;
+      document.getElementById('addCardInstCardLabel').textContent = `${origCard.name} · Due Day ${origCard.dueDay || 1}`;
+      document.getElementById('newInstName').value = `Instalment #${(origCard.instalments || []).length + 1}`;
+      document.getElementById('newInstSpend').value = '1200';
+      document.getElementById('newInstRate').value = '0';
+      document.getElementById('newInstMonths').value = '6';
+      const sel = document.getElementById('newInstStartCycle');
+      const labels = [0, 1, 2, 3].map(idx => {
+        const cycLbl = m.projection[idx]?.label || `Cycle ${idx + 1}`;
+        const tag = idx === 0 ? 'This Cycle' : idx === 1 ? 'Next Cycle' : `In ${idx} Cycles`;
+        return `<option value="${idx}">${tag} (${escapeHtml(cycLbl)})</option>`;
+      }).join('');
+      sel.innerHTML = labels;
+      sel.value = '0';
+      updateNewInstPreview();
+      addCardInstModal.classList.remove('hidden');
+    }
+    ['newInstSpend', 'newInstRate', 'newInstMonths', 'newInstStartCycle'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', updateNewInstPreview);
+      document.getElementById(id)?.addEventListener('change', updateNewInstPreview);
+    });
+    const closeAddInstModal = () => { addCardInstModal.classList.add('hidden'); pendingInstCard = null; };
+    document.getElementById('btnCloseAddInst')?.addEventListener('click', closeAddInstModal);
+    document.getElementById('btnCancelAddInst')?.addEventListener('click', closeAddInstModal);
+    addCardInstModal?.addEventListener('click', e => { if (e.target === addCardInstModal) closeAddInstModal(); });
+    document.getElementById('btnSaveAddInst')?.addEventListener('click', () => {
+      if (!pendingInstCard) return;
+      const name = (document.getElementById('newInstName').value || '').trim() || `Instalment #${(pendingInstCard.instalments || []).length + 1}`;
+      const spendAmount = Math.max(0, Number(document.getElementById('newInstSpend').value) || 0);
+      const interestRate = Math.max(0, Number(document.getElementById('newInstRate').value) || 0);
+      const totalMonths = Math.max(1, parseInt(document.getElementById('newInstMonths').value, 10) || 1);
+      const startOffset = Math.max(0, parseInt(document.getElementById('newInstStartCycle').value, 10) || 0);
+      let emi = spendAmount / totalMonths;
+      if (interestRate > 0) {
+        const mr = (interestRate / 100) / 12;
+        emi = spendAmount * mr / (1 - Math.pow(1 + mr, -totalMonths));
+      }
+      if (!Array.isArray(pendingInstCard.instalments)) pendingInstCard.instalments = [];
+      pendingInstCard.instalments.push({
+        id: 'ci_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        name,
+        spendAmount,
+        interestRate,
+        totalMonths,
+        paidMonths: 0,
+        startOffset,
+        emi: Number(emi.toFixed(2))
+      });
+      const cardName = pendingInstCard.name;
+      const firstDue = resolveCycleDueDate(state.cycleStart, pendingInstCard.dueDay || 1, startOffset).label;
+      closeAddInstModal();
+      commit(`Added ${name} instalment to ${cardName} (Starts ${firstDue})`);
+      showToast(`Added ${name} to ${cardName} (First payment: ${firstDue})`);
+    });
+
     const calcOverrideModal = document.getElementById('calcOverrideModal');
 
     function requestCalcOverride(fieldLabel, autoVal, newVal, hasExistingOverride, onApprove, onReset) {
@@ -3765,6 +4050,15 @@
           p.prepaidMos = Math.max(0, Number(p.prepaidMos) - 1);
         }
       });
+      // Decrement future-starting card instalment offsets so they activate on their chosen starting month
+      (state.creditCards || []).forEach(cc => {
+        delete cc.lastPaidUsed;
+        (cc.instalments || []).forEach(inst => {
+          if ((Number(inst.startOffset) || 0) > 0) {
+            inst.startOffset = Math.max(0, Number(inst.startOffset) - 1);
+          }
+        });
+      });
       // Checked items already incremented paid / decremented monthsLeft when ticked.
       // Unchecked items are intentionally skipped and keep their exact remaining months for next cycle.
       state.paidMap = {};
@@ -3810,7 +4104,7 @@
       const catPk = document.getElementById('catTilePk');
       if (catPk) catPk.textContent = fmt(m.pkMonthlyTotal);
       const catLoan = document.getElementById('catTileLoan');
-      if (catLoan) catLoan.textContent = fmt((m.loansMonthlyTotal || 0) + (m.cardsMonthlyTotal || 0));
+      if (catLoan) catLoan.textContent = fmt((m.loansMonthlyTotal || 0) + (m.cardsMonthlyTotal || 0) + (m.cardsUsedBillTotal || 0));
 
       // Update Hero Figure & Trend Pill based on heroMode
       const figEl = document.getElementById('heroMainFigure');
@@ -4151,29 +4445,24 @@
           if (!origCard.instalments) origCard.instalments = [];
           const avail = c.availableCredit;
 
-          const addInstalmentToCard = () => {
-            origCard.instalments.push({
-              id: 'ci_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-              name: `Instalment #${origCard.instalments.length + 1}`,
-              spendAmount: 3000,
-              interestRate: 0,
-              totalMonths: 12,
-              paidMonths: 0,
-              emi: 250
-            });
-            commit(`Added instalment to ${origCard.name}`);
-          };
+          const addInstalmentToCard = () => openAddCardInstModal(origCard, m);
 
-          // Desktop Main Card Row
+          // Desktop Main Card Row (USED shows Total Used = Regular Bill + Remaining Instalments)
           const tr = document.createElement('tr');
           tr.className = 'bg-white';
           tr.innerHTML = `
             <td class="px-3 py-2.5"><input type="text" value="${escapeHtml(c.name)}" class="cname w-36 px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
             <td class="px-3 py-2.5 text-right"><input type="number" value="${c.limit}" class="climit w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50" /></td>
-            <td class="px-3 py-2.5 text-right"><input type="number" value="${c.used}" class="cused w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
+            <td class="px-3 py-2.5 text-right">
+              <input type="number" step="0.01" value="${c.effectiveUsed}" title="Total Used (Statement Bill + Instalments)" class="cused w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" />
+              <span class="block text-[10px] text-slate-500 mt-0.5">${c.instBlocked > 0 ? `Bill ${fmtNum(c.regularUsedBill)} + Inst ${fmtNum(c.instBlocked)}` : (c.regularUsedBill > 0 ? `Due on bill: ${fmtNum(c.regularUsedBill)}` : 'Clear')}</span>
+            </td>
             <td class="px-3 py-2.5 text-right font-semibold text-emerald-600">${fmtNum(avail)}</td>
             <td class="px-3 py-2.5 text-right font-bold text-indigo-700">${fmtNum(c.effectiveMonthly)}</td>
-            <td class="px-3 py-2.5"><input type="number" value="${c.dueDay}" class="cdue w-14 px-2 py-1 rounded border border-slate-200" /></td>
+            <td class="px-3 py-2.5">
+              <input type="number" value="${c.dueDay}" class="cdue w-14 px-2 py-1 rounded border border-slate-200" />
+              <span class="block text-[10px] text-emerald-700 font-medium mt-0.5">${escapeHtml(resolveCycleDueDate(state.cycleStart, c.dueDay || 1).label)}</span>
+            </td>
             <td class="px-3 py-2.5"><select class="csal px-1.5 py-1 rounded border border-slate-200 bg-white"><option value="1st (Hamza)" ${c.salary === '1st (Hamza)' ? 'selected' : ''}>1st (Hamza)</option><option value="27th (Fareen)" ${c.salary === '27th (Fareen)' ? 'selected' : ''}>27th (Fareen)</option></select></td>
             <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
               <button type="button" class="caddinst px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold text-[11px]">+ Instalment</button>
@@ -4182,7 +4471,12 @@
           `;
           tr.querySelector('.cname').addEventListener('change', e => { origCard.name = e.target.value; commit('Updated card name'); });
           tr.querySelector('.climit').addEventListener('change', e => { origCard.limit = Number(e.target.value) || 0; commit(`Updated ${origCard.name} limit`); });
-          tr.querySelector('.cused').addEventListener('change', e => { origCard.used = Number(e.target.value) || 0; commit(`Updated ${origCard.name} used balance`); });
+          tr.querySelector('.cused').addEventListener('change', e => {
+            const newTot = Math.max(0, Number(e.target.value) || 0);
+            origCard.used = Math.max(0, Number((newTot - c.instBlocked).toFixed(2)));
+            delete state.paidMap['ccbill_' + origCard.id];
+            commit(`Updated ${origCard.name} used balance (Bill: AED ${origCard.used.toFixed(2)})`);
+          });
           tr.querySelector('.cdue').addEventListener('change', e => { origCard.dueDay = Number(e.target.value) || 1; commit(`Updated ${origCard.name} due day`); });
           tr.querySelector('.csal').addEventListener('change', e => { origCard.salary = e.target.value; commit(`Updated ${origCard.name} salary`); });
           tr.querySelector('.caddinst').addEventListener('click', addInstalmentToCard);
@@ -4194,7 +4488,7 @@
             const subHdr = document.createElement('tr');
             subHdr.className = 'bg-indigo-50/40 text-[10px] uppercase tracking-wider text-indigo-700 font-semibold';
             subHdr.innerHTML = `
-              <td class="pl-7 pr-2 py-1.5">↳ Instalment Item</td>
+              <td class="pl-7 pr-2 py-1.5">↳ Instalment Item &amp; Next Due</td>
               <td class="px-2 py-1.5 text-right">Spend on Inst. (AED)</td>
               <td class="px-2 py-1.5 text-right">Interest %</td>
               <td class="px-2 py-1.5 text-right">EMI / Mo (AED)</td>
@@ -4210,7 +4504,10 @@
               const subTr = document.createElement('tr');
               subTr.className = 'bg-slate-50/70 text-[11px]';
               subTr.innerHTML = `
-                <td class="pl-7 pr-2 py-1.5"><input type="text" value="${escapeHtml(inst.name)}" class="iname w-36 px-2 py-1 rounded border border-slate-200 bg-white font-medium" /></td>
+                <td class="pl-7 pr-2 py-1.5">
+                  <input type="text" value="${escapeHtml(inst.name)}" class="iname w-36 px-2 py-1 rounded border border-slate-200 bg-white font-medium" />
+                  <span class="block text-[10px] ${inst.startOffset > 0 ? 'text-indigo-700 font-bold' : 'text-emerald-700 font-medium'} mt-0.5">${inst.startOffset > 0 ? `Starts: ${escapeHtml(inst.nextDueLabel)}` : `Next Due: ${escapeHtml(inst.nextDueLabel)}`}</span>
+                </td>
                 <td class="px-2 py-1.5 text-right"><input type="number" step="0.01" value="${inst.spendAmount}" class="ispend w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
                 <td class="px-2 py-1.5 text-right"><input type="number" step="0.01" value="${inst.interestRate}" class="irate w-16 text-right px-2 py-1 rounded border border-slate-200 bg-white" /></td>
                 <td class="px-2 py-1.5 text-right"><input type="number" step="0.01" value="${inst.emi}" class="iemi w-20 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-bold text-indigo-700" /></td>
@@ -4240,9 +4537,21 @@
               subTr.querySelector('.ispend').addEventListener('change', e => { origInst.spendAmount = Number(e.target.value) || 0; recalcAutoEmi(); commit(`Updated spend on ${origInst.name}`); });
               subTr.querySelector('.irate').addEventListener('change', e => { origInst.interestRate = Number(e.target.value) || 0; recalcAutoEmi(); commit(`Updated interest on ${origInst.name}`); });
               subTr.querySelector('.iemi').addEventListener('change', e => { origInst.emi = Number(e.target.value) || 0; commit(`Updated EMI on ${origInst.name}`); });
-              subTr.querySelector('.ipaid').addEventListener('change', e => { origInst.paidMonths = Number(e.target.value) || 0; commit(`Updated paid months on ${origInst.name}`); });
+              subTr.querySelector('.ipaid').addEventListener('change', e => {
+                origInst.paidMonths = Number(e.target.value) || 0;
+                const rem = cleanupCompletedItems();
+                commit(`Updated paid months on ${origInst.name}`);
+                if (rem.length) showToast(`Completed & removed: ${rem.join(', ')}`);
+              });
               subTr.querySelector('.itot').addEventListener('change', e => { origInst.totalMonths = Math.max(1, Number(e.target.value) || 1); recalcAutoEmi(); commit(`Updated total months on ${origInst.name}`); });
-              subTr.querySelector('.iplus').addEventListener('click', () => { if (origInst.paidMonths < origInst.totalMonths) { origInst.paidMonths += 1; commit(`+1 month paid on ${origInst.name}`); } });
+              subTr.querySelector('.iplus').addEventListener('click', () => {
+                if (origInst.paidMonths < origInst.totalMonths) {
+                  origInst.paidMonths += 1;
+                  const rem = cleanupCompletedItems();
+                  commit(`+1 month paid on ${origInst.name}`);
+                  if (rem.length) showToast(`Completed & removed: ${rem.join(', ')}`);
+                }
+              });
               subTr.querySelector('.idel').addEventListener('click', () => { origCard.instalments = origCard.instalments.filter(i => i.id !== origInst.id); commit(`Deleted instalment ${origInst.name}`); });
               cardsBody.appendChild(subTr);
             });
@@ -4258,18 +4567,24 @@
             </div>
             <div class="grid grid-cols-3 gap-2 text-[11px]">
               <div><span class="text-slate-400 block">Limit</span><input type="number" value="${c.limit}" class="climit w-full px-1.5 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></div>
-              <div><span class="text-slate-400 block">Used</span><input type="number" value="${c.used}" class="cused w-full px-1.5 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></div>
+              <div><span class="text-slate-400 block">Total Used</span><input type="number" step="0.01" value="${c.effectiveUsed}" class="cused w-full px-1.5 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></div>
               <div><span class="text-slate-400 block">Available</span><strong class="block py-1 text-emerald-600">${fmtNum(avail)}</strong></div>
             </div>
+            ${c.instBlocked > 0 || c.regularUsedBill > 0 ? `<p class="text-[10px] text-slate-500">Statement Bill: <strong>${fmt(c.regularUsedBill)}</strong> · Instalments Used: <strong>${fmt(c.instBlocked)}</strong> · Due: <strong>${escapeHtml(resolveCycleDueDate(state.cycleStart, c.dueDay || 1).label)}</strong></p>` : ''}
             <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100">
-              <span class="text-slate-500">Total Monthly EMI: <strong class="text-indigo-700">${fmt(c.effectiveMonthly)}</strong></span>
+              <span class="text-slate-500">This Cycle EMI: <strong class="text-indigo-700">${fmt(c.effectiveMonthly)}</strong></span>
               <button type="button" class="caddinst px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold">+ Add Instalment</button>
             </div>
             <div class="mob-inst-list space-y-2"></div>
           `;
           card.querySelector('.cname').addEventListener('change', e => { origCard.name = e.target.value; commit('Updated card name'); });
           card.querySelector('.climit').addEventListener('change', e => { origCard.limit = Number(e.target.value) || 0; commit(`Updated ${origCard.name} limit`); });
-          card.querySelector('.cused').addEventListener('change', e => { origCard.used = Number(e.target.value) || 0; commit(`Updated ${origCard.name} used`); });
+          card.querySelector('.cused').addEventListener('change', e => {
+            const newTot = Math.max(0, Number(e.target.value) || 0);
+            origCard.used = Math.max(0, Number((newTot - c.instBlocked).toFixed(2)));
+            delete state.paidMap['ccbill_' + origCard.id];
+            commit(`Updated ${origCard.name} used balance (Bill: AED ${origCard.used.toFixed(2)})`);
+          });
           card.querySelector('.caddinst').addEventListener('click', addInstalmentToCard);
           card.querySelector('.cdel').addEventListener('click', () => { state.creditCards = state.creditCards.filter(x => x.id !== origCard.id); commit(`Deleted ${origCard.name}`); });
 
@@ -4280,8 +4595,11 @@
             subCard.className = 'rounded-lg border border-indigo-100 bg-slate-50 p-2.5 space-y-2 text-[11px]';
             subCard.innerHTML = `
               <div class="flex items-center justify-between gap-2">
-                <input type="text" value="${escapeHtml(inst.name)}" class="iname flex-1 px-2 py-1 rounded border border-slate-200 bg-white font-semibold" />
-                <button type="button" class="idel text-rose-500 font-medium">Del</button>
+                <div class="flex-1 min-w-0">
+                  <input type="text" value="${escapeHtml(inst.name)}" class="iname w-full px-2 py-1 rounded border border-slate-200 bg-white font-semibold" />
+                  <span class="block text-[10px] ${inst.startOffset > 0 ? 'text-indigo-700 font-bold' : 'text-emerald-700 font-medium'} mt-0.5">${inst.startOffset > 0 ? `Starts: ${escapeHtml(inst.nextDueLabel)}` : `Next Due: ${escapeHtml(inst.nextDueLabel)}`}</span>
+                </div>
+                <button type="button" class="idel text-rose-500 font-medium shrink-0">Del</button>
               </div>
               <div class="grid grid-cols-3 gap-1.5">
                 <div><span class="text-slate-400 block">Spend</span><input type="number" step="0.01" value="${inst.spendAmount}" class="ispend w-full px-1.5 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></div>
@@ -4308,9 +4626,21 @@
             subCard.querySelector('.ispend').addEventListener('change', e => { origInst.spendAmount = Number(e.target.value) || 0; recalcMobEmi(); commit(`Updated spend on ${origInst.name}`); });
             subCard.querySelector('.irate').addEventListener('change', e => { origInst.interestRate = Number(e.target.value) || 0; recalcMobEmi(); commit(`Updated interest on ${origInst.name}`); });
             subCard.querySelector('.iemi').addEventListener('change', e => { origInst.emi = Number(e.target.value) || 0; commit(`Updated EMI on ${origInst.name}`); });
-            subCard.querySelector('.ipaid').addEventListener('change', e => { origInst.paidMonths = Number(e.target.value) || 0; commit(`Updated paid months on ${origInst.name}`); });
+            subCard.querySelector('.ipaid').addEventListener('change', e => {
+              origInst.paidMonths = Number(e.target.value) || 0;
+              const rem = cleanupCompletedItems();
+              commit(`Updated paid months on ${origInst.name}`);
+              if (rem.length) showToast(`Completed & removed: ${rem.join(', ')}`);
+            });
             subCard.querySelector('.itot').addEventListener('change', e => { origInst.totalMonths = Math.max(1, Number(e.target.value) || 1); recalcMobEmi(); commit(`Updated total months on ${origInst.name}`); });
-            subCard.querySelector('.iplus').addEventListener('click', () => { if (origInst.paidMonths < origInst.totalMonths) { origInst.paidMonths += 1; commit(`+1 month paid on ${origInst.name}`); } });
+            subCard.querySelector('.iplus').addEventListener('click', () => {
+              if (origInst.paidMonths < origInst.totalMonths) {
+                origInst.paidMonths += 1;
+                const rem = cleanupCompletedItems();
+                commit(`+1 month paid on ${origInst.name}`);
+                if (rem.length) showToast(`Completed & removed: ${rem.join(', ')}`);
+              }
+            });
             subCard.querySelector('.idel').addEventListener('click', () => { origCard.instalments = origCard.instalments.filter(i => i.id !== origInst.id); commit(`Deleted instalment ${origInst.name}`); });
             mobInstList.appendChild(subCard);
           });
