@@ -773,55 +773,103 @@
 
     <!-- TAB 1: SALARY & EXTRA INCOME -->
     <section id="tab-income" class="tab-panel hidden space-y-4 sm:space-y-6">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-xs sm:text-sm font-semibold text-slate-900">A. Regular Monthly Salaries</h2>
-            <p class="text-[11px] text-slate-500">27th (Fareen) → 1st (Hamza)</p>
-          </div>
-          <span id="baseSalaryTotalBadge" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">Base: AED 18,200</span>
+      <!-- Salary Sub-Tabs: Real vs Test Future Cycles -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl border border-slate-200 p-2 shadow-xs">
+        <div class="flex items-center gap-1.5 w-full sm:w-auto">
+          <button id="btnSalarySubReal" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-semibold transition bg-neutral-950 text-white shadow-xs">
+            Regular &amp; Extra Income
+          </button>
+          <button id="btnSalarySubTest" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5">
+            <span>Test Future Cycles (3 Mo)</span>
+            <span id="salaryTestActiveDot" class="hidden w-2 h-2 rounded-full bg-emerald-500"></span>
+          </button>
         </div>
-        <div id="baseSalaryDesktop" class="overflow-x-auto">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
-              <tr>
-                <th class="px-4 py-2.5">Who</th>
-                <th class="px-4 py-2.5">Description</th>
-                <th class="px-4 py-2.5">Payday</th>
-                <th class="px-4 py-2.5 text-right">Amount (AED)</th>
-                <th class="px-4 py-2.5 text-right">Share %</th>
-              </tr>
-            </thead>
-            <tbody id="baseSalaryBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-        <div id="baseSalaryMobile" class="hidden p-3 space-y-3"></div>
+        <span class="text-[11px] text-slate-500 px-2 hidden sm:inline">Test salary dips or overtime boosts for Hamza &amp; Fareen without changing saved data</span>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-xs sm:text-sm font-semibold text-slate-900">B. Overtime &amp; Extra Income</h2>
-            <p class="text-[11px] text-slate-500">Updates Summary automatically</p>
+      <!-- SUB-PANEL 1: REAL SALARIES & EXTRA INCOME -->
+      <div id="salaryRealPanel" class="space-y-4 sm:space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xs sm:text-sm font-semibold text-slate-900">A. Regular Monthly Salaries</h2>
+              <p class="text-[11px] text-slate-500">27th (Fareen) → 1st (Hamza)</p>
+            </div>
+            <span id="baseSalaryTotalBadge" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">Base: AED 16,100</span>
           </div>
-          <button id="btnAddExtraIncome" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white rounded-full shadow-sm text-xs font-medium">+ Add Extra</button>
+          <div id="baseSalaryDesktop" class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5">Who</th>
+                  <th class="px-4 py-2.5">Description</th>
+                  <th class="px-4 py-2.5">Payday</th>
+                  <th class="px-4 py-2.5 text-right">Amount (AED)</th>
+                  <th class="px-4 py-2.5 text-right">Share %</th>
+                </tr>
+              </thead>
+              <tbody id="baseSalaryBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="baseSalaryMobile" class="hidden p-3 space-y-3"></div>
         </div>
-        <div id="extraIncomeDesktop" class="overflow-x-auto">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
-              <tr>
-                <th class="px-4 py-2.5">Who</th>
-                <th class="px-4 py-2.5">Source</th>
-                <th class="px-4 py-2.5">When</th>
-                <th class="px-4 py-2.5">Type</th>
-                <th class="px-4 py-2.5 text-right">Amount (AED)</th>
-                <th class="px-4 py-2.5 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody id="extraIncomeBody" class="divide-y divide-slate-100"></tbody>
-          </table>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xs sm:text-sm font-semibold text-slate-900">B. Overtime &amp; Extra Income</h2>
+              <p class="text-[11px] text-slate-500">Updates Summary automatically</p>
+            </div>
+            <button id="btnAddExtraIncome" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white rounded-full shadow-sm text-xs font-medium">+ Add Extra</button>
+          </div>
+          <div id="extraIncomeDesktop" class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5">Who</th>
+                  <th class="px-4 py-2.5">Source</th>
+                  <th class="px-4 py-2.5">When</th>
+                  <th class="px-4 py-2.5">Type</th>
+                  <th class="px-4 py-2.5 text-right">Amount (AED)</th>
+                  <th class="px-4 py-2.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="extraIncomeBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="extraIncomeMobile" class="hidden p-3 space-y-3"></div>
         </div>
-        <div id="extraIncomeMobile" class="hidden p-3 space-y-3"></div>
+      </div>
+
+      <!-- SUB-PANEL 2: TEST FUTURE CYCLES (SALARY & OVERTIME SIMULATOR) -->
+      <div id="salaryTestPanel" class="hidden space-y-4 sm:space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-4 sm:px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xs sm:text-sm font-bold text-slate-900">Salary &amp; Overtime Future Cycle Test (This Month + Next 2 Cycles)</h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">Simulate lower salary this month + higher overtime next month for both Hamza &amp; Fareen against your real upcoming expenses. Real saved data stays untouched.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnToggleSalaryPreview" type="button" class="px-3.5 py-2 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-semibold transition shadow-xs">
+                Preview in 12M Chart
+              </button>
+              <button id="btnResetSalaryTest" type="button" class="px-3 py-2 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                Reset to Normal
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-4">
+            <!-- 3-Month Summary KPIs -->
+            <div id="salaryTestSummaryStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3"></div>
+
+            <!-- Verdict / Carryover Callout -->
+            <div id="salaryTestVerdict" class="rounded-xl border p-3 text-xs"></div>
+
+            <!-- 3 Interactive Cycle Cards (C1, C2, C3) -->
+            <div id="salaryTestCardsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1689,6 +1737,9 @@
     let lumpSumTestIds = new Set();
     let lumpSumTestExtraPaid = new Map();
     let lumpSumTestAmount = 0;
+    let salarySubTab = 'real';
+    let salaryTestActive = false;
+    let salaryTestScenarios = null;
     let projectionChart = null;
     let categoryDonutChart = null;
     let heroAreaChart = null;
@@ -2020,9 +2071,14 @@
         const cNum = idx + 1;
         const emi = tabbyActive.filter(p => p.name.trim() && p.left > 0 && cNum > p.effectivePrepaid && (cNum - p.effectivePrepaid) <= p.left).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
         const pk = commActive.filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum).reduce((s, c) => s + c.outflow, 0);
-        const leftOver = baseTotal - emi - pk - billsTotal - loansMonthlyTotal - cardsMonthlyTotal;
+        let cycleIncome = baseTotal;
+        if (salaryTestActive && Array.isArray(salaryTestScenarios) && salaryTestScenarios[idx]) {
+          const sc = salaryTestScenarios[idx];
+          cycleIncome = (Number(sc.hamzaBase) || 0) + (Number(sc.hamzaOt) || 0) + (Number(sc.fareenBase) || 0) + (Number(sc.fareenOt) || 0);
+        }
+        const leftOver = cycleIncome - emi - pk - billsTotal - loansMonthlyTotal - cardsMonthlyTotal;
         cumSavings += leftOver;
-        return { label, baseTotal, emi, pk, billsTotal, leftOver, cumSavings };
+        return { label, baseTotal: cycleIncome, emi, pk, billsTotal, leftOver, cumSavings };
       });
 
       // Baseline (untested) 12-month projection for comparison
@@ -2540,6 +2596,7 @@
       renderDueAlertsAndGoalAndDonut(m);
       renderBulkPayoffPlanner(m);
       renderSalaryFlowAndAecb(m);
+      renderSalaryTestSimulator(m);
       renderHeroStage(m);
 
       // Activity List
@@ -2979,6 +3036,265 @@
         showToast(`Cleared ${plan.clearedOrders.length} orders & prepaid ${plan.totalPrepaidMonths} months!`);
       });
     }
+
+    function ensureSalaryTestScenarios(m) {
+      if (!Array.isArray(salaryTestScenarios) || salaryTestScenarios.length !== 3) {
+        salaryTestScenarios = [0, 1, 2].map(idx => ({
+          hamzaBase: m.baseHamza,
+          hamzaOt: idx === 0 ? m.extraHamza : 0,
+          fareenBase: m.baseFareen,
+          fareenOt: idx === 0 ? m.extraFareen : 0
+        }));
+      }
+      return salaryTestScenarios;
+    }
+
+    function setSalarySubTab(tab) {
+      salarySubTab = tab;
+      const realPanel = document.getElementById('salaryRealPanel');
+      const testPanel = document.getElementById('salaryTestPanel');
+      const btnReal = document.getElementById('btnSalarySubReal');
+      const btnTest = document.getElementById('btnSalarySubTest');
+      if (!realPanel || !testPanel || !btnReal || !btnTest) return;
+      if (tab === 'test') {
+        realPanel.classList.add('hidden');
+        testPanel.classList.remove('hidden');
+        btnTest.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-semibold transition bg-neutral-950 text-white shadow-xs flex items-center justify-center gap-1.5';
+        btnReal.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100';
+      } else {
+        testPanel.classList.add('hidden');
+        realPanel.classList.remove('hidden');
+        btnReal.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-semibold transition bg-neutral-950 text-white shadow-xs';
+        btnTest.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5';
+      }
+    }
+
+    function computeSalaryTestCycleMetrics(m) {
+      const scenarios = ensureSalaryTestScenarios(m);
+      const fixedMonthly = m.billsTotal + m.loansMonthlyTotal + m.cardsMonthlyTotal;
+      let runningCum = 0;
+      let runningNormalCum = 0;
+      const cycleTitles = ['Cycle 1 (This Month)', 'Cycle 2 (Next Month)', 'Cycle 3 (2 Months Ahead)'];
+
+      return scenarios.map((sc, idx) => {
+        const cNum = idx + 1;
+        const label = m.projection[idx]?.label || `Cycle ${cNum}`;
+        const hBase = Math.max(0, Number(sc.hamzaBase) || 0);
+        const hOt = Math.max(0, Number(sc.hamzaOt) || 0);
+        const fBase = Math.max(0, Number(sc.fareenBase) || 0);
+        const fOt = Math.max(0, Number(sc.fareenOt) || 0);
+        const testIncome = hBase + hOt + fBase + fOt;
+        const normalIncome = idx === 0 ? m.grandIncome : m.baseTotal;
+        const incomeDelta = testIncome - normalIncome;
+
+        const tabbyEmi = m.tabbyActive
+          .filter(p => p.name.trim() && p.left > 0 && cNum > p.effectivePrepaid && (cNum - p.effectivePrepaid) <= p.left)
+          .reduce((s, p) => s + (Number(p.monthly) || 0), 0);
+        const pkOut = m.commActive
+          .filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum)
+          .reduce((s, c) => s + c.outflow, 0);
+        const totalExp = fixedMonthly + tabbyEmi + pkOut;
+        const netLeft = testIncome - totalExp;
+        const normalNet = normalIncome - totalExp;
+        runningCum += netLeft;
+        runningNormalCum += normalNet;
+
+        return {
+          idx,
+          title: cycleTitles[idx],
+          label,
+          hBase, hOt, fBase, fOt,
+          testIncome,
+          normalIncome,
+          incomeDelta,
+          fixedMonthly,
+          tabbyEmi,
+          pkOut,
+          totalExp,
+          netLeft,
+          normalNet,
+          runningCum,
+          runningNormalCum
+        };
+      });
+    }
+
+    function updateSalaryTestOutputsOnly(m) {
+      const results = computeSalaryTestCycleMetrics(m);
+      const strip = document.getElementById('salaryTestSummaryStrip');
+      const verdict = document.getElementById('salaryTestVerdict');
+      const previewBtn = document.getElementById('btnToggleSalaryPreview');
+      const dot = document.getElementById('salaryTestActiveDot');
+      if (!strip || !verdict) return;
+
+      if (dot) dot.classList.toggle('hidden', !salaryTestActive);
+      if (previewBtn) {
+        previewBtn.textContent = salaryTestActive ? 'Exit 12M Chart Preview' : 'Preview in 12M Chart';
+        previewBtn.className = salaryTestActive
+          ? 'px-3.5 py-2 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition shadow-xs'
+          : 'px-3.5 py-2 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-semibold transition shadow-xs';
+      }
+
+      const totInc = results.reduce((s, r) => s + r.testIncome, 0);
+      const totNormInc = results.reduce((s, r) => s + r.normalIncome, 0);
+      const totExp = results.reduce((s, r) => s + r.totalExp, 0);
+      const totNet = totInc - totExp;
+      const totIncDelta = totInc - totNormInc;
+
+      strip.innerHTML = `
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <span class="text-[11px] text-slate-500 block">3-Month Test Income</span>
+          <strong class="text-sm sm:text-base font-extrabold text-slate-900">${fmt(totInc)}</strong>
+          <span class="block text-[10px] mt-0.5 ${totIncDelta >= 0 ? 'text-emerald-700' : 'text-rose-600'} font-semibold">${totIncDelta >= 0 ? '+' : ''}${fmt(totIncDelta)} vs normal</span>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <span class="text-[11px] text-slate-500 block">3-Month Real Expenses</span>
+          <strong class="text-sm sm:text-base font-extrabold text-slate-900">${fmt(totExp)}</strong>
+          <span class="block text-[10px] text-slate-500 mt-0.5">Bills, Loan, Tabby &amp; PK</span>
+        </div>
+        <div class="rounded-xl ${totNet >= 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} border p-3">
+          <span class="text-[11px] ${totNet >= 0 ? 'text-emerald-700' : 'text-rose-700'} block">3-Month Net Cash Flow</span>
+          <strong class="text-sm sm:text-base font-extrabold ${totNet >= 0 ? 'text-emerald-900' : 'text-rose-900'}">${totNet >= 0 ? '+' : ''}${fmt(totNet)}</strong>
+          <span class="block text-[10px] ${totNet >= 0 ? 'text-emerald-700' : 'text-rose-700'} mt-0.5">Combined across 3 cycles</span>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <span class="text-[11px] text-slate-500 block">Cycle 1 → Cycle 2 Carryover</span>
+          <strong class="text-sm sm:text-base font-extrabold ${results[1].runningCum >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${results[1].runningCum >= 0 ? '+' : ''}${fmt(results[1].runningCum)}</strong>
+          <span class="block text-[10px] text-slate-500 mt-0.5">After C2 salary &amp; overtime</span>
+        </div>
+      `;
+
+      const c1 = results[0], c2 = results[1], c3 = results[2];
+      if (c1.netLeft < 0 && c2.runningCum >= 0) {
+        verdict.className = 'rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900';
+        verdict.innerHTML = `<strong>Covered by Next Month:</strong> Cycle 1 has a temporary shortfall of <strong>${fmt(c1.netLeft)}</strong>, but Cycle 2's income (${fmt(c2.testIncome)}) brings your cumulative balance back to <strong>+${fmt(c2.runningCum)}</strong> (and <strong>+${fmt(c3.runningCum)}</strong> by Cycle 3).`;
+      } else if (c1.netLeft < 0 && c2.runningCum < 0 && c3.runningCum >= 0) {
+        verdict.className = 'rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900';
+        verdict.innerHTML = `<strong>Recovered in Cycle 3:</strong> Cumulative balance stays negative through Cycle 2 (<strong>${fmt(c2.runningCum)}</strong>), then recovers to <strong>+${fmt(c3.runningCum)}</strong> in Cycle 3. Consider trimming variable bills or shifting non-urgent spending in Cycle 1.`;
+      } else if (totNet < 0) {
+        verdict.className = 'rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900';
+        verdict.innerHTML = `<strong>3-Month Deficit Alert (${fmt(totNet)}):</strong> Even across all 3 cycles, expenses exceed tested income. Try testing higher overtime or check the Smart Budget Advisor on the Summary tab to prioritize payments.`;
+      } else {
+        verdict.className = 'rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900';
+        verdict.innerHTML = `<strong>Healthy 3-Month Cushion:</strong> All 3 cycles stay positive with a combined surplus of <strong>+${fmt(totNet)}</strong> (C1: ${c1.netLeft >= 0 ? '+' : ''}${fmtNum(c1.netLeft)} · C2: ${c2.netLeft >= 0 ? '+' : ''}${fmtNum(c2.netLeft)} · C3: ${c3.netLeft >= 0 ? '+' : ''}${fmtNum(c3.netLeft)}).`;
+      }
+
+      results.forEach(r => {
+        const outEl = document.getElementById(`salTestOut_${r.idx}`);
+        if (!outEl) return;
+        outEl.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-500">Test Income</span>
+            <span class="font-bold text-slate-900">${fmt(r.testIncome)} <span class="text-[10px] ${r.incomeDelta >= 0 ? 'text-emerald-600' : 'text-rose-600'}">(${r.incomeDelta >= 0 ? '+' : ''}${fmtNum(r.incomeDelta)})</span></span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-500">Scheduled Outflows</span>
+            <span class="font-semibold text-slate-700">-${fmt(r.totalExp)}</span>
+          </div>
+          <div class="text-[10px] text-slate-400 flex items-center justify-between">
+            <span>Bills/Loan ${fmtNum(r.fixedMonthly)}</span>
+            <span>Tabby ${fmtNum(r.tabbyEmi)} · PK ${fmtNum(r.pkOut)}</span>
+          </div>
+          <div class="pt-2 mt-1 border-t border-slate-200 flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-700">Cycle Net Left</span>
+            <span class="text-sm font-extrabold ${r.netLeft >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${r.netLeft >= 0 ? '+' : ''}${fmt(r.netLeft)}</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-slate-500">Cumulative Carryover</span>
+            <span class="font-bold ${r.runningCum >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${r.runningCum >= 0 ? '+' : ''}${fmt(r.runningCum)}</span>
+          </div>
+        `;
+      });
+    }
+
+    function renderSalaryTestSimulator(m) {
+      const grid = document.getElementById('salaryTestCardsGrid');
+      if (!grid) return;
+      const results = computeSalaryTestCycleMetrics(m);
+
+      // Build cards once (or rebuild if labels changed) so typing never loses input focus
+      const sig = results.map(r => r.label).join('|');
+      if (grid.dataset.sig !== sig) {
+        grid.dataset.sig = sig;
+        grid.innerHTML = results.map(r => `
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 shadow-xs">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <div>
+                <p class="text-xs font-bold text-slate-900">${escapeHtml(r.title)}</p>
+                <p class="text-[11px] text-emerald-700 font-semibold">${escapeHtml(r.label)}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.idx === 0 ? 'bg-neutral-950 text-white' : 'bg-emerald-50 text-emerald-800'}">C${r.idx + 1}</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-semibold text-emerald-700 mb-1">Hamza Salary (AED)</label>
+                <input type="number" step="100" data-idx="${r.idx}" data-field="hamzaBase" value="${r.hBase}" class="sal-test-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-bold text-right" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-emerald-700 mb-1">Hamza Overtime / Extra</label>
+                <input type="number" step="100" data-idx="${r.idx}" data-field="hamzaOt" value="${r.hOt}" class="sal-test-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-bold text-right" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-indigo-700 mb-1">Fareen Salary (AED)</label>
+                <input type="number" step="100" data-idx="${r.idx}" data-field="fareenBase" value="${r.fBase}" class="sal-test-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-bold text-right" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-indigo-700 mb-1">Fareen Overtime / Extra</label>
+                <input type="number" step="100" data-idx="${r.idx}" data-field="fareenOt" value="${r.fOt}" class="sal-test-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-bold text-right" />
+              </div>
+            </div>
+
+            <div id="salTestOut_${r.idx}" class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-1.5"></div>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('.sal-test-inp').forEach(inp => {
+          inp.addEventListener('input', e => {
+            const idx = Number(e.target.dataset.idx);
+            const field = e.target.dataset.field;
+            if (!salaryTestScenarios || !salaryTestScenarios[idx]) return;
+            salaryTestScenarios[idx][field] = Math.max(0, Number(e.target.value) || 0);
+            if (salaryTestActive) {
+              renderAll();
+            } else {
+              updateSalaryTestOutputsOnly(computeMetrics());
+            }
+          });
+        });
+      } else {
+        // Keep inputs synced if not currently focused (e.g., after Reset)
+        grid.querySelectorAll('.sal-test-inp').forEach(inp => {
+          if (document.activeElement === inp) return;
+          const idx = Number(inp.dataset.idx);
+          const field = inp.dataset.field;
+          if (salaryTestScenarios && salaryTestScenarios[idx]) {
+            inp.value = salaryTestScenarios[idx][field];
+          }
+        });
+      }
+
+      updateSalaryTestOutputsOnly(m);
+    }
+
+    document.getElementById('btnSalarySubReal')?.addEventListener('click', () => setSalarySubTab('real'));
+    document.getElementById('btnSalarySubTest')?.addEventListener('click', () => {
+      setSalarySubTab('test');
+      renderSalaryTestSimulator(computeMetrics());
+    });
+    document.getElementById('btnResetSalaryTest')?.addEventListener('click', () => {
+      salaryTestScenarios = null;
+      salaryTestActive = false;
+      const grid = document.getElementById('salaryTestCardsGrid');
+      if (grid) grid.dataset.sig = '';
+      renderAll();
+      showToast('Salary test reset to normal salaries');
+    });
+    document.getElementById('btnToggleSalaryPreview')?.addEventListener('click', () => {
+      salaryTestActive = !salaryTestActive;
+      renderAll();
+      showToast(salaryTestActive ? '12-Month Chart now previewing your tested 3-month salaries!' : 'Exited 12-Month salary test preview');
+    });
 
     function renderSummaryLumpComparison(m) {
       const sumInput = document.getElementById('summaryLumpInput');
