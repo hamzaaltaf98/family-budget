@@ -702,19 +702,27 @@
           <div id="checklistContainer" class="divide-y divide-slate-100 max-h-[520px] overflow-y-auto custom-scroll"></div>
         </div>
 
-        <!-- 12-Cycle Projection Chart & Table -->
+        <!-- Multi-Year (1Y / 2Y / 3Y) Projection Chart & Table -->
         <div class="lg:col-span-5 space-y-4">
           <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
-            <h2 class="text-xs sm:text-sm font-semibold text-slate-900 mb-1">12-Cycle Savings Growth (AED)</h2>
-            <p class="text-[11px] text-slate-500 mb-3">Cash freed up as EMIs &amp; PK Committees finish</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <h2 id="projectionChartTitle" class="text-xs sm:text-sm font-semibold text-slate-900">1-Year Savings Growth (12 Cycles)</h2>
+              <div class="inline-flex items-center gap-1 bg-slate-100 rounded-full p-0.5 border border-slate-200">
+                <button type="button" data-years="1" class="proj-yr-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-neutral-950 text-white transition">1Y</button>
+                <button type="button" data-years="2" class="proj-yr-btn px-2.5 py-1 rounded-full text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">2Y</button>
+                <button type="button" data-years="3" class="proj-yr-btn px-2.5 py-1 rounded-full text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">3Y</button>
+              </div>
+            </div>
+            <p id="projectionChartSubtitle" class="text-[11px] text-slate-500 mb-3">Cash freed up as EMIs, Loans &amp; PK Committees finish</p>
             <div class="relative h-56 sm:h-60">
               <canvas id="projectionChart"></canvas>
             </div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200">
-              <h3 class="text-xs font-semibold text-slate-900">12-Cycle Projection</h3>
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+              <h3 id="projectionTableTitle" class="text-xs font-semibold text-slate-900">1-Year Projection (12 Cycles)</h3>
+              <span id="projectionEndCumBadge" class="text-[11px] font-bold text-emerald-700"></span>
             </div>
             <div id="projectionDesktop" class="overflow-x-auto max-h-60 custom-scroll">
               <table class="w-full text-[11px] text-left">
@@ -1888,6 +1896,7 @@
     let loanTestActive = false;
     let loanTestCountry = 'Pakistan';
     let projectionChart = null;
+    let projectionYears = 1;
     let categoryDonutChart = null;
     let heroAreaChart = null;
     let heroMode = 'expenses';
@@ -2433,10 +2442,15 @@
       const startParts = (state.cycleStart || '27 Nov 2026').split(' ');
       let startM = mNames.indexOf(startParts[1]);
       if (startM === -1) startM = 10;
-      const cycleLabels = Array.from({ length: 12 }, (_, idx) => {
-        const m1 = mNames[(startM + idx) % 12];
-        const m2 = mNames[(startM + idx + 1) % 12];
-        return `27 ${m1} – 27 ${m2} (C${idx + 1})`;
+      const startY = parseInt(startParts[2], 10) || new Date().getFullYear();
+      const horizonCycles = Math.max(12, (Number(projectionYears) || 1) * 12);
+      const cycleLabels = Array.from({ length: horizonCycles }, (_, idx) => {
+        const absM1 = startM + idx;
+        const absM2 = startM + idx + 1;
+        const m1 = mNames[absM1 % 12];
+        const m2 = mNames[absM2 % 12];
+        const y2 = String(startY + Math.floor(absM2 / 12)).slice(-2);
+        return projectionYears > 1 ? `27 ${m1}–27 ${m2} '${y2} (C${idx + 1})` : `27 ${m1} – 27 ${m2} (C${idx + 1})`;
       });
       const getLoansOutflowForCycle = (cNum, includeTested) => {
         let sum = loansActive
@@ -3073,6 +3087,18 @@
 
     function renderProjectionChart(projection) {
       const ctx = document.getElementById('projectionChart');
+      const yrs = Number(projectionYears) || 1;
+      const mos = projection.length;
+      const titleEl = document.getElementById('projectionChartTitle');
+      const tblTitleEl = document.getElementById('projectionTableTitle');
+      const endCumEl = document.getElementById('projectionEndCumBadge');
+      const lastCum = projection.length ? projection[projection.length - 1].cumSavings : 0;
+      if (titleEl) titleEl.textContent = `${yrs}-Year Savings Growth (${mos} Cycles)`;
+      if (tblTitleEl) tblTitleEl.textContent = `${yrs}-Year Projection (${mos} Cycles)`;
+      if (endCumEl) {
+        endCumEl.textContent = `End C${mos}: ${lastCum >= 0 ? '+' : ''}${fmt(lastCum)}`;
+        endCumEl.className = `text-[11px] font-bold ${lastCum >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+      }
       if (!ctx || typeof Chart === 'undefined') return;
       const labels = projection.map((p, i) => `C${i + 1}`);
       const leftData = projection.map(p => Number(p.leftOver.toFixed(2)));
@@ -3105,11 +3131,24 @@
           scales: {
             y: { position: 'left', ticks: { font: { size: 10 } } },
             y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { font: { size: 10 } } },
-            x: { ticks: { font: { size: 10 } } }
+            x: { ticks: { font: { size: 10 }, autoSkip: true, maxTicksLimit: 12 } }
           }
         }
       });
     }
+
+    document.querySelectorAll('.proj-yr-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        projectionYears = Math.min(3, Math.max(1, Number(btn.dataset.years) || 1));
+        document.querySelectorAll('.proj-yr-btn').forEach(b => {
+          const active = Number(b.dataset.years) === projectionYears;
+          b.className = active
+            ? 'proj-yr-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-neutral-950 text-white transition'
+            : 'proj-yr-btn px-2.5 py-1 rounded-full text-[11px] font-bold text-slate-600 hover:text-slate-900 transition';
+        });
+        renderAll();
+      });
+    });
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
