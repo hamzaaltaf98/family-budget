@@ -1172,7 +1172,7 @@
             <button id="presetUaeLoan" type="button" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 hover:bg-indigo-100 font-semibold border border-indigo-200">UAE 100k @ 7.5% (4y)</button>
           </div>
 
-          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+          <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
             <div class="col-span-2 lg:col-span-2">
               <label for="loanTestName" class="block text-[11px] font-semibold text-slate-600 mb-1">Loan Name</label>
               <input id="loanTestName" type="text" value="Roshan Apna Ghar (1 Crore)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-amber-50 font-semibold" />
@@ -1182,12 +1182,16 @@
               <input id="loanTestPrincipal" type="number" step="100000" value="10000000" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-amber-50 font-bold text-right" />
             </div>
             <div>
-              <label for="loanTestRate" class="block text-[11px] font-semibold text-slate-600 mb-1">Interest / Markup %</label>
+              <label for="loanTestRate" class="block text-[11px] font-semibold text-slate-600 mb-1">Interest %</label>
               <input id="loanTestRate" type="number" step="0.1" value="5" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold text-right" />
             </div>
             <div>
-              <label for="loanTestYears" class="block text-[11px] font-semibold text-slate-600 mb-1">Tenure (Years)</label>
+              <label for="loanTestYears" class="block text-[11px] font-semibold text-slate-600 mb-1">Tenure (Yrs)</label>
               <input id="loanTestYears" type="number" min="1" max="25" value="10" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold text-center" />
+            </div>
+            <div class="col-span-2 lg:col-span-1">
+              <label for="loanTestStartOffset" class="block text-[11px] font-semibold text-emerald-700 mb-1">Starts In Month</label>
+              <select id="loanTestStartOffset" class="w-full px-2.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50/60 font-semibold text-slate-900"></select>
             </div>
           </div>
 
@@ -1957,6 +1961,7 @@
       if (Array.isArray(obj.loans)) {
         obj.loans.forEach(l => {
           if (!l.country) l.country = 'UAE';
+          if (l.startOffset === undefined || l.startOffset === null || isNaN(Number(l.startOffset))) l.startOffset = 0;
         });
       }
       if (Array.isArray(obj.tabbyPlans)) {
@@ -2064,6 +2069,9 @@
       const prinEl = document.getElementById('loanTestPrincipal');
       const rateEl = document.getElementById('loanTestRate');
       const yrsEl = document.getElementById('loanTestYears');
+      const startEl = document.getElementById('loanTestStartOffset');
+      const startOffset = Math.max(0, parseInt(startEl?.value, 10) || 0);
+      const firstDueLabel = resolveCycleDueDate(state.cycleStart, 1, startOffset).label;
       const name = (nameEl?.value || 'Roshan Apna Ghar (1 Crore)').trim();
       const principalNative = Math.max(0, Number(prinEl?.value) || 0);
       const ratePct = Math.max(0, Number(rateEl?.value) || 0);
@@ -2090,6 +2098,8 @@
         ratePct,
         years,
         months,
+        startOffset,
+        firstDueLabel,
         emiNative: Number(emiNative.toFixed(2)),
         emiAed: Number(emiAed.toFixed(2)),
         emiPkr: Number(emiPkr.toFixed(0)),
@@ -2106,6 +2116,21 @@
       const addBtn = document.getElementById('btnAddTestedLoan');
       if (!grid || !verdict) return;
 
+      // Populate Start Month dropdown with next 12 cycles (preserving selection)
+      const startSel = document.getElementById('loanTestStartOffset');
+      if (startSel) {
+        const sig = (m.projection || []).map(p => p.label).join('|');
+        if (startSel.dataset.sig !== sig) {
+          const prevVal = startSel.value || '0';
+          startSel.dataset.sig = sig;
+          startSel.innerHTML = (m.projection || []).map((p, idx) => {
+            const shortCyc = p.label.replace(/\s*\(C\d+\)/, '');
+            const prefix = idx === 0 ? 'This Cycle: ' : idx === 1 ? 'Next Cycle: ' : `+${idx} mo: `;
+            return `<option value="${idx}">${prefix}${escapeHtml(shortCyc)}</option>`;
+          }).join('');
+          startSel.value = prevVal;
+        }
+      }
       const info = getTestedLoanInfo();
       const clubSpouse = document.getElementById('chkLoanTestClubSpouse')?.checked ?? true;
       const incBnpl = document.getElementById('chkAecbIncludeBnpl')?.checked ?? true;
@@ -2120,9 +2145,18 @@
       const newDbr = dbrIncome > 0 ? (newDebt / dbrIncome) * 100 : 0;
       const dbrPasses = newDbr <= 50;
 
-      const baseNetNow = loanTestActive ? (m.netRemaining + info.emiAed) : m.netRemaining;
-      const afterNetNow = baseNetNow - info.emiAed;
-      const negMonths = m.projection.filter(p => (loanTestActive ? p.leftOver : (p.leftOver - info.emiAed)) < 0).length;
+      const targetIdx = Math.min(info.startOffset, Math.max(0, m.projection.length - 1));
+      const targetProj = m.projection[targetIdx];
+      const baseNetAtStart = targetProj
+        ? (loanTestActive ? (targetProj.leftOver + info.emiAed) : targetProj.leftOver)
+        : m.netRemaining;
+      const afterNetAtStart = baseNetAtStart - info.emiAed;
+      const negMonths = m.projection.filter((p, idx) => {
+        const cNum = idx + 1;
+        const applies = cNum > info.startOffset && (cNum - info.startOffset) <= info.months;
+        const net = loanTestActive ? p.leftOver : (applies ? (p.leftOver - info.emiAed) : p.leftOver);
+        return net < 0;
+      }).length;
 
       grid.innerHTML = `
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
@@ -2136,8 +2170,8 @@
           <span class="block text-[10px] font-bold mt-0.5 ${dbrPasses ? 'text-emerald-700' : 'text-rose-700'}">${dbrPasses ? 'PASS (Within 50% cap)' : 'OVER 50% LIMIT'}</span>
         </div>
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-          <span class="text-[11px] text-slate-500 block">This Cycle Net (Before → After)</span>
-          <strong class="text-sm font-extrabold ${afterNetNow >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtNum(baseNetNow)} → ${fmt(afterNetNow)}</strong>
+          <span class="text-[11px] text-slate-500 block">Start Month Net (${escapeHtml(info.firstDueLabel)})</span>
+          <strong class="text-sm font-extrabold ${afterNetAtStart >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtNum(baseNetAtStart)} → ${fmt(afterNetAtStart)}</strong>
           <span class="block text-[10px] text-slate-500 mt-0.5">${negMonths === 0 ? 'All 12 cycles positive' : `${negMonths} of 12 cycles in deficit`}</span>
         </div>
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
@@ -2147,12 +2181,12 @@
         </div>
       `;
 
-      if (dbrPasses && afterNetNow >= 0) {
+      if (dbrPasses && afterNetAtStart >= 0) {
         verdict.className = 'rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900';
-        verdict.innerHTML = `<strong>Eligible &amp; Affordable (${info.country}):</strong> New DBR is <strong>${newDbr.toFixed(1)}%</strong> (${clubSpouse ? 'with Fareen clubbed' : 'Hamza solo'}) and your current cycle stays positive at <strong>${fmt(afterNetNow)}</strong>.`;
-      } else if (dbrPasses && afterNetNow < 0) {
+        verdict.innerHTML = `<strong>Eligible &amp; Affordable (${info.country}, Starts ${escapeHtml(info.firstDueLabel)}):</strong> New DBR is <strong>${newDbr.toFixed(1)}%</strong> (${clubSpouse ? 'with Fareen clubbed' : 'Hamza solo'}) and your starting month stays positive at <strong>${fmt(afterNetAtStart)}</strong>.`;
+      } else if (dbrPasses && afterNetAtStart < 0) {
         verdict.className = 'rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900';
-        verdict.innerHTML = `<strong>Passes Bank DBR (${newDbr.toFixed(1)}%), Tight Cash Flow Right Now:</strong> Monthly cash flow dips to <strong>${fmt(afterNetNow)}</strong> while Tabby/Tamara &amp; PK Committees are active. Try combining with your <strong>Lump-Sum Payoff</strong> test to see when it turns positive.`;
+        verdict.innerHTML = `<strong>Passes Bank DBR (${newDbr.toFixed(1)}%), Tight in ${escapeHtml(info.firstDueLabel)}:</strong> Cash flow in the starting month dips to <strong>${fmt(afterNetAtStart)}</strong>. Try pushing <strong>Starts In Month</strong> forward (when Tabby/Tamara finishes) or combining with a <strong>Lump-Sum Payoff</strong> test.`;
       } else {
         verdict.className = 'rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900';
         verdict.innerHTML = `<strong>Over 50% Bank DBR Limit (${newDbr.toFixed(1)}%):</strong> Banks typically cap aggregate DBR at 50%. Try clubbing Fareen's salary, clearing Tabby/Tamara first, or extending tenure.`;
@@ -2297,11 +2331,14 @@
         const autoRemInterest = Math.max(0, Number((remTotalPayable - remPrincipal).toFixed(2)));
         const hasIntOverride = l.remInterestOverride !== undefined && l.remInterestOverride !== null && l.remInterestOverride !== '';
         const remInterest = hasIntOverride ? Number(l.remInterestOverride) : autoRemInterest;
-        return { ...l, totalAmount: principal, leftMos, prinPaid, intPaid, autoRemPrincipal, remPrincipal, hasPrinOverride, autoRemInterest, remInterest, hasIntOverride, remTotalPayable };
+        const startOffset = Math.max(0, Number(l.startOffset) || 0);
+        const dueThisCycle = leftMos > 0 && startOffset === 0;
+        const nextDueLabel = leftMos > 0 ? resolveCycleDueDate(state.cycleStart, l.dueDay || 5, startOffset).label : 'Cleared';
+        return { ...l, totalAmount: principal, leftMos, startOffset, dueThisCycle, nextDueLabel, prinPaid, intPaid, autoRemPrincipal, remPrincipal, hasPrinOverride, autoRemInterest, remInterest, hasIntOverride, remTotalPayable };
       });
       const testedLoanInfo = getTestedLoanInfo();
-      const testedLoanEmiAed = loanTestActive ? testedLoanInfo.emiAed : 0;
-      const loansMonthlyTotal = loansActive.filter(l => l.name.trim() && l.leftMos > 0).reduce((s, l) => s + (Number(l.monthlyEmi) || 0), 0) + testedLoanEmiAed;
+      const testedLoanEmiThisCycle = (loanTestActive && testedLoanInfo.startOffset === 0) ? testedLoanInfo.emiAed : 0;
+      const loansMonthlyTotal = loansActive.filter(l => l.name.trim() && l.dueThisCycle).reduce((s, l) => s + (Number(l.monthlyEmi) || 0), 0) + testedLoanEmiThisCycle;
       const loansRemTotal = loansActive.filter(l => l.name.trim()).reduce((s, l) => s + l.remPrincipal, 0);
       const buyOutLoan = loansActive.filter(l => l.autoDeduct).reduce((s, l) => s + (Number(l.monthlyEmi) || 0), 0);
 
@@ -2342,7 +2379,7 @@
       const savingsRate = grandIncome > 0 ? (netRemaining / grandIncome) * 100 : 0;
 
       const checklist = [
-        ...loansActive.filter(l => l.name.trim() && (l.leftMos > 0 || state.paidMap[l.id])).map(l => ({
+        ...loansActive.filter(l => l.name.trim() && (l.dueThisCycle || state.paidMap[l.id])).map(l => ({
           key: l.id, type: l.country === 'Pakistan' ? 'Loan (Pakistan)' : 'Loan (UAE)', name: `${l.name} (${l.leftMos} mo left)`, due: String(l.dueDay || 5), salary: l.salary, amount: Number(l.monthlyEmi) || 0
         })),
         ...cardsList.flatMap(c => {
@@ -2401,6 +2438,18 @@
         const m2 = mNames[(startM + idx + 1) % 12];
         return `27 ${m1} – 27 ${m2} (C${idx + 1})`;
       });
+      const getLoansOutflowForCycle = (cNum, includeTested) => {
+        let sum = loansActive
+          .filter(l => l.name.trim() && l.leftMos > 0 && cNum > l.startOffset && (cNum - l.startOffset) <= l.leftMos)
+          .reduce((s, l) => s + (Number(l.monthlyEmi) || 0), 0);
+        if (includeTested && loanTestActive && testedLoanInfo.emiAed > 0) {
+          if (cNum > testedLoanInfo.startOffset && (cNum - testedLoanInfo.startOffset) <= testedLoanInfo.months) {
+            sum += testedLoanInfo.emiAed;
+          }
+        }
+        return sum;
+      };
+
       const getCardsOutflowForCycle = (cNum) => {
         let sum = cNum === 1 ? cardsUsedBillTotal : 0;
         cardsList.filter(c => c.name.trim()).forEach(c => {
@@ -2423,14 +2472,15 @@
         const emi = tabbyActive.filter(p => p.name.trim() && p.left > 0 && cNum > p.effectivePrepaid && (cNum - p.effectivePrepaid) <= p.left).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
         const pk = commActive.filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum).reduce((s, c) => s + c.outflow, 0);
         const cardOut = getCardsOutflowForCycle(cNum);
+        const loanOut = getLoansOutflowForCycle(cNum, true);
         let cycleIncome = baseTotal;
         if (salaryTestActive && Array.isArray(salaryTestScenarios) && salaryTestScenarios[idx]) {
           const sc = salaryTestScenarios[idx];
           cycleIncome = (Number(sc.hamzaBase) || 0) + (Number(sc.hamzaOt) || 0) + (Number(sc.fareenBase) || 0) + (Number(sc.fareenOt) || 0);
         }
-        const leftOver = cycleIncome - emi - pk - billsTotal - loansMonthlyTotal - cardOut;
+        const leftOver = cycleIncome - emi - pk - billsTotal - loanOut - cardOut;
         cumSavings += leftOver;
-        return { label, baseTotal: cycleIncome, emi, pk, billsTotal, cardOut, leftOver, cumSavings };
+        return { label, baseTotal: cycleIncome, emi, pk, billsTotal, loanOut, cardOut, leftOver, cumSavings };
       });
 
       // Baseline (untested) 12-month projection for comparison
@@ -2445,7 +2495,8 @@
         }).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
         const pk = commActive.filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum).reduce((s, c) => s + c.outflow, 0);
         const cardOut = getCardsOutflowForCycle(cNum);
-        const leftOver = baseTotal - emi - pk - billsTotal - loansMonthlyTotal - cardOut;
+        const loanOut = getLoansOutflowForCycle(cNum, false);
+        const leftOver = baseTotal - emi - pk - billsTotal - loanOut - cardOut;
         baseCum += leftOver;
         return { label, leftOver, cumSavings: baseCum };
       });
@@ -3330,7 +3381,7 @@
       if (salOn) activeParts.push(`<strong>4-Cycle Salary/OT</strong>`);
       if (loanOn) {
         const tl = getTestedLoanInfo();
-        activeParts.push(`<strong>${escapeHtml(tl.country)} Loan Test</strong> (${fmt(tl.emiAed)}/mo)`);
+        activeParts.push(`<strong>${escapeHtml(tl.country)} Loan Test</strong> (${fmt(tl.emiAed)}/mo · Starts ${escapeHtml(tl.firstDueLabel)})`);
       }
       if (activeParts.length > 0) {
         banner.classList.remove('hidden');
@@ -3496,7 +3547,7 @@
 
     function computeSalaryTestCycleMetrics(m) {
       const scenarios = ensureSalaryTestScenarios(m);
-      const baseFixedNoCards = m.billsTotal + m.loansMonthlyTotal;
+      const baseBillsOnly = m.billsTotal;
       let runningCum = 0;
       let runningNormalCum = 0;
       const cycleTitles = ['Cycle 1 (This Month)', 'Cycle 2 (Next Month)', 'Cycle 3 (+2 Months)', 'Cycle 4 (+3 Months)'];
@@ -3519,7 +3570,8 @@
           .filter(c => c.name.trim() && (Number(c.monthsLeft) || 0) >= cNum)
           .reduce((s, c) => s + c.outflow, 0);
         const cardOut = m.projection[idx]?.cardOut ?? ((idx === 0 ? (m.cardsUsedBillTotal || 0) : 0) + (m.cardsMonthlyTotal || 0));
-        const fixedMonthly = baseFixedNoCards + cardOut;
+        const loanOut = m.projection[idx]?.loanOut ?? (m.loansMonthlyTotal || 0);
+        const fixedMonthly = baseBillsOnly + loanOut + cardOut;
         const totalExp = fixedMonthly + tabbyEmi + pkOut;
         const netLeft = testIncome - totalExp;
         const normalNet = normalIncome - totalExp;
@@ -4247,6 +4299,12 @@
           p.prepaidMos = Math.max(0, Number(p.prepaidMos) - 1);
         }
       });
+      // Decrement future-starting loan offsets so they activate in their chosen starting month
+      (state.loans || []).forEach(l => {
+        if ((Number(l.startOffset) || 0) > 0) {
+          l.startOffset = Math.max(0, Number(l.startOffset) - 1);
+        }
+      });
       // Decrement future-starting card instalment offsets so they activate on their chosen starting month
       (state.creditCards || []).forEach(cc => {
         delete cc.lastPaidUsed;
@@ -4581,7 +4639,7 @@
                   <option value="Pakistan" ${(l.country || 'UAE') === 'Pakistan' ? 'selected' : ''}>Pakistan</option>
                 </select>
               </div>
-              <div class="flex items-center gap-1 mt-1 text-[10px] text-emerald-700 font-medium"><span>Due Day:</span><input type="number" min="1" max="31" value="${l.dueDay || 5}" class="ldue w-10 text-center px-1 py-0.5 rounded border border-slate-200 bg-white text-slate-800" /><span>(${escapeHtml(resolveCycleDueDate(state.cycleStart, l.dueDay || 5).label)})</span>${(l.country || 'UAE') === 'Pakistan' && state.pkrRate > 0 ? `<span class="text-slate-500 ml-1">≈ PKR ${Math.round((Number(l.monthlyEmi) || 0) / state.pkrRate).toLocaleString('en-US')}/mo</span>` : ''}</div>
+              <div class="flex items-center gap-1 mt-1 text-[10px] text-emerald-700 font-medium"><span>Due Day:</span><input type="number" min="1" max="31" value="${l.dueDay || 5}" class="ldue w-10 text-center px-1 py-0.5 rounded border border-slate-200 bg-white text-slate-800" /><span class="${l.startOffset > 0 ? 'text-indigo-700 font-bold' : ''}">${l.startOffset > 0 ? `(Starts ${escapeHtml(l.nextDueLabel)})` : `(${escapeHtml(l.nextDueLabel)})`}</span>${(l.country || 'UAE') === 'Pakistan' && state.pkrRate > 0 ? `<span class="text-slate-500 ml-1">≈ PKR ${Math.round((Number(l.monthlyEmi) || 0) / state.pkrRate).toLocaleString('en-US')}/mo</span>` : ''}</div>
             </td>
             <td class="px-3 py-2 text-right"><input type="number" value="${l.totalAmount}" class="ltot w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
             <td class="px-3 py-2 text-right"><input type="number" value="${l.monthlyEmi}" class="lemi w-20 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-bold" /></td>
@@ -4937,7 +4995,7 @@
       document.getElementById('loanTestYears').value = '4';
       setLoanTestCountry('UAE');
     });
-    ['loanTestName', 'loanTestPrincipal', 'loanTestRate', 'loanTestYears', 'chkLoanTestClubSpouse'].forEach(id => {
+    ['loanTestName', 'loanTestPrincipal', 'loanTestRate', 'loanTestYears', 'loanTestStartOffset', 'chkLoanTestClubSpouse'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('input', () => { if (loanTestActive) renderAll(); else renderLoanTester(computeMetrics()); });
@@ -4960,13 +5018,14 @@
         interestRate: info.ratePct,
         totalMonths: info.months,
         paidMonths: 0,
+        startOffset: info.startOffset,
         dueDay: 1,
         salary: '1st (Hamza)',
         autoDeduct: info.country === 'UAE'
       });
       loanTestActive = false;
-      commit(`Added ${info.country} loan: ${info.name} (${fmt(info.emiAed)}/mo)`);
-      showToast(`Added ${info.name} (${info.country}) to your Loans Tracker!`);
+      commit(`Added ${info.country} loan: ${info.name} (Starts ${info.firstDueLabel}, ${fmt(info.emiAed)}/mo)`);
+      showToast(`Added ${info.name} (${info.country}, starts ${info.firstDueLabel}) to Loans!`);
     });
 
     document.getElementById('btnAddLoan').addEventListener('click', () => {
