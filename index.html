@@ -1152,6 +1152,64 @@
         <div id="loansMobile" class="hidden p-3 space-y-3"></div>
       </div>
 
+      <!-- NEW LOAN TESTER (PAKISTAN PKR / UAE AED) -->
+      <div class="glass-card rounded-2xl border border-slate-200/80 overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs sm:text-sm font-bold text-slate-900">New Loan Tester (Pakistan PKR &amp; UAE AED)</h2>
+            <p class="text-[11px] text-slate-500">Test a Pakistan (e.g. Roshan Apna Ghar 1 Crore) or UAE loan against your 50% DBR &amp; 12-month budget before committing</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-full p-1">
+            <button id="btnLoanTestPK" type="button" class="px-3 py-1 rounded-full text-xs font-semibold bg-neutral-950 text-white transition">Pakistan (PKR)</button>
+            <button id="btnLoanTestUAE" type="button" class="px-3 py-1 rounded-full text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">UAE (AED)</button>
+          </div>
+        </div>
+        <div class="p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center gap-2 text-[11px]">
+            <span class="text-slate-500 font-medium">Quick Presets:</span>
+            <button id="presetPkApnaGhar" type="button" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-semibold border border-emerald-200">PK 1 Cr @ 5% (10y Apna Ghar)</button>
+            <button id="presetPkKibor" type="button" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold border border-slate-200">PK 1 Cr @ 14.4% (KIBOR)</button>
+            <button id="presetUaeLoan" type="button" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 hover:bg-indigo-100 font-semibold border border-indigo-200">UAE 100k @ 7.5% (4y)</button>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+            <div class="col-span-2 lg:col-span-2">
+              <label for="loanTestName" class="block text-[11px] font-semibold text-slate-600 mb-1">Loan Name</label>
+              <input id="loanTestName" type="text" value="Roshan Apna Ghar (1 Crore)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-amber-50 font-semibold" />
+            </div>
+            <div>
+              <label id="loanTestPrincipalLabel" for="loanTestPrincipal" class="block text-[11px] font-semibold text-slate-600 mb-1">Principal (PKR)</label>
+              <input id="loanTestPrincipal" type="number" step="100000" value="10000000" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-amber-50 font-bold text-right" />
+            </div>
+            <div>
+              <label for="loanTestRate" class="block text-[11px] font-semibold text-slate-600 mb-1">Interest / Markup %</label>
+              <input id="loanTestRate" type="number" step="0.1" value="5" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold text-right" />
+            </div>
+            <div>
+              <label for="loanTestYears" class="block text-[11px] font-semibold text-slate-600 mb-1">Tenure (Years)</label>
+              <input id="loanTestYears" type="number" min="1" max="25" value="10" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold text-center" />
+            </div>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+            <input id="chkLoanTestClubSpouse" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600" />
+            <span>Club Fareen's salary (AED 4,000) for Bank DBR check (allowed 100% under Roshan Apna Ghar)</span>
+          </label>
+
+          <div id="loanTestResultsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3"></div>
+          <div id="loanTestVerdictBox" class="rounded-xl border p-3 text-xs"></div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnToggleLoanTestPreview" type="button" class="px-4 py-2 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-semibold transition shadow-xs">
+              Test in 12M Chart &amp; Summary
+            </button>
+            <button id="btnAddTestedLoan" type="button" class="px-4 py-2 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition shadow-xs">
+              + Add to My Real Loans (Pakistan)
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Credit Cards Tracker -->
       <div class="glass-card rounded-2xl border border-slate-200/80 overflow-hidden">
         <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
@@ -1823,6 +1881,8 @@
     let salarySubTab = 'real';
     let salaryTestActive = false;
     let salaryTestScenarios = null;
+    let loanTestActive = false;
+    let loanTestCountry = 'Pakistan';
     let projectionChart = null;
     let categoryDonutChart = null;
     let heroAreaChart = null;
@@ -1894,6 +1954,11 @@
       }
       obj.creditCards.forEach(c => { if (!Array.isArray(c.instalments)) c.instalments = []; });
       if (!obj.paidMap) obj.paidMap = {};
+      if (Array.isArray(obj.loans)) {
+        obj.loans.forEach(l => {
+          if (!l.country) l.country = 'UAE';
+        });
+      }
       if (Array.isArray(obj.tabbyPlans)) {
         obj.tabbyPlans.forEach(p => {
           if (p.prepaidMos === undefined || p.prepaidMos === null || isNaN(Number(p.prepaidMos))) p.prepaidMos = 0;
@@ -1992,6 +2057,132 @@
       const dateObj = new Date(targetY, targetM, clampedDay);
       const dd = String(clampedDay).padStart(2, '0');
       return { dateObj, label: `${dd} ${SHORT_MONTHS[targetM]} ${targetY}` };
+    }
+
+    function getTestedLoanInfo() {
+      const nameEl = document.getElementById('loanTestName');
+      const prinEl = document.getElementById('loanTestPrincipal');
+      const rateEl = document.getElementById('loanTestRate');
+      const yrsEl = document.getElementById('loanTestYears');
+      const name = (nameEl?.value || 'Roshan Apna Ghar (1 Crore)').trim();
+      const principalNative = Math.max(0, Number(prinEl?.value) || 0);
+      const ratePct = Math.max(0, Number(rateEl?.value) || 0);
+      const years = Math.max(1, Math.min(25, Number(yrsEl?.value) || 10));
+      const months = years * 12;
+      const r = (ratePct / 100) / 12;
+      const emiNative = r > 0 ? (principalNative * r / (1 - Math.pow(1 + r, -months))) : (principalNative / months);
+      const totalPayNative = emiNative * months;
+      const totalIntNative = Math.max(0, totalPayNative - principalNative);
+
+      const pkrToAed = Number(state.pkrRate) > 0 ? Number(state.pkrRate) : (1 / 75.26);
+      const aedToPkr = 1 / pkrToAed;
+      const isPk = loanTestCountry === 'Pakistan';
+      const emiAed = isPk ? (emiNative * pkrToAed) : emiNative;
+      const emiPkr = isPk ? emiNative : (emiNative * aedToPkr);
+      const principalAed = isPk ? (principalNative * pkrToAed) : principalNative;
+
+      return {
+        country: loanTestCountry,
+        isPk,
+        name,
+        principalNative,
+        principalAed: Number(principalAed.toFixed(2)),
+        ratePct,
+        years,
+        months,
+        emiNative: Number(emiNative.toFixed(2)),
+        emiAed: Number(emiAed.toFixed(2)),
+        emiPkr: Number(emiPkr.toFixed(0)),
+        totalPayNative: Number(totalPayNative.toFixed(2)),
+        totalIntNative: Number(totalIntNative.toFixed(2)),
+        aedToPkr: Number(aedToPkr.toFixed(2))
+      };
+    }
+
+    function renderLoanTester(m) {
+      const grid = document.getElementById('loanTestResultsGrid');
+      const verdict = document.getElementById('loanTestVerdictBox');
+      const prevBtn = document.getElementById('btnToggleLoanTestPreview');
+      const addBtn = document.getElementById('btnAddTestedLoan');
+      if (!grid || !verdict) return;
+
+      const info = getTestedLoanInfo();
+      const clubSpouse = document.getElementById('chkLoanTestClubSpouse')?.checked ?? true;
+      const incBnpl = document.getElementById('chkAecbIncludeBnpl')?.checked ?? true;
+
+      const dbrIncome = (m.baseHamza + m.extraHamza) + (clubSpouse ? (m.baseFareen + m.extraFareen) : 0);
+      const realLoansHamza = (m.loansActive || []).filter(l => l.name.trim() && l.leftMos > 0 && l.salary !== '27th (Fareen)').reduce((s, l) => s + (Number(l.monthlyEmi) || 0), 0);
+      const hamzaCards = (m.cardsList || []).filter(c => c.name.trim() && c.salary !== '27th (Fareen)');
+      const cardMin = hamzaCards.reduce((s, c) => s + Math.max(c.effectiveMonthly, c.effectiveUsed * 0.05), 0);
+      const curDebt = realLoansHamza + cardMin + (incBnpl ? m.tabbyHamzaMonthly : 0);
+      const newDebt = curDebt + info.emiAed;
+      const curDbr = dbrIncome > 0 ? (curDebt / dbrIncome) * 100 : 0;
+      const newDbr = dbrIncome > 0 ? (newDebt / dbrIncome) * 100 : 0;
+      const dbrPasses = newDbr <= 50;
+
+      const baseNetNow = loanTestActive ? (m.netRemaining + info.emiAed) : m.netRemaining;
+      const afterNetNow = baseNetNow - info.emiAed;
+      const negMonths = m.projection.filter(p => (loanTestActive ? p.leftOver : (p.leftOver - info.emiAed)) < 0).length;
+
+      grid.innerHTML = `
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <span class="text-[11px] text-slate-500 block">Monthly EMI (${info.country})</span>
+          <strong class="text-sm sm:text-base font-extrabold text-slate-900">${info.isPk ? `PKR ${info.emiPkr.toLocaleString('en-US')}` : fmt(info.emiAed)}</strong>
+          <span class="block text-[10px] text-emerald-700 font-semibold mt-0.5">${info.isPk ? `≈ ${fmt(info.emiAed)}/mo (@ ${info.aedToPkr})` : `≈ PKR ${info.emiPkr.toLocaleString('en-US')}/mo`}</span>
+        </div>
+        <div class="rounded-xl ${dbrPasses ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} border p-3">
+          <span class="text-[11px] ${dbrPasses ? 'text-emerald-700' : 'text-rose-700'} block">Bank DBR (Max 50%)</span>
+          <strong class="text-sm sm:text-base font-extrabold ${dbrPasses ? 'text-emerald-900' : 'text-rose-900'}">${curDbr.toFixed(1)}% → ${newDbr.toFixed(1)}%</strong>
+          <span class="block text-[10px] font-bold mt-0.5 ${dbrPasses ? 'text-emerald-700' : 'text-rose-700'}">${dbrPasses ? 'PASS (Within 50% cap)' : 'OVER 50% LIMIT'}</span>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <span class="text-[11px] text-slate-500 block">This Cycle Net (Before → After)</span>
+          <strong class="text-sm font-extrabold ${afterNetNow >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${fmtNum(baseNetNow)} → ${fmt(afterNetNow)}</strong>
+          <span class="block text-[10px] text-slate-500 mt-0.5">${negMonths === 0 ? 'All 12 cycles positive' : `${negMonths} of 12 cycles in deficit`}</span>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <span class="text-[11px] text-slate-500 block">Total Markup (${info.years} yrs)</span>
+          <strong class="text-sm font-extrabold text-amber-700">${info.isPk ? `PKR ${Math.round(info.totalIntNative).toLocaleString('en-US')}` : fmt(info.totalIntNative)}</strong>
+          <span class="block text-[10px] text-slate-500 mt-0.5">${info.months} monthly payments</span>
+        </div>
+      `;
+
+      if (dbrPasses && afterNetNow >= 0) {
+        verdict.className = 'rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900';
+        verdict.innerHTML = `<strong>Eligible &amp; Affordable (${info.country}):</strong> New DBR is <strong>${newDbr.toFixed(1)}%</strong> (${clubSpouse ? 'with Fareen clubbed' : 'Hamza solo'}) and your current cycle stays positive at <strong>${fmt(afterNetNow)}</strong>.`;
+      } else if (dbrPasses && afterNetNow < 0) {
+        verdict.className = 'rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900';
+        verdict.innerHTML = `<strong>Passes Bank DBR (${newDbr.toFixed(1)}%), Tight Cash Flow Right Now:</strong> Monthly cash flow dips to <strong>${fmt(afterNetNow)}</strong> while Tabby/Tamara &amp; PK Committees are active. Try combining with your <strong>Lump-Sum Payoff</strong> test to see when it turns positive.`;
+      } else {
+        verdict.className = 'rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900';
+        verdict.innerHTML = `<strong>Over 50% Bank DBR Limit (${newDbr.toFixed(1)}%):</strong> Banks typically cap aggregate DBR at 50%. Try clubbing Fareen's salary, clearing Tabby/Tamara first, or extending tenure.`;
+      }
+
+      if (prevBtn) {
+        prevBtn.textContent = loanTestActive ? 'Exit Loan Test Preview' : 'Test in 12M Chart & Summary';
+        prevBtn.className = loanTestActive
+          ? 'px-4 py-2 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition shadow-xs'
+          : 'px-4 py-2 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-semibold transition shadow-xs';
+      }
+      if (addBtn) addBtn.textContent = `+ Add to My Real Loans (${info.country})`;
+    }
+
+    function setLoanTestCountry(country) {
+      loanTestCountry = country === 'UAE' ? 'UAE' : 'Pakistan';
+      const btnPk = document.getElementById('btnLoanTestPK');
+      const btnUae = document.getElementById('btnLoanTestUAE');
+      const lbl = document.getElementById('loanTestPrincipalLabel');
+      if (btnPk && btnUae) {
+        btnPk.className = loanTestCountry === 'Pakistan'
+          ? 'px-3 py-1 rounded-full text-xs font-semibold bg-neutral-950 text-white transition'
+          : 'px-3 py-1 rounded-full text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+        btnUae.className = loanTestCountry === 'UAE'
+          ? 'px-3 py-1 rounded-full text-xs font-semibold bg-neutral-950 text-white transition'
+          : 'px-3 py-1 rounded-full text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+      }
+      if (lbl) lbl.textContent = loanTestCountry === 'Pakistan' ? 'Principal (PKR)' : 'Principal (AED)';
+      if (loanTestActive) renderAll();
+      else renderLoanTester(computeMetrics());
     }
 
     function cleanupCompletedItems() {
@@ -2108,7 +2299,9 @@
         const remInterest = hasIntOverride ? Number(l.remInterestOverride) : autoRemInterest;
         return { ...l, totalAmount: principal, leftMos, prinPaid, intPaid, autoRemPrincipal, remPrincipal, hasPrinOverride, autoRemInterest, remInterest, hasIntOverride, remTotalPayable };
       });
-      const loansMonthlyTotal = loansActive.filter(l => l.name.trim() && l.leftMos > 0).reduce((s, l) => s + (Number(l.monthlyEmi) || 0), 0);
+      const testedLoanInfo = getTestedLoanInfo();
+      const testedLoanEmiAed = loanTestActive ? testedLoanInfo.emiAed : 0;
+      const loansMonthlyTotal = loansActive.filter(l => l.name.trim() && l.leftMos > 0).reduce((s, l) => s + (Number(l.monthlyEmi) || 0), 0) + testedLoanEmiAed;
       const loansRemTotal = loansActive.filter(l => l.name.trim()).reduce((s, l) => s + l.remPrincipal, 0);
       const buyOutLoan = loansActive.filter(l => l.autoDeduct).reduce((s, l) => s + (Number(l.monthlyEmi) || 0), 0);
 
@@ -2150,7 +2343,7 @@
 
       const checklist = [
         ...loansActive.filter(l => l.name.trim() && (l.leftMos > 0 || state.paidMap[l.id])).map(l => ({
-          key: l.id, type: 'Loan (Auto)', name: `${l.name} (${l.leftMos} mo left)`, due: String(l.dueDay || 5), salary: l.salary, amount: Number(l.monthlyEmi) || 0
+          key: l.id, type: l.country === 'Pakistan' ? 'Loan (Pakistan)' : 'Loan (UAE)', name: `${l.name} (${l.leftMos} mo left)`, due: String(l.dueDay || 5), salary: l.salary, amount: Number(l.monthlyEmi) || 0
         })),
         ...cardsList.flatMap(c => {
           if (!c.name.trim()) return [];
@@ -3128,17 +3321,20 @@
       if (!banner) return;
       const lumpOn = lumpSumTestActive && (lumpSumTestIds.size > 0 || lumpSumTestExtraPaid.size > 0);
       const salOn = salaryTestActive;
-      if (lumpOn && salOn) {
-        banner.classList.remove('hidden');
+      const loanOn = loanTestActive;
+      const activeParts = [];
+      if (lumpOn) {
         const prepaidMos = Array.from(lumpSumTestExtraPaid.values()).reduce((a, b) => a + b, 0);
-        document.getElementById('lumpTestBannerText').innerHTML = `<strong>Combined Test Active:</strong> Lump Sum <strong>${fmt(lumpSumTestAmount)}</strong> (${lumpSumTestIds.size} cleared + ${prepaidMos} mo prepaid) + <strong>4-Cycle Salary/OT Preview</strong> — real saved data is untouched.`;
-      } else if (lumpOn) {
+        activeParts.push(`Lump Sum <strong>${fmt(lumpSumTestAmount)}</strong> (${lumpSumTestIds.size} cleared + ${prepaidMos}m prepaid)`);
+      }
+      if (salOn) activeParts.push(`<strong>4-Cycle Salary/OT</strong>`);
+      if (loanOn) {
+        const tl = getTestedLoanInfo();
+        activeParts.push(`<strong>${escapeHtml(tl.country)} Loan Test</strong> (${fmt(tl.emiAed)}/mo)`);
+      }
+      if (activeParts.length > 0) {
         banner.classList.remove('hidden');
-        const prepaidMos = Array.from(lumpSumTestExtraPaid.values()).reduce((a, b) => a + b, 0);
-        document.getElementById('lumpTestBannerText').innerHTML = `Temporarily simulating <strong>${fmt(lumpSumTestAmount)}</strong> (<strong>${lumpSumTestIds.size}</strong> cleared + <strong>${prepaidMos}</strong> upcoming month(s) prepaid) — real saved data is untouched.`;
-      } else if (salOn) {
-        banner.classList.remove('hidden');
-        document.getElementById('lumpTestBannerText').innerHTML = `<strong>Salary &amp; Overtime Test Active:</strong> Previewing your 4-cycle tested salaries in the 12-Month Chart — real saved data is untouched.`;
+        document.getElementById('lumpTestBannerText').innerHTML = `<strong>Preview Active:</strong> ${activeParts.join(' + ')} — real saved data is untouched.`;
       } else {
         banner.classList.add('hidden');
       }
@@ -3709,6 +3905,7 @@
       lumpSumTestExtraPaid = new Map();
       lumpSumTestAmount = 0;
       salaryTestActive = false;
+      loanTestActive = false;
       document.getElementById('bulkBudgetInput').value = '';
       document.getElementById('summaryLumpInput').value = '';
       const salLump = document.getElementById('salaryTestLumpInput');
@@ -4376,7 +4573,16 @@
           const orig = state.loans.find(x => x.id === l.id);
           const tr = document.createElement('tr');
           tr.innerHTML = `
-            <td class="px-3 py-2"><input type="text" value="${escapeHtml(l.name)}" class="lname w-36 px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /><div class="flex items-center gap-1 mt-1 text-[10px] text-emerald-700 font-medium"><span>Due Day:</span><input type="number" min="1" max="31" value="${l.dueDay || 5}" class="ldue w-10 text-center px-1 py-0.5 rounded border border-slate-200 bg-white text-slate-800" /><span>(${escapeHtml(resolveCycleDueDate(state.cycleStart, l.dueDay || 5).label)})</span></div></td>
+            <td class="px-3 py-2">
+              <div class="flex items-center gap-1.5">
+                <input type="text" value="${escapeHtml(l.name)}" class="lname w-36 px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" />
+                <select class="lcountry px-1.5 py-1 rounded border border-slate-200 bg-white text-[10px] font-bold ${(l.country || 'UAE') === 'Pakistan' ? 'text-emerald-700' : 'text-indigo-700'}">
+                  <option value="UAE" ${(l.country || 'UAE') === 'UAE' ? 'selected' : ''}>UAE</option>
+                  <option value="Pakistan" ${(l.country || 'UAE') === 'Pakistan' ? 'selected' : ''}>Pakistan</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-1 mt-1 text-[10px] text-emerald-700 font-medium"><span>Due Day:</span><input type="number" min="1" max="31" value="${l.dueDay || 5}" class="ldue w-10 text-center px-1 py-0.5 rounded border border-slate-200 bg-white text-slate-800" /><span>(${escapeHtml(resolveCycleDueDate(state.cycleStart, l.dueDay || 5).label)})</span>${(l.country || 'UAE') === 'Pakistan' && state.pkrRate > 0 ? `<span class="text-slate-500 ml-1">≈ PKR ${Math.round((Number(l.monthlyEmi) || 0) / state.pkrRate).toLocaleString('en-US')}/mo</span>` : ''}</div>
+            </td>
             <td class="px-3 py-2 text-right"><input type="number" value="${l.totalAmount}" class="ltot w-24 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-semibold" /></td>
             <td class="px-3 py-2 text-right"><input type="number" value="${l.monthlyEmi}" class="lemi w-20 text-right px-2 py-1 rounded border border-slate-200 bg-amber-50 font-bold" /></td>
             <td class="px-3 py-2 text-right"><input type="number" step="0.01" value="${l.interestRate}" class="lrate w-16 text-right px-2 py-1 rounded border border-slate-200" /></td>
@@ -4386,6 +4592,7 @@
             <td class="px-3 py-2 text-right whitespace-nowrap space-x-1"><button type="button" class="lplus px-2 py-1 rounded bg-emerald-50 text-emerald-700 font-semibold">+1 Paid</button><button type="button" class="ldel text-rose-500 px-1.5">Del</button></td>
           `;
           tr.querySelector('.lname').addEventListener('change', e => { orig.name = e.target.value; commit('Updated loan name'); });
+          tr.querySelector('.lcountry').addEventListener('change', e => { orig.country = e.target.value; orig.autoDeduct = orig.country === 'UAE'; commit(`Set ${orig.name} loan country to ${orig.country}`); });
           tr.querySelector('.ldue').addEventListener('change', e => { orig.dueDay = Math.min(31, Math.max(1, Number(e.target.value) || 1)); commit(`Updated due day for ${orig.name}`); });
           tr.querySelector('.ltot').addEventListener('change', e => { orig.totalAmount = Number(e.target.value) || 0; commit('Updated total loan amount'); });
           tr.querySelector('.lemi').addEventListener('change', e => { orig.monthlyEmi = Number(e.target.value) || 0; orig.totalAmount = orig.monthlyEmi * (Number(orig.totalMonths) || 0); commit('Updated loan EMI & total'); });
@@ -4403,6 +4610,10 @@
           card.innerHTML = `
             <div class="flex justify-between items-center gap-2">
               <input type="text" value="${escapeHtml(l.name)}" class="lname flex-1 px-2 py-1 rounded border border-slate-200 bg-amber-50 text-xs font-bold text-slate-900" />
+              <select class="lcountry px-1.5 py-1 rounded border border-slate-200 bg-white text-[11px] font-bold ${(l.country || 'UAE') === 'Pakistan' ? 'text-emerald-700' : 'text-indigo-700'}">
+                <option value="UAE" ${(l.country || 'UAE') === 'UAE' ? 'selected' : ''}>UAE</option>
+                <option value="Pakistan" ${(l.country || 'UAE') === 'Pakistan' ? 'selected' : ''}>Pakistan</option>
+              </select>
               <button type="button" class="ldel text-xs text-rose-500 font-medium px-2 py-1">Del</button>
             </div>
             <div class="grid grid-cols-2 gap-2 text-[11px]">
@@ -4421,6 +4632,7 @@
             </div>
           `;
           card.querySelector('.lname').addEventListener('change', e => { orig.name = e.target.value; commit('Updated loan name'); });
+          card.querySelector('.lcountry').addEventListener('change', e => { orig.country = e.target.value; orig.autoDeduct = orig.country === 'UAE'; commit(`Set ${orig.name} loan country to ${orig.country}`); });
           card.querySelector('.ltot').addEventListener('change', e => { orig.totalAmount = Number(e.target.value) || 0; commit('Updated total loan amount'); });
           card.querySelector('.lemi').addEventListener('change', e => { orig.monthlyEmi = Number(e.target.value) || 0; orig.totalAmount = orig.monthlyEmi * (Number(orig.totalMonths) || 0); commit('Updated loan EMI & total'); });
           card.querySelector('.lrate').addEventListener('change', e => { orig.interestRate = Number(e.target.value) || 0; commit('Updated loan interest rate'); });
@@ -4696,11 +4908,67 @@
       if (utilPct > 30) tips.push(`Card utilization is <strong>${utilPct.toFixed(1)}%</strong>—paying it below 30% boosts your AECB score.`);
       if (hamzaBnplCount > 6) tips.push(`You have <strong>${hamzaBnplCount} active Hamza BNPL plans</strong>—closing smaller Tabby & Tamara orders improves your credit profile.`);
       document.getElementById('aecbTipsBox').innerHTML = tips.map(t => `<p>• ${t}</p>`).join('');
+      renderLoanTester(m);
     }
 
     document.getElementById('tabbySearchInput').addEventListener('input', renderAll);
     document.getElementById('tabbyFilterSelect').addEventListener('change', renderAll);
     document.getElementById('chkAecbIncludeBnpl').addEventListener('change', () => renderSalaryFlowAndAecb(computeMetrics()));
+    document.getElementById('btnLoanTestPK')?.addEventListener('click', () => setLoanTestCountry('Pakistan'));
+    document.getElementById('btnLoanTestUAE')?.addEventListener('click', () => setLoanTestCountry('UAE'));
+    document.getElementById('presetPkApnaGhar')?.addEventListener('click', () => {
+      document.getElementById('loanTestName').value = 'Roshan Apna Ghar (1 Crore)';
+      document.getElementById('loanTestPrincipal').value = '10000000';
+      document.getElementById('loanTestRate').value = '5';
+      document.getElementById('loanTestYears').value = '10';
+      setLoanTestCountry('Pakistan');
+    });
+    document.getElementById('presetPkKibor')?.addEventListener('click', () => {
+      document.getElementById('loanTestName').value = 'Pakistan Bank Loan (KIBOR)';
+      document.getElementById('loanTestPrincipal').value = '10000000';
+      document.getElementById('loanTestRate').value = '14.4';
+      document.getElementById('loanTestYears').value = '10';
+      setLoanTestCountry('Pakistan');
+    });
+    document.getElementById('presetUaeLoan')?.addEventListener('click', () => {
+      document.getElementById('loanTestName').value = 'UAE Personal / Home Loan';
+      document.getElementById('loanTestPrincipal').value = '100000';
+      document.getElementById('loanTestRate').value = '7.5';
+      document.getElementById('loanTestYears').value = '4';
+      setLoanTestCountry('UAE');
+    });
+    ['loanTestName', 'loanTestPrincipal', 'loanTestRate', 'loanTestYears', 'chkLoanTestClubSpouse'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => { if (loanTestActive) renderAll(); else renderLoanTester(computeMetrics()); });
+      el.addEventListener('change', () => { if (loanTestActive) renderAll(); else renderLoanTester(computeMetrics()); });
+    });
+    document.getElementById('btnToggleLoanTestPreview')?.addEventListener('click', () => {
+      loanTestActive = !loanTestActive;
+      renderAll();
+      const info = getTestedLoanInfo();
+      showToast(loanTestActive ? `Previewing ${info.country} loan (${fmt(info.emiAed)}/mo) across Summary & 12M Chart` : 'Exited loan test preview');
+    });
+    document.getElementById('btnAddTestedLoan')?.addEventListener('click', () => {
+      const info = getTestedLoanInfo();
+      state.loans.push({
+        id: 'loan_' + Date.now(),
+        name: info.name,
+        country: info.country,
+        totalAmount: info.principalAed,
+        monthlyEmi: info.emiAed,
+        interestRate: info.ratePct,
+        totalMonths: info.months,
+        paidMonths: 0,
+        dueDay: 1,
+        salary: '1st (Hamza)',
+        autoDeduct: info.country === 'UAE'
+      });
+      loanTestActive = false;
+      commit(`Added ${info.country} loan: ${info.name} (${fmt(info.emiAed)}/mo)`);
+      showToast(`Added ${info.name} (${info.country}) to your Loans Tracker!`);
+    });
+
     document.getElementById('btnAddLoan').addEventListener('click', () => {
       state.loans.push({ id: 'ln_' + Date.now(), name: 'New Loan', totalAmount: 50000, monthlyEmi: 1000, interestRate: 5.0, totalMonths: 48, paidMonths: 0, dueDay: 1, salary: '1st (Hamza)', autoDeduct: false });
       commit('Added new loan');
