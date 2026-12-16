@@ -788,7 +788,7 @@
             Regular &amp; Extra Income
           </button>
           <button id="btnSalarySubTest" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5">
-            <span>Test 6 Months</span>
+            <span>Test 12 Months</span>
             <span id="salaryTestActiveDot" class="hidden w-2 h-2 rounded-full bg-emerald-500"></span>
           </button>
         </div>
@@ -854,8 +854,8 @@
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <div class="px-4 sm:px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-xs sm:text-sm font-bold text-slate-900">6-Month Salary, Overtime &amp; Lump-Sum Combined Estimate (C1–C6)</h2>
-              <p class="text-[11px] text-slate-500 mt-0.5">Simulate salary dips or overtime boosts for both Hamza &amp; Fareen across the next 6 months — and combine live with your Lump-Sum Payoff &amp; New Loan tests. Real saved data stays untouched.</p>
+              <h2 class="text-xs sm:text-sm font-bold text-slate-900">12-Month Salary, Overtime &amp; Lump-Sum Combined Estimate (C1–C12)</h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">Simulate salary dips or overtime boosts for both Hamza &amp; Fareen across the full next 12 months — and combine live with your Lump-Sum Payoff &amp; New Loan tests. Real saved data stays untouched.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="btnToggleSalaryPreview" type="button" class="px-3.5 py-2 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-semibold transition shadow-xs">
@@ -3417,7 +3417,7 @@
         const prepaidMos = Array.from(lumpSumTestExtraPaid.values()).reduce((a, b) => a + b, 0);
         activeParts.push(`Lump Sum <strong>${fmt(lumpSumTestAmount)}</strong> (${lumpSumTestIds.size} cleared + ${prepaidMos}m prepaid)`);
       }
-      if (salOn) activeParts.push(`<strong>6-Month Salary/OT</strong>`);
+      if (salOn) activeParts.push(`<strong>12-Month Salary/OT</strong>`);
       if (loanOn) {
         const tl = getTestedLoanInfo();
         activeParts.push(`<strong>${escapeHtml(tl.country)} Loan Test</strong> (${fmt(tl.emiAed)}/mo · Starts ${escapeHtml(tl.firstDueLabel)})`);
@@ -3553,8 +3553,8 @@
     }
 
     function ensureSalaryTestScenarios(m) {
-      if (!Array.isArray(salaryTestScenarios) || salaryTestScenarios.length !== 6) {
-        salaryTestScenarios = [0, 1, 2, 3, 4, 5].map(idx => ({
+      if (!Array.isArray(salaryTestScenarios) || salaryTestScenarios.length !== 12) {
+        salaryTestScenarios = Array.from({ length: 12 }, (_, idx) => ({
           hamzaBase: m.baseHamza,
           hamzaOt: idx === 0 ? m.extraHamza : 0,
           fareenBase: m.baseFareen,
@@ -3589,7 +3589,7 @@
       const baseBillsOnly = m.billsTotal;
       let runningCum = 0;
       let runningNormalCum = 0;
-      const cycleTitles = ['Month 1 (This Cycle)', 'Month 2 (Next Cycle)', 'Month 3 (+2 Months)', 'Month 4 (+3 Months)', 'Month 5 (+4 Months)', 'Month 6 (+5 Months)'];
+      const cycleTitles = Array.from({ length: 12 }, (_, idx) => idx === 0 ? 'Month 1 (This Cycle)' : idx === 1 ? 'Month 2 (Next Cycle)' : `Month ${idx + 1} (+${idx} Months)`);
 
       return scenarios.map((sc, idx) => {
         const cNum = idx + 1;
@@ -3677,33 +3677,33 @@
       if (salLumpStat) {
         if (lumpOn) {
           const preMos = Array.from(lumpSumTestExtraPaid.values()).reduce((a, b) => a + b, 0);
-          salLumpStat.innerHTML = `<strong>Running Together!</strong> Including <strong>${fmt(lumpSumTestAmount)}</strong> Lump Sum (${lumpSumTestIds.size} cleared + ${preMos} mo prepaid) in all 6 months below.`;
+          salLumpStat.innerHTML = `<strong>Running Together!</strong> Including <strong>${fmt(lumpSumTestAmount)}</strong> Lump Sum (${lumpSumTestIds.size} cleared + ${preMos} mo prepaid) across all 12 months below.`;
         } else {
-          salLumpStat.textContent = 'Enter a lump-sum amount to run Lump-Sum payoffs (Priority 1 + 2) and your 6-month Salary/Overtime estimate together.';
+          salLumpStat.textContent = 'Enter a lump-sum amount to run Lump-Sum payoffs (Priority 1 + 2) and your 12-month Salary/Overtime estimate together.';
         }
       }
 
       const lastRes = results[results.length - 1];
       strip.innerHTML = `
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-          <span class="text-[11px] text-slate-500 block">6-Month Test Income</span>
+          <span class="text-[11px] text-slate-500 block">12-Month Test Income</span>
           <strong class="text-sm sm:text-base font-extrabold text-slate-900">${fmt(totInc)}</strong>
           <span class="block text-[10px] mt-0.5 ${totIncDelta >= 0 ? 'text-emerald-700' : 'text-rose-600'} font-semibold">${totIncDelta >= 0 ? '+' : ''}${fmt(totIncDelta)} vs normal</span>
         </div>
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-          <span class="text-[11px] text-slate-500 block">6-Month Scheduled Expenses</span>
+          <span class="text-[11px] text-slate-500 block">12-Month Scheduled Expenses</span>
           <strong class="text-sm sm:text-base font-extrabold text-slate-900">${fmt(totExp)}</strong>
           <span class="block text-[10px] ${lumpOn ? 'text-emerald-700 font-semibold' : 'text-slate-500'} mt-0.5">${lumpOn ? 'Includes Lump-Sum savings' : 'Bills, Loans, Tabby & PK'}</span>
         </div>
         <div class="rounded-xl ${totNet >= 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} border p-3">
-          <span class="text-[11px] ${totNet >= 0 ? 'text-emerald-700' : 'text-rose-700'} block">6-Month Net Cash Flow</span>
+          <span class="text-[11px] ${totNet >= 0 ? 'text-emerald-700' : 'text-rose-700'} block">12-Month Net Cash Flow</span>
           <strong class="text-sm sm:text-base font-extrabold ${totNet >= 0 ? 'text-emerald-900' : 'text-rose-900'}">${totNet >= 0 ? '+' : ''}${fmt(totNet)}</strong>
-          <span class="block text-[10px] ${totNet >= 0 ? 'text-emerald-700' : 'text-rose-700'} mt-0.5">Combined across C1–C6</span>
+          <span class="block text-[10px] ${totNet >= 0 ? 'text-emerald-700' : 'text-rose-700'} mt-0.5">Combined across C1–C12</span>
         </div>
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-          <span class="text-[11px] text-slate-500 block">Final Carryover (End of M6)</span>
+          <span class="text-[11px] text-slate-500 block">Final Carryover (End of M12)</span>
           <strong class="text-sm sm:text-base font-extrabold ${lastRes.runningCum >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${lastRes.runningCum >= 0 ? '+' : ''}${fmt(lastRes.runningCum)}</strong>
-          <span class="block text-[10px] text-slate-500 mt-0.5">After 6 months salary &amp; OT</span>
+          <span class="block text-[10px] text-slate-500 mt-0.5">After 12 months salary &amp; OT</span>
         </div>
       `;
 
@@ -3714,13 +3714,13 @@
         verdict.className = firstRec.idx === 1
           ? 'rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900'
           : 'rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900';
-        verdict.innerHTML = `<strong>Recovered in Month ${firstRec.idx + 1}${lumpTag}:</strong> Month 1 dips by <strong>${fmt(c1.netLeft)}</strong>, then recovers to <strong>+${fmt(firstRec.runningCum)}</strong> by Month ${firstRec.idx + 1}, reaching <strong>${lastRes.runningCum >= 0 ? '+' : ''}${fmt(lastRes.runningCum)}</strong> by Month 6.`;
+        verdict.innerHTML = `<strong>Recovered in Month ${firstRec.idx + 1}${lumpTag}:</strong> Month 1 dips by <strong>${fmt(c1.netLeft)}</strong>, then recovers to <strong>+${fmt(firstRec.runningCum)}</strong> by Month ${firstRec.idx + 1}, reaching <strong>${lastRes.runningCum >= 0 ? '+' : ''}${fmt(lastRes.runningCum)}</strong> by Month 12.`;
       } else if (totNet < 0) {
         verdict.className = 'rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900';
-        verdict.innerHTML = `<strong>6-Month Deficit Alert (${fmt(totNet)})${lumpTag}:</strong> Across all 6 months, expenses exceed tested income. Try combining a lump-sum payoff above or adjusting overtime.`;
+        verdict.innerHTML = `<strong>12-Month Deficit Alert (${fmt(totNet)})${lumpTag}:</strong> Across all 12 months, expenses exceed tested income. Try combining a lump-sum payoff above or adjusting overtime.`;
       } else {
         verdict.className = 'rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900';
-        verdict.innerHTML = `<strong>Healthy 6-Month Cushion${lumpTag}:</strong> Combined surplus of <strong>+${fmt(totNet)}</strong> (${results.map((r, i) => `M${i + 1}: ${r.netLeft >= 0 ? '+' : ''}${fmtNum(r.netLeft)}`).join(' · ')}).`;
+        verdict.innerHTML = `<strong>Healthy 12-Month Cushion${lumpTag}:</strong> Combined surplus of <strong>+${fmt(totNet)}</strong> (M1: ${results[0].netLeft >= 0 ? '+' : ''}${fmtNum(results[0].netLeft)} → M6 Cum: ${results[5].runningCum >= 0 ? '+' : ''}${fmtNum(results[5].runningCum)} → M12 Cum: ${lastRes.runningCum >= 0 ? '+' : ''}${fmtNum(lastRes.runningCum)}).`;
       }
 
       results.forEach(r => {
@@ -3837,7 +3837,7 @@
     document.getElementById('btnToggleSalaryPreview')?.addEventListener('click', () => {
       salaryTestActive = !salaryTestActive;
       renderAll();
-      showToast(salaryTestActive ? '12-Month Chart now previewing your 6-month tested salaries!' : 'Exited 12-Month salary test preview');
+      showToast(salaryTestActive ? 'Chart now previewing your 12-month tested salaries!' : 'Exited 12-Month salary test preview');
     });
 
     document.getElementById('salaryTestLumpInput')?.addEventListener('input', e => {
@@ -3883,7 +3883,7 @@
         salaryTestActive = true;
         applyTestPlanFromBudget(num);
         renderAll();
-        showToast(`Combined Test Active: Lump Sum ${fmt(num)} + 6-Month Salary/OT!`);
+        showToast(`Combined Test Active: Lump Sum ${fmt(num)} + 12-Month Salary/OT!`);
       }
     });
 
