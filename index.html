@@ -5660,7 +5660,7 @@ body.r-tool main{padding-bottom:110px!important}
 .r-group{margin:0 14px;background:var(--card);border-radius:20px;overflow:hidden}
 .r-item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);width:100%;text-align:left;color:var(--ink)}.r-item:last-child{border:0}
 .r-ico{flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:#9d1c2816;color:var(--red)}.r-ico svg{width:20px;height:20px}
-.r-mid{flex:1;min-width:0;text-align:left}.r-mid b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r-mid small{display:block;font-size:12px;color:var(--mut)}
+.r-mid{flex:1;min-width:0;text-align:left}.r-mid b{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere}.r-mid small{display:block;font-size:12px;color:var(--mut)}
 .r-amt{font-weight:700;font-size:15px;white-space:nowrap;text-align:right}
 .r-pay{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);color:transparent;font-weight:700}.r-pay[aria-pressed=true]{background:#1c9b5f;border-color:#1c9b5f;color:#fff}
 .r-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 14px}
@@ -5681,7 +5681,29 @@ body.r-tool main{padding-bottom:110px!important}
 #rNav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut)}#rNav svg{width:22px;height:22px}#rNav button[aria-current=page]{color:var(--red)}
 #rNav #rAdd{flex:0 0 56px;height:56px;justify-content:center;border-radius:50%;background:var(--red);color:#fff;font-size:30px}
 .xs button[aria-pressed=true],.xsave{background:#9d1c28!important;color:#fff}
-@media print{#rNav,#xSheet{display:none!important}}
+@media (max-width:359px){.r-big{font-size:32px}.r-grid{gap:8px}.r-ico{width:34px;height:34px}.r-item{gap:8px;padding:11px 10px}.r-item .r-ico{display:none}.r-amt{font-size:13px}.r-card b{font-size:15px}}
+@media (min-width:700px){
+#rApp{max-width:720px}.r-top{margin-top:14px;border-radius:28px}
+#rApp[data-route=home] .r-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#rNav{bottom:14px;width:520px;border-radius:26px}
+#xSheet{align-items:center!important}.xs{border-radius:28px!important;max-height:88vh!important}
+}
+@media (min-width:1024px){
+body{padding-left:216px}
+#rApp{max-width:1000px;padding:8px 16px 40px}
+#rNav{left:14px;top:14px;bottom:14px;width:188px;transform:none;flex-direction:column;align-items:stretch;gap:6px;padding:16px 12px;border-radius:24px}
+#rNav button{flex:none;flex-direction:row;gap:12px;padding:12px 14px;border-radius:14px;font-size:14px}
+#rNav button[aria-current=page]{background:#9d1c2816}
+#rNav #rAdd{order:-1;flex:none;height:48px;border-radius:14px;margin-bottom:10px;background:var(--red,#9d1c28)}
+#rApp[data-route=home]{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:8px;align-content:start;align-items:start}
+#rApp[data-route=home]>:nth-child(-n+2){grid-column:1/-1}
+#rApp[data-route=home]>:nth-child(3){grid-area:3/1}#rApp[data-route=home]>:nth-child(4){grid-area:4/1}
+#rApp[data-route=home]>:nth-child(5){grid-area:3/2}#rApp[data-route=home]>:nth-child(6){grid-area:4/2}
+#rApp[data-route=home] .r-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#rApp:not([data-route=home]){max-width:780px}
+}
+@media (orientation:landscape) and (max-height:500px){.r-top{padding-top:10px;padding-bottom:40px}.r-big{font-size:30px}#rNav{padding-top:4px;padding-bottom:4px}#rNav #rAdd{height:44px;flex-basis:44px}}
+@media print{body{padding-left:0}#rNav,#xSheet{display:none!important}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
@@ -5862,6 +5884,7 @@ body.r-tool main{padding-bottom:110px!important}
   const item = (name, icon, fn) => { const b = press('', undefined, fn); add(b, svg(icon).firstChild, document.createTextNode(name)); b.dataset.tab = name; nav.append(b); };
   const mark = name => [...nav.children].forEach(b => b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   const draw = () => {
+    app.dataset.route = route;
     app.replaceChildren(...screens[route](data()));
     mark(route === 'home' ? 'Home' : route === 'list' ? 'Checklist' : '');
   };
@@ -5873,6 +5896,14 @@ body.r-tool main{padding-bottom:110px!important}
   item('History', 'clock', () => window.rHistory());
   item('Account', 'user', () => window.rAccount());
   document.body.append(nav);
+  const system = window.matchMedia('(prefers-color-scheme: dark)');
+  const followDevice = () => {
+    let saved = null;
+    try { saved = localStorage.getItem('family_budget_dark_v1'); } catch (e) {}
+    if (saved === null) { darkMode = system.matches; applyTheme(); }
+  };
+  system.addEventListener('change', followDevice);
+  followDevice();
   const originalRender = renderAll;
   renderAll = function () { originalRender(); draw(); };
   window.rDraw = draw;
