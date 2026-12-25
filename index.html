@@ -788,7 +788,7 @@
             Regular &amp; Extra Income
           </button>
           <button id="btnSalarySubTest" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100 flex items-center justify-center gap-1.5">
-            <span>Test 12 Months</span>
+            <span>Test 6 Months</span>
             <span id="salaryTestActiveDot" class="hidden w-2 h-2 rounded-full bg-emerald-500"></span>
           </button>
         </div>
@@ -854,8 +854,8 @@
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <div class="px-4 sm:px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-xs sm:text-sm font-bold text-slate-900">12-Month Salary, Overtime &amp; Lump-Sum Combined Estimate (C1–C12)</h2>
-              <p class="text-[11px] text-slate-500 mt-0.5">Simulate salary dips or overtime boosts for both Hamza &amp; Fareen across the full next 12 months — and combine live with your Lump-Sum Payoff &amp; New Loan tests. Real saved data stays untouched.</p>
+              <h2 class="text-xs sm:text-sm font-bold text-slate-900">6-Month Salary, Overtime &amp; Lump-Sum Combined Estimate (C1–C6)</h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">Simulate salary dips or overtime boosts for both Hamza &amp; Fareen across the next 6 months — and combine live with your Lump-Sum Payoff &amp; New Loan tests. Real saved data stays untouched.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="btnToggleSalaryPreview" type="button" class="px-3.5 py-2 rounded-full bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-semibold transition shadow-xs">
@@ -3417,7 +3417,7 @@
         const prepaidMos = Array.from(lumpSumTestExtraPaid.values()).reduce((a, b) => a + b, 0);
         activeParts.push(`Lump Sum <strong>${fmt(lumpSumTestAmount)}</strong> (${lumpSumTestIds.size} cleared + ${prepaidMos}m prepaid)`);
       }
-      if (salOn) activeParts.push(`<strong>12-Month Salary/OT</strong>`);
+      if (salOn) activeParts.push(`<strong>6-Month Salary/OT</strong>`);
       if (loanOn) {
         const tl = getTestedLoanInfo();
         activeParts.push(`<strong>${escapeHtml(tl.country)} Loan Test</strong> (${fmt(tl.emiAed)}/mo · Starts ${escapeHtml(tl.firstDueLabel)})`);
@@ -3553,8 +3553,8 @@
     }
 
     function ensureSalaryTestScenarios(m) {
-      if (!Array.isArray(salaryTestScenarios) || salaryTestScenarios.length !== 12) {
-        salaryTestScenarios = Array.from({ length: 12 }, (_, idx) => ({
+      if (!Array.isArray(salaryTestScenarios) || salaryTestScenarios.length !== 6) {
+        salaryTestScenarios = [0, 1, 2, 3, 4, 5].map(idx => ({
           hamzaBase: m.baseHamza,
           hamzaOt: idx === 0 ? m.extraHamza : 0,
           fareenBase: m.baseFareen,
@@ -3589,7 +3589,7 @@
       const baseBillsOnly = m.billsTotal;
       let runningCum = 0;
       let runningNormalCum = 0;
-      const cycleTitles = Array.from({ length: 12 }, (_, idx) => idx === 0 ? 'Month 1 (This Cycle)' : idx === 1 ? 'Month 2 (Next Cycle)' : `Month ${idx + 1} (+${idx} Months)`);
+      const cycleTitles = ['Month 1 (This Cycle)', 'Month 2 (Next Cycle)', 'Month 3 (+2 Months)', 'Month 4 (+3 Months)', 'Month 5 (+4 Months)', 'Month 6 (+5 Months)'];
 
       return scenarios.map((sc, idx) => {
         const cNum = idx + 1;
@@ -3677,33 +3677,33 @@
       if (salLumpStat) {
         if (lumpOn) {
           const preMos = Array.from(lumpSumTestExtraPaid.values()).reduce((a, b) => a + b, 0);
-          salLumpStat.innerHTML = `<strong>Running Together!</strong> Including <strong>${fmt(lumpSumTestAmount)}</strong> Lump Sum (${lumpSumTestIds.size} cleared + ${preMos} mo prepaid) across all 12 months below.`;
+          salLumpStat.innerHTML = `<strong>Running Together!</strong> Including <strong>${fmt(lumpSumTestAmount)}</strong> Lump Sum (${lumpSumTestIds.size} cleared + ${preMos} mo prepaid) in all 6 months below.`;
         } else {
-          salLumpStat.textContent = 'Enter a lump-sum amount to run Lump-Sum payoffs (Priority 1 + 2) and your 12-month Salary/Overtime estimate together.';
+          salLumpStat.textContent = 'Enter a lump-sum amount to run Lump-Sum payoffs (Priority 1 + 2) and your 6-month Salary/Overtime estimate together.';
         }
       }
 
       const lastRes = results[results.length - 1];
       strip.innerHTML = `
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-          <span class="text-[11px] text-slate-500 block">12-Month Test Income</span>
+          <span class="text-[11px] text-slate-500 block">6-Month Test Income</span>
           <strong class="text-sm sm:text-base font-extrabold text-slate-900">${fmt(totInc)}</strong>
           <span class="block text-[10px] mt-0.5 ${totIncDelta >= 0 ? 'text-emerald-700' : 'text-rose-600'} font-semibold">${totIncDelta >= 0 ? '+' : ''}${fmt(totIncDelta)} vs normal</span>
         </div>
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-          <span class="text-[11px] text-slate-500 block">12-Month Scheduled Expenses</span>
+          <span class="text-[11px] text-slate-500 block">6-Month Scheduled Expenses</span>
           <strong class="text-sm sm:text-base font-extrabold text-slate-900">${fmt(totExp)}</strong>
           <span class="block text-[10px] ${lumpOn ? 'text-emerald-700 font-semibold' : 'text-slate-500'} mt-0.5">${lumpOn ? 'Includes Lump-Sum savings' : 'Bills, Loans, Tabby & PK'}</span>
         </div>
         <div class="rounded-xl ${totNet >= 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} border p-3">
-          <span class="text-[11px] ${totNet >= 0 ? 'text-emerald-700' : 'text-rose-700'} block">12-Month Net Cash Flow</span>
+          <span class="text-[11px] ${totNet >= 0 ? 'text-emerald-700' : 'text-rose-700'} block">6-Month Net Cash Flow</span>
           <strong class="text-sm sm:text-base font-extrabold ${totNet >= 0 ? 'text-emerald-900' : 'text-rose-900'}">${totNet >= 0 ? '+' : ''}${fmt(totNet)}</strong>
-          <span class="block text-[10px] ${totNet >= 0 ? 'text-emerald-700' : 'text-rose-700'} mt-0.5">Combined across C1–C12</span>
+          <span class="block text-[10px] ${totNet >= 0 ? 'text-emerald-700' : 'text-rose-700'} mt-0.5">Combined across C1–C6</span>
         </div>
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-          <span class="text-[11px] text-slate-500 block">Final Carryover (End of M12)</span>
+          <span class="text-[11px] text-slate-500 block">Final Carryover (End of M6)</span>
           <strong class="text-sm sm:text-base font-extrabold ${lastRes.runningCum >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${lastRes.runningCum >= 0 ? '+' : ''}${fmt(lastRes.runningCum)}</strong>
-          <span class="block text-[10px] text-slate-500 mt-0.5">After 12 months salary &amp; OT</span>
+          <span class="block text-[10px] text-slate-500 mt-0.5">After 6 months salary &amp; OT</span>
         </div>
       `;
 
@@ -3714,13 +3714,13 @@
         verdict.className = firstRec.idx === 1
           ? 'rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900'
           : 'rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900';
-        verdict.innerHTML = `<strong>Recovered in Month ${firstRec.idx + 1}${lumpTag}:</strong> Month 1 dips by <strong>${fmt(c1.netLeft)}</strong>, then recovers to <strong>+${fmt(firstRec.runningCum)}</strong> by Month ${firstRec.idx + 1}, reaching <strong>${lastRes.runningCum >= 0 ? '+' : ''}${fmt(lastRes.runningCum)}</strong> by Month 12.`;
+        verdict.innerHTML = `<strong>Recovered in Month ${firstRec.idx + 1}${lumpTag}:</strong> Month 1 dips by <strong>${fmt(c1.netLeft)}</strong>, then recovers to <strong>+${fmt(firstRec.runningCum)}</strong> by Month ${firstRec.idx + 1}, reaching <strong>${lastRes.runningCum >= 0 ? '+' : ''}${fmt(lastRes.runningCum)}</strong> by Month 6.`;
       } else if (totNet < 0) {
         verdict.className = 'rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900';
-        verdict.innerHTML = `<strong>12-Month Deficit Alert (${fmt(totNet)})${lumpTag}:</strong> Across all 12 months, expenses exceed tested income. Try combining a lump-sum payoff above or adjusting overtime.`;
+        verdict.innerHTML = `<strong>6-Month Deficit Alert (${fmt(totNet)})${lumpTag}:</strong> Across all 6 months, expenses exceed tested income. Try combining a lump-sum payoff above or adjusting overtime.`;
       } else {
         verdict.className = 'rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900';
-        verdict.innerHTML = `<strong>Healthy 12-Month Cushion${lumpTag}:</strong> Combined surplus of <strong>+${fmt(totNet)}</strong> (M1: ${results[0].netLeft >= 0 ? '+' : ''}${fmtNum(results[0].netLeft)} → M6 Cum: ${results[5].runningCum >= 0 ? '+' : ''}${fmtNum(results[5].runningCum)} → M12 Cum: ${lastRes.runningCum >= 0 ? '+' : ''}${fmtNum(lastRes.runningCum)}).`;
+        verdict.innerHTML = `<strong>Healthy 6-Month Cushion${lumpTag}:</strong> Combined surplus of <strong>+${fmt(totNet)}</strong> (${results.map((r, i) => `M${i + 1}: ${r.netLeft >= 0 ? '+' : ''}${fmtNum(r.netLeft)}`).join(' · ')}).`;
       }
 
       results.forEach(r => {
@@ -3837,7 +3837,7 @@
     document.getElementById('btnToggleSalaryPreview')?.addEventListener('click', () => {
       salaryTestActive = !salaryTestActive;
       renderAll();
-      showToast(salaryTestActive ? 'Chart now previewing your 12-month tested salaries!' : 'Exited 12-Month salary test preview');
+      showToast(salaryTestActive ? '12-Month Chart now previewing your 6-month tested salaries!' : 'Exited 12-Month salary test preview');
     });
 
     document.getElementById('salaryTestLumpInput')?.addEventListener('input', e => {
@@ -3883,7 +3883,7 @@
         salaryTestActive = true;
         applyTestPlanFromBudget(num);
         renderAll();
-        showToast(`Combined Test Active: Lump Sum ${fmt(num)} + 12-Month Salary/OT!`);
+        showToast(`Combined Test Active: Lump Sum ${fmt(num)} + 6-Month Salary/OT!`);
       }
     });
 
@@ -5557,5 +5557,285 @@ function doPost(e) {
     applyResponsiveLayout();
     renderAll();
   </script>
+<style>
+#xSheet{position:fixed;inset:0;z-index:45;background:rgba(15,8,35,.5);display:flex;align-items:flex-end;justify-content:center}
+#xSheet[hidden]{display:none}
+.xs{width:min(460px,100%);max-height:94%;overflow:auto;background:var(--paper,#f2f1f5);color:var(--ink,#1a1238);border-radius:28px 28px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.xs button{font-weight:600;border-radius:14px}
+.xhead{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:700;margin-bottom:12px}
+.xrow{display:flex;gap:8px;overflow-x:auto;margin:10px 0}
+.xrow button,.xcard,.xkeys button{background:var(--card,#fff);padding:10px 14px;white-space:nowrap}
+.xs button[aria-pressed=true],.xsave{background:#8250ff!important;color:#fff}
+.xamt{text-align:center;font-size:40px;font-weight:800;padding:10px}
+.xkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.xkeys button{font-size:22px}
+.xsave{width:100%;padding:14px;margin-top:12px}
+.xcard{display:flex;justify-content:space-between;gap:10px;align-items:center;border-radius:16px;margin-bottom:8px;width:100%;font-size:14px}
+</style>
+<script>
+(() => {
+  const CATS = ['Groceries', 'Food', 'Travel', 'Car', 'Home', 'Health', 'Shopping', 'Other'];
+  const sheet = document.createElement('div'); sheet.id = 'xSheet'; sheet.hidden = true;
+  document.body.append(sheet);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; if (tag === 'button') n.type = 'button'; return n; };
+  const btn = (cls, text, fn) => { const b = el('button', cls, text); b.addEventListener('click', e => { e.stopPropagation(); fn(b); }); return b; };
+  const money = n => 'AED ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const close = () => { sheet.hidden = true; };
+  const open = title => {
+    const box = el('div', 'xs'), head = el('div', 'xhead');
+    head.append(el('span', '', title), btn('', '✕', close));
+    box.append(head); sheet.replaceChildren(box); sheet.hidden = false; return box;
+  };
+  const chips = (names, current, pick) => {
+    const row = el('div', 'xrow');
+    names.forEach(n => {
+      const b = btn('', n, () => { [...row.children].forEach(c => c.setAttribute('aria-pressed', c === b)); pick(n); });
+      b.setAttribute('aria-pressed', n === current); row.append(b);
+    });
+    return row;
+  };
+  const addScreen = () => {
+    const box = open('Log money'), amt = el('div', 'xamt', 'AED 0'), keys = el('div', 'xkeys');
+    let value = '', type = 'Expense', cat = CATS[0];
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].forEach(k => keys.append(btn('', k, () => {
+      if (k === '⌫') value = value.slice(0, -1);
+      else if (/^\d{0,7}(\.\d{0,2})?$/.test(value + k)) value += k;
+      amt.textContent = 'AED ' + (value || '0');
+    })));
+    const save = btn('xsave', 'Save', () => {
+      const amount = Number(value);
+      if (!(amount > 0)) { amt.textContent = 'Enter an amount'; return; }
+      state.expenses = [{ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), at: Date.now(), type, cat, amount, by: activeActor }, ...(state.expenses || [])];
+      commit(`Logged ${type.toLowerCase()} ${money(amount)} (${cat})`);
+      historyScreen();
+    });
+    box.append(chips(['Expense', 'Income'], type, v => { type = v; }), amt, chips(CATS, cat, v => { cat = v; }), keys, save);
+  };
+  const historyScreen = () => {
+    const box = open('Spending history'), all = state.expenses || [];
+    const now = new Date(), m = now.getMonth() - (now.getDate() < 27 ? 1 : 0);
+    const start = new Date(now.getFullYear(), m, 27).getTime(), before = new Date(now.getFullYear(), m - 1, 27).getTime();
+    const spent = list => list.filter(x => x.type === 'Expense').reduce((t, x) => t + x.amount, 0);
+    const current = all.filter(x => x.at >= start);
+    const line = (a, b) => { const r = el('div', 'xcard'); r.append(el('span', '', a), el('b', '', b)); box.append(r); return r; };
+    line('Spent this cycle', money(spent(current)));
+    line('Spent last cycle', money(spent(all.filter(x => x.at >= before && x.at < start))));
+    CATS.forEach(c => { const total = spent(current.filter(x => x.cat === c)); if (total) line(c, money(total)); });
+    box.append(el('p', 'xhead', all.length ? 'Entries' : 'Nothing logged yet'));
+    all.slice(0, 100).forEach(x => {
+      const r = line(`${x.cat} · ${x.by} · ${new Date(x.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`, (x.type === 'Income' ? '+' : '−') + money(x.amount));
+      r.append(btn('', '✕', b => {
+        if (b.textContent !== 'Delete?') { b.textContent = 'Delete?'; return; }
+        state.expenses = state.expenses.filter(e => e.id !== x.id);
+        commit(`Deleted ${money(x.amount)} (${x.cat})`);
+        historyScreen();
+      }));
+    });
+  };
+  const accountScreen = () => {
+    const box = open('Account');
+    const tap = id => () => { if (id === 'btnResetBudget' && !confirm('Reset all budget data to the starting workbook figures? This replaces your entries.')) return; close(); document.getElementById(id).click(); };
+    box.append(chips(['Fareen', 'Hamza'], activeActor, n => { setActiveActor(n); window.rDraw(); }));
+    [['Save to Drive', 'btnHeaderSync'], ['Drive settings', 'btnOpenDrive'], ['Light or dark mode', 'btnToggleTheme'], ['Export backup', 'btnExportJson'], ['Import backup', 'inputImportJson'], ['Export CSV', 'btnExportCsv'], ['Print or save PDF', 'btnPrintSummary'], ['Copy shareable snapshot', 'btnCopySnapshot'], ['Reset to workbook data', 'btnResetBudget']]
+      .forEach(([name, id]) => box.append(btn('xcard', name, tap(id))));
+  };
+  sheet.addEventListener('click', e => { e.stopPropagation(); if (e.target === sheet) close(); });
+  window.rLog = addScreen; window.rHistory = historyScreen; window.rAccount = accountScreen;
+})();
+</script>
+<style id="ruby">
+body{background:#eef0f3!important;font-family:'Manrope',system-ui,sans-serif!important}
+header.flame-hero{background:#2a0508!important}
+.flame-hero,.black-card-viz{background:linear-gradient(150deg,#4a0a10,#140203)!important}
+#desktopNav,#mobileBottomNav{display:none!important}
+main{max-width:520px}body:not(.r-home) main{max-width:900px;padding-bottom:110px!important}
+body.r-home header{display:none}body.r-home main{padding:0 0 110px!important}
+body.r-home:not(.r-list):not(.r-save) #tab-summary>:not(#rHome){display:none!important}
+body.r-home.r-list #tab-summary>:not(.in-list),body.r-home.r-save #tab-summary>:not(.in-save){display:none!important}
+body.r-home.r-list #rHome,body.r-home.r-save #rHome{display:none}
+body.r-home.r-list #tab-summary>.in-list:not(.hidden),body.r-home.r-save #tab-summary>.in-save{display:block!important;margin:12px}
+body.r-home.r-list #tab-summary>.grid.in-list,body.r-home.r-save #tab-summary>.grid.in-save{display:grid!important}
+header.flame-hero>div:first-child>div:last-child,header #deviceModeBadge,#desktopNav{display:none!important}
+#rHome{margin:0;color:#15161a}
+.r-top{background:radial-gradient(circle at 75% 20%,#8c1620 0,#3a060a 45%,#120102 100%);color:#fff;padding:calc(16px + env(safe-area-inset-top,0px)) 0 44px}
+.r-bar{display:flex;gap:10px;align-items:center;padding:0 18px}.r-bar span{flex:1;font-size:13px;opacity:.8}
+.r-round{width:46px;height:46px;border-radius:50%;border:1px solid #ffffff30;background:#ffffff10;color:#fff;display:grid;place-items:center;font-weight:700;position:relative}
+.r-round em{position:absolute;top:-2px;right:-2px;background:#ff3b47;border-radius:99px;font:700 10px/16px system-ui;min-width:16px}
+.r-slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-top:18px}
+.r-slide{flex:0 0 100%;scroll-snap-align:start;padding:0 22px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:16px;min-height:150px}
+.r-slide p{font-size:21px;line-height:1.45}
+.r-cta{padding:12px 30px;border-radius:99px;background:#0d0102;color:#fff;border:1px solid #c11f2e;box-shadow:0 0 22px -4px #e3263a;font-weight:600;font-size:14px}
+.r-dots{display:flex;gap:5px;justify-content:center;margin-top:14px}.r-dots i{width:6px;height:6px;border-radius:9px;background:#ffffff55}.r-dots i.on{width:22px;background:#fff}
+.r-cards{margin-top:-26px;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px;position:relative}
+.r-card{background:linear-gradient(160deg,#fff,#f6f7f9);border-radius:20px;padding:16px;text-align:left;box-shadow:0 10px 26px -18px #0007;display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;color:#15161a}
+.r-card.wide{grid-column:1/-1}.r-card b{font-size:14px;font-weight:600}.r-card small{color:#6b6f7a;font-size:12px}.r-card strong{font-size:21px;font-weight:500;overflow-wrap:anywhere}
+.r-meter{height:12px;background:repeating-linear-gradient(90deg,#d5d7dc 0 4px,#fff0 4px 7px);position:relative}.r-meter i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,#8c1620 0 4px,#fff0 4px 7px)}
+.r-hide .r-money{filter:blur(8px)}
+.r-more{display:block;margin:14px auto;padding:10px 20px;border-radius:99px;background:#fff;font-weight:600;font-size:13px;color:#15161a}
+#rNav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:40;width:min(520px,100%);display:flex;align-items:center;gap:2px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:#fffffff5;border-radius:28px 28px 0 0;box-shadow:0 -10px 30px -18px #0008}
+#rNav button{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:#4b4f59;padding:6px 0;border-radius:99px}#rNav svg{width:24px;height:24px}
+#rNav button[aria-current=page]{background:#f7e3e5;color:#8c1620}
+#rNav #rAdd{flex:0 0 58px;height:58px;justify-content:center;background:radial-gradient(circle at 65% 30%,#c11f2e,#2a0305 70%);color:#fff;font-size:30px}
+.r-chart{background:#fff;border-radius:20px;padding:16px;margin-bottom:10px;color:#15161a}
+.r-row{margin:10px 0;font-size:13px}.r-row div{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}.r-row i{display:block;height:9px;border-radius:9px;background:#eceef1;overflow:hidden}.r-row i b{display:block;height:100%;background:linear-gradient(90deg,#8c1620,#e3263a)}
+:root{--paper:#eef0f3;--card:#fff;--ink:#15161a}
+.xs button[aria-pressed=true],.xsave{background:#8c1620!important;color:#fff}
+@media print{#rNav,#rHome,#xSheet{display:none!important}body.r-home #tab-summary>*{display:block!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+(() => {
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; if (tag === 'button') n.type = 'button'; return n; };
+  const press = (cls, text, fn) => { const b = el('button', cls, text); b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b; };
+  const aed = v => 'AED ' + Math.round(Number(v) || 0).toLocaleString('en-US');
+  const sum = (list, f) => list.reduce((t, x) => t + (Number(f(x)) || 0), 0);
+  const home = el('div'); home.id = 'rHome';
+  const parts = [...document.getElementById('tab-summary').children];
+  [1, 6, 7].forEach(i => parts[i].classList.add('in-list'));
+  [3, 4, 8].forEach(i => parts[i].classList.add('in-save'));
+  document.getElementById('tab-summary').prepend(home);
+  const data = () => {
+    const m = computeMetrics();
+    const plans = m.tabbyActive.filter(p => p.name.trim() && p.rem > 0);
+    const tamara = plans.filter(p => /tamara/i.test(p.name)), tabby = plans.filter(p => !/tamara/i.test(p.name));
+    const due = list => sum(list.filter(p => p.dueThisCycle), p => p.monthly);
+    const loans = state.loans.filter(l => l.name);
+    const paid = sum(loans, l => l.paidMonths), months = sum(loans, l => l.totalMonths);
+    return { m, tabby, tamara, tabbyDue: due(tabby), tamaraDue: due(tamara), loans, loanPct: months ? Math.min(100, Math.round(paid / months * 100)) : 0,
+      comm: m.commActive.filter(c => c.name.trim() && Number(c.monthsLeft) > 0), bills: state.bills.filter(b => b.name && Number(b.amount) > 0) };
+  };
+  const outflows = d => [['Loans', d.m.loansMonthlyTotal], ['Bills', d.m.billsTotal], ['Tabby', d.tabbyDue], ['Tamara', d.tamaraDue], ['Committees', d.m.pkMonthlyTotal], ['Cards', d.m.cardsMonthlyTotal]].filter(r => r[1] > 0);
+  const views = {
+    balance: ['Savings ahead', 'summary', d => [['Left over this cycle', d.m.netRemaining]], d => d.m.projection.map(p => [p.label, p.cumSavings])],
+    income: ['Income', 'income', d => [['This cycle', d.m.grandIncome]], d => [['Hamza salary', d.m.baseHamza], ['Fareen salary', d.m.baseFareen], ['Hamza extra', d.m.extraHamza], ['Fareen extra', d.m.extraFareen]]],
+    expenses: ['Expenses', 'bills', d => [['Going out this cycle', d.m.totalOutflows]], outflows],
+    loans: ['Loans', 'aecb', d => [['Outstanding', d.m.loansRemTotal], ['Monthly', d.m.loansMonthlyTotal]], d => d.loans.map(l => [`${l.name} (${l.paidMonths}/${l.totalMonths} paid)`, Math.max(0, l.totalMonths - l.paidMonths) * l.monthlyEmi])],
+    tabby: ['Tabby', 'tabby', d => [['Still to pay', sum(d.tabby, p => p.rem)], ['Due this cycle', d.tabbyDue]], d => d.tabby.map(p => [`${p.name} (${p.left} left)`, p.rem])],
+    tamara: ['Tamara', 'tabby', d => [['Still to pay', sum(d.tamara, p => p.rem)], ['Due this cycle', d.tamaraDue]], d => d.tamara.map(p => [`${p.name} (${p.left} left)`, p.rem])],
+    committees: ['Committees', 'committees', d => [['This cycle', d.m.pkMonthlyTotal]], d => d.comm.map(c => [`${c.name} (${c.monthsLeft} left)`, c.outflow])],
+    bills: ['Bills', 'bills', d => [['Total', d.m.billsTotal]], d => d.bills.map(b => [b.name, b.amount])],
+    cards: ['Cards', 'aecb', d => [['Used', d.m.cardsUsedTotal], ['Available', d.m.cardsLimitTotal - d.m.cardsUsedTotal]], d => d.m.cardsList.map(c => [c.name, c.used])]
+  };
+  const sheet = () => document.getElementById('xSheet');
+  const frame = title => {
+    const box = el('div', 'xs'), head = el('div', 'xhead');
+    head.append(el('span', '', title), press('', '✕', () => { sheet().hidden = true; }));
+    box.append(head); sheet().replaceChildren(box); sheet().hidden = false; return box;
+  };
+  const show = key => {
+    const [title, tab, totals, rows] = views[key], d = data(), box = frame(title);
+    totals(d).forEach(([name, v]) => { const c = el('div', 'xcard'); c.append(el('span', '', name), el('b', '', aed(v))); box.append(c); });
+    const list = rows(d), chart = el('div', 'r-chart'), max = Math.max(1, ...list.map(r => Math.abs(Number(r[1]) || 0)));
+    list.forEach(([name, v]) => {
+      const row = el('div', 'r-row'), top = el('div'), track = el('i'), fill = el('b');
+      top.append(el('span', '', name), el('span', '', aed(v)));
+      fill.style.width = Math.abs(v) / max * 100 + '%'; track.append(fill); row.append(top, track); chart.append(row);
+      const to = key === 'expenses' && name.toLowerCase();
+      if (to) { row.setAttribute('role', 'button'); row.tabIndex = 0; row.style.cursor = 'pointer'; top.firstChild.textContent = name + ' ›'; row.onclick = e => { e.stopPropagation(); show(to); }; row.onkeydown = e => { if (e.key === 'Enter') show(to); }; }
+    });
+    if (!list.length) chart.append(el('p', '', 'Nothing here yet.'));
+    box.append(chart);
+    if (key !== 'expenses') box.append(press('xsave', key === 'balance' ? 'Plan savings' : 'Edit', () => go(tab, key === 'balance' ? 'r-save' : '')));
+  };
+  const suggestions = d => {
+    const out = [], plans = [...d.tabby, ...d.tamara], income = d.m.grandIncome;
+    if (d.m.netRemaining < 0) out.push([`You are ${aed(-d.m.netRemaining)} short this cycle. Check what can move or wait.`, 'expenses']);
+    else out.push([`You have ${aed(d.m.netRemaining)} left this cycle. Consider moving some to savings.`, 'balance']);
+    const pay = d.tabbyDue + d.tamaraDue;
+    if (pay > 0) out.push([`Tabby and Tamara take ${aed(pay)} this cycle${income ? `, ${Math.round(pay / income * 100)}% of income` : ''}.`, d.tabbyDue >= d.tamaraDue ? 'tabby' : 'tamara']);
+    const last = plans.filter(p => p.left === 1);
+    if (last.length) out.push([`${last.length} plan${last.length > 1 ? 's have' : ' has'} one payment left, freeing ${aed(sum(last, p => p.monthly))} a month afterwards.`, /tamara/i.test(last[0].name) ? 'tamara' : 'tabby']);
+    const ending = d.comm.filter(c => Number(c.monthsLeft) <= 3);
+    if (ending.length) out.push([`${ending.length} committee${ending.length > 1 ? 's end' : ' ends'} within 3 months. Plan where that money goes.`, 'committees']);
+    const top = outflows(d).sort((a, b) => b[1] - a[1])[0];
+    if (top) out.push([`${top[0]} is your biggest outgoing at ${aed(top[1])} this cycle.`, 'expenses']);
+    return out;
+  };
+  let index = 0, hidden = false;
+  const draw = () => {
+    const d = data(), name = activeActor, items = suggestions(d);
+    const top = el('div', 'r-top'), bar = el('div', 'r-bar'), slides = el('div', 'r-slides'), dots = el('div', 'r-dots');
+    bar.append(el('span', '', `Hi, ${name}`));
+    const eye = press('r-round', '👁', () => { hidden = !hidden; home.classList.toggle('r-hide', hidden); }); eye.setAttribute('aria-label', 'Hide amounts');
+    bar.append(eye);
+    items.forEach(([text, key], i) => {
+      const s = el('div', 'r-slide'); s.append(el('p', 'r-money', text), press('r-cta', "Let's see", () => show(key))); slides.append(s);
+      dots.append(el('i', i === index ? 'on' : ''));
+    });
+    slides.addEventListener('scroll', () => { index = Math.round(slides.scrollLeft / (slides.clientWidth || 1)); [...dots.children].forEach((x, i) => x.classList.toggle('on', i === index)); });
+    top.append(bar, slides, dots);
+    const cards = el('div', 'r-cards');
+    const card = (key, title, label, value, extra = [], wide) => {
+      const b = press('r-card' + (wide ? ' wide' : ''), undefined, () => show(key));
+      b.append(el('b', '', title), el('small', '', label), el('strong', 'r-money', value), ...extra); cards.append(b);
+    };
+    const line = el('div'), values = d.m.projection.map(p => p.cumSavings), lo = Math.min(...values), hi = Math.max(...values);
+    line.innerHTML = `<svg viewBox="0 0 300 50" width="100%" height="50" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#8c1620" stroke-width="2" points="${values.map((v, i) => `${i / Math.max(1, values.length - 1) * 300},${46 - (v - lo) / (hi - lo || 1) * 42}`).join(' ')}"/></svg>`;
+    card('balance', 'Balance', 'Left over this cycle', aed(d.m.netRemaining), [line], true);
+    card('income', 'Income', 'This cycle', aed(d.m.grandIncome));
+    card('expenses', 'Expenses', 'This cycle', aed(d.m.totalOutflows));
+    const meter = el('div', 'r-meter'), fill = el('i'); fill.style.width = d.loanPct + '%'; meter.append(fill);
+    card('loans', 'Loans', 'Total outstanding', aed(d.m.loansRemTotal), [meter, el('small', '', `${d.loanPct}% of instalments paid`)]);
+    card('cards', 'Cards', 'Available limit', aed(d.m.cardsLimitTotal - d.m.cardsUsedTotal));
+    card('tabby', 'Tabby', 'Still to pay', aed(sum(d.tabby, p => p.rem)), [el('small', '', `${d.tabby.length} active plans`)]);
+    card('tamara', 'Tamara', 'Still to pay', aed(sum(d.tamara, p => p.rem)), [el('small', '', `${d.tamara.length} active plans`)]);
+    card('committees', 'Committees', 'This cycle', aed(d.m.pkMonthlyTotal));
+    card('bills', 'Bills', 'Monthly', aed(d.m.billsTotal));
+    const at = index;
+    home.replaceChildren(top, cards);
+    slides.scrollLeft = at * slides.clientWidth;
+  };
+  const nav = el('nav'); nav.id = 'rNav';
+  const icon = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+  const item = (name, path, fn) => { const b = press('', undefined, fn); b.innerHTML = icon(path) + name; b.dataset.tab = name; nav.append(b); return b; };
+  const mark = tab => [...nav.children].forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  const go = (tab, mode) => {
+    sheet().hidden = true;
+    switchTab(tab);
+    document.body.classList.toggle('r-home', tab === 'summary');
+    document.body.classList.remove('r-list', 'r-save');
+    if (mode) document.body.classList.add(mode);
+    mark(tab !== 'summary' ? '' : mode === 'r-list' ? 'Checklist' : mode ? '' : 'Home');
+    window.scrollTo(0, 0);
+    if (tab === 'summary') draw();
+  };
+  const menu = (title, list) => { const box = frame(title); list.forEach(([name, fn]) => box.append(press('xcard', name, fn))); };
+  item('Home', '<path d="M4 11 12 4l8 7v9H4zM10 20v-5h4v5"/>', () => go('summary'));
+  item('Checklist', '<path d="M4 6l2 2 3-3M4 15l2 2 3-3M12 7h8M12 16h8"/>', () => go('summary', 'r-list'));
+  const plus = press('', '+', () => menu('Add', [['Log spending', () => window.rLog()], ...[['Extra income', 'income', 'btnAddExtraIncome'], ['Tabby or Tamara plan', 'tabby', 'btnAddTabby'], ['Committee', 'committees', 'btnAddCommittee'], ['Bill', 'bills', 'btnAddBill'], ['Loan', 'aecb', 'btnAddLoan'], ['Card', 'aecb', 'btnAddCard']].map(([n, tab, id]) => [n, () => { go(tab); document.getElementById(id).click(); }])]));
+  plus.id = 'rAdd'; plus.setAttribute('aria-label', 'Add'); nav.append(plus);
+  item('History', '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>', () => window.rHistory());
+  item('Account', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>', () => window.rAccount());
+  document.body.append(nav);
+  const originalRender = renderAll;
+  renderAll = function () { originalRender(); draw(); };
+  window.rDraw = draw;
+  ['btnActorFareen', 'btnActorHamza', 'btnGateOffline'].forEach(id => document.getElementById(id).addEventListener('click', draw));
+  document.body.classList.add('r-home'); mark('Home'); draw();
+})();
+</script>
+<script>
+(() => {
+  const head = document.head;
+  const tag = (name, attrs) => { const n = document.createElement(name); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); head.append(n); return n; };
+  const view = document.querySelector('meta[name="viewport"]');
+  if (view && !view.content.includes('viewport-fit')) view.content += ', viewport-fit=cover';
+  const icon = size => {
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    const g = c.getContext('2d');
+    g.fillStyle = '#2a0508'; g.fillRect(0, 0, size, size);
+    g.fillStyle = '#ffffff'; g.font = `700 ${size * 0.46}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('27', size / 2, size / 2);
+    return c.toDataURL('image/png');
+  };
+  tag('meta', { name: 'theme-color', content: '#2a0508' });
+  tag('meta', { name: 'mobile-web-app-capable', content: 'yes' });
+  tag('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
+  tag('meta', { name: 'apple-mobile-web-app-title', content: 'Budget' });
+  tag('link', { rel: 'apple-touch-icon', href: icon(180) });
+  const manifest = { name: 'Family Budget', short_name: 'Budget', display: 'standalone', start_url: location.href.split('#')[0], background_color: '#eef0f3', theme_color: '#2a0508',
+    icons: [192, 512].map(s => ({ src: icon(s), sizes: `${s}x${s}`, type: 'image/png' })) };
+  tag('link', { rel: 'manifest', href: 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest)) });
+})();
+</script>
 </body>
 </html>
