@@ -5681,7 +5681,13 @@ body.r-tool main{padding-bottom:110px!important}
 #rNav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut)}#rNav svg{width:22px;height:22px}#rNav button[aria-current=page]{color:var(--red)}
 #rNav #rAdd{flex:0 0 56px;height:56px;justify-content:center;border-radius:50%;background:var(--red);color:#fff;font-size:30px}
 .xs button[aria-pressed=true],.xsave{background:#9d1c28!important;color:#fff}
-@media (max-width:359px){.r-big{font-size:32px}.r-grid{gap:8px}.r-ico{width:34px;height:34px}.r-item{gap:8px;padding:11px 10px}.r-item .r-ico{display:none}.r-amt{font-size:13px}.r-card b{font-size:15px}}
+.r-chartbox{margin:0 14px;background:var(--card);border-radius:20px;padding:16px;display:flex;align-items:center;gap:16px}
+.r-chartbox svg{flex:none;width:clamp(108px,30vw,190px);height:auto}
+.r-legend{flex:1;min-width:0;display:flex;flex-direction:column}
+.r-legend button{display:flex;align-items:center;gap:8px;min-height:32px;font-size:13px;color:var(--ink);text-align:left}
+.r-legend i{flex:none;width:10px;height:10px;border-radius:3px}.r-legend span{flex:1}.r-legend b{white-space:nowrap}
+@media (min-width:700px){.r-chartbox{justify-content:center;gap:48px;padding:22px 32px}.r-legend{max-width:340px}.r-legend button{font-size:15px;min-height:38px}}
+@media (max-width:359px){.r-chartbox{flex-direction:column}.r-legend{align-self:stretch}.r-big{font-size:32px}.r-grid{gap:8px}.r-ico{width:34px;height:34px}.r-item{gap:8px;padding:11px 10px}.r-item .r-ico{display:none}.r-amt{font-size:13px}.r-card b{font-size:15px}}
 @media (min-width:700px){
 #rApp{max-width:720px}.r-top{margin-top:14px;border-radius:28px}
 #rApp[data-route=home] .r-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -5847,7 +5853,14 @@ button.r-item:hover,.d-kpi:hover,.r-tip:hover{filter:brightness(.97)}
       const grid = el('div', 'r-grid');
       [['loans', 'loan', 'Loans and cards', d.m.loansRemTotal + d.m.cardsUsedTotal, 'owed'], ['plans', 'bag', 'Tabby and Tamara', sum(d.plans, p => p.rem), 'still to pay'], ['bills', 'bill', 'Bills', d.m.billsTotal, 'a month'], ['comm', 'group', 'Committees', d.m.pkMonthlyTotal, 'this cycle']]
         .forEach(([to, icon, name, value, sub]) => grid.append(add(press('r-card', undefined, () => go(to)), svg(icon), el('small', '', name), el('b', 'r-money', aed(value)), el('small', '', sub))));
-      return [top, card, heading('Due next', 'See all', () => go('list')), group(d.unpaid.slice(0, 4).map(dueRow), 'Everything is paid.'), heading('Your money'), grid];
+      const colors = ['#9d1c28', '#e0525c', '#f2a65a', '#c9a227', '#3f8f7a', '#5b6bb5'], all = sum(d.parts, x => x[1]) || 1;
+      let at = 0;
+      const chart = el('div', 'r-chartbox');
+      chart.innerHTML = `<svg viewBox="0 0 42 42" role="img" aria-label="Spending by type"><circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--line)" stroke-width="6"/>${d.parts.map((x, i) => { const p = x[1] / all * 100, c = `<circle cx="21" cy="21" r="15.915" fill="none" stroke="${colors[i % 6]}" stroke-width="6" stroke-dasharray="${p} ${100 - p}" stroke-dashoffset="${25 - at}"/>`; at += p; return c; }).join('')}</svg>`;
+      const legend = el('div', 'r-legend');
+      d.parts.forEach((x, i) => { const b = press('', undefined, () => go(x[2])), dot = el('i'); dot.style.background = colors[i % 6]; add(b, dot, el('span', '', x[0]), el('b', 'r-money', aed(x[1]))); legend.append(b); });
+      chart.append(legend);
+      return [top, card, heading('Where it goes', 'Details', () => go('spend')), chart, heading('Due next', 'See all', () => go('list')), group(d.unpaid.slice(0, 4).map(dueRow), 'Everything is paid.'), heading('Your money'), grid];
     },
     list: d => {
       const chips = el('div', 'r-chips');
