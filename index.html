@@ -5688,19 +5688,32 @@ body.r-tool main{padding-bottom:110px!important}
 #rNav{bottom:14px;width:520px;border-radius:26px}
 #xSheet{align-items:center!important}.xs{border-radius:28px!important;max-height:88vh!important}
 }
-@media (min-width:1024px){
-body{padding-left:216px}
-#rApp{max-width:1000px;padding:8px 16px 40px}
-#rNav{left:14px;top:14px;bottom:14px;width:188px;transform:none;flex-direction:column;align-items:stretch;gap:6px;padding:16px 12px;border-radius:24px}
-#rNav button{flex:none;flex-direction:row;gap:12px;padding:12px 14px;border-radius:14px;font-size:14px}
-#rNav button[aria-current=page]{background:#9d1c2816}
-#rNav #rAdd{order:-1;flex:none;height:48px;border-radius:14px;margin-bottom:10px;background:var(--red,#9d1c28)}
-#rApp[data-route=home]{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:8px;align-content:start;align-items:start}
-#rApp[data-route=home]>:nth-child(-n+2){grid-column:1/-1}
-#rApp[data-route=home]>:nth-child(3){grid-area:3/1}#rApp[data-route=home]>:nth-child(4){grid-area:4/1}
-#rApp[data-route=home]>:nth-child(5){grid-area:3/2}#rApp[data-route=home]>:nth-child(6){grid-area:4/2}
-#rApp[data-route=home] .r-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-#rApp:not([data-route=home]){max-width:780px}
+@media (min-width:1024px), (min-width:760px) and (hover:hover) and (pointer:fine){
+body{padding-left:224px}
+#rApp{max-width:1400px;padding:0 24px 32px}
+#rNav{left:0;top:0;bottom:0;width:224px;transform:none;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding:20px 12px;border-radius:0;background:linear-gradient(185deg,#3d070c,#140203);box-shadow:none}
+#rNav::before{content:'Family Budget';color:#fff;font-weight:700;font-size:18px;padding:0 12px 18px}
+#rNav button{flex:none;flex-direction:row;gap:12px;padding:11px 12px;border-radius:10px;font-size:14px;color:#e6c9cc}
+#rNav button:hover{background:#ffffff14}
+#rNav button[aria-current=page]{background:#ffffff1f;color:#fff}
+#rNav #rAdd{display:none}
+.xs{width:440px!important}
+.d-bar{display:flex;align-items:center;gap:10px;padding:22px 0 16px}.d-bar h1{flex:1;font-size:22px;font-weight:700}
+.d-btn{padding:9px 16px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:13px}.d-btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.d-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.d-kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;color:var(--ink);min-width:0}.d-kpi small{display:block;color:var(--mut);font-size:12px}.d-kpi b{display:block;white-space:nowrap;font-size:clamp(17px,2.1vw,26px);letter-spacing:-.02em}
+.d-kpi.main{background:radial-gradient(circle at 90% 0,#9d1c28,#3d070c 70%);border:0;color:#fff}.d-kpi.main small{color:#f0d5d8}
+.d-cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.d-cols>div{display:flex;flex-direction:column;gap:12px;min-width:0}
+.d-box{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.d-box>header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700}.d-box>header button{color:var(--red);font-size:12px;font-weight:700}
+.d-box .r-item{padding:8px 16px}.d-box .r-ico{width:32px;height:32px;border-radius:10px}.d-box .r-mid b,.d-box .r-amt{font-size:14px}.d-box .r-pay{width:26px;height:26px}
+.d-donut{display:block;margin:14px auto}
+button.r-item:hover,.d-kpi:hover,.r-tip:hover{filter:brightness(.97)}
+#rApp>.r-head{padding:18px 0 14px}
+.d-page{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:16px;align-items:start}
+.d-page>div{min-width:0}.d-page .r-total,.d-page .r-panel,.d-page .r-chips,.d-page .r-add,.d-page .r-link{margin-left:0;margin-right:0;width:100%}
+.d-page .r-h{margin:0 4px 8px}.d-page .r-group{margin:0 0 16px;border:1px solid var(--line);border-radius:14px}
 }
 @media (orientation:landscape) and (max-height:500px){.r-top{padding-top:10px;padding-bottom:40px}.r-big{font-size:30px}#rNav{padding-top:4px;padding-bottom:4px}#rNav #rAdd{height:44px;flex-basis:44px}}
 @media print{body{padding-left:0}#rNav,#xSheet{display:none!important}}
@@ -5725,6 +5738,7 @@ body{padding-left:216px}
   const app = el('div'); app.id = 'rApp';
   document.querySelector('body > main').before(app);
   let route = 'home', filter = 'All', hidden = false, tip = 0;
+  const wide = window.matchMedia('(min-width:1024px), (min-width:760px) and (hover:hover) and (pointer:fine)');
 
   const sheet = () => document.getElementById('xSheet');
   const frame = title => {
@@ -5880,12 +5894,39 @@ body{padding-left:216px}
     }
   };
 
+  const desk = d => {
+    const net = d.m.netRemaining;
+    const bar = add(el('div', 'd-bar'), el('h1', '', `Hi, ${activeActor}`),
+      press('d-btn', hidden ? 'Show amounts' : 'Hide amounts', () => { hidden = !hidden; app.classList.toggle('r-hide', hidden); draw(); }),
+      press('d-btn', 'Log spending', () => window.rLog()),
+      press('d-btn main', '+ Add', () => plus.click()));
+    const kpis = el('div', 'd-kpis');
+    [[net < 0 ? 'Short this cycle' : 'Left this cycle', Math.abs(net), 'savings', 'See savings plan'], ['Income', d.m.grandIncome, 'income', 'This cycle'], ['Going out', d.m.totalOutflows, 'spend', 'This cycle'], ['Loans and cards', d.m.loansRemTotal + d.m.cardsUsedTotal, 'loans', 'Still owed']]
+      .forEach(([name, value, to, sub], i) => kpis.append(add(press('d-kpi' + (i ? '' : ' main'), undefined, () => go(to)), el('small', '', name), el('b', 'r-money', aed(value)), el('small', '', sub))));
+    const box = (title, action, fn, kids) => add(el('section', 'd-box'), add(el('header'), el('span', '', title), action && press('', action, fn)), ...kids);
+    const due = box(`Due next (${d.unpaid.length} unpaid)`, 'Open checklist', () => go('list'), d.unpaid.length ? d.unpaid.slice(0, 9).map(dueRow) : [el('div', 'r-empty', 'Everything is paid.')]);
+    const colors = ['#9d1c28', '#e0525c', '#f2a65a', '#c9a227', '#3f8f7a', '#5b6bb5'], all = sum(d.parts, x => x[1]) || 1;
+    let at = 0;
+    const donut = el('div');
+    donut.innerHTML = `<svg class="d-donut" viewBox="0 0 42 42" width="140" height="140" aria-hidden="true">${d.parts.map((x, i) => { const p = x[1] / all * 100, c = `<circle cx="21" cy="21" r="15.915" fill="none" stroke="${colors[i % 6]}" stroke-width="6" stroke-dasharray="${p} ${100 - p}" stroke-dashoffset="${25 - at}"/>`; at += p; return c; }).join('')}</svg>`;
+    const legend = d.parts.map((x, i) => { const r = row(x[2] === 'loans' ? 'loan' : x[2] === 'plans' ? 'bag' : x[2] === 'comm' ? 'group' : 'bill', x[0], `${Math.round(x[1] / all * 100)}%`, aed(x[1]), () => go(x[2])); r.firstChild.style.color = colors[i % 6]; return r; });
+    const spend = box('Where it goes', 'Details', () => go('spend'), [donut, ...legend]);
+    const plans = box('Tabby and Tamara', 'Open', () => go('plans'), [row('bag', 'Still to pay', `${d.plans.length} plans`, aed(sum(d.plans, p => p.rem)), () => go('plans'))]);
+    return [bar, kpis, add(el('div', 'd-cols'), add(el('div'), due), add(el('div'), spend, plans))];
+  };
+
   const nav = el('nav'); nav.id = 'rNav';
   const item = (name, icon, fn) => { const b = press('', undefined, fn); add(b, svg(icon).firstChild, document.createTextNode(name)); b.dataset.tab = name; nav.append(b); };
   const mark = name => [...nav.children].forEach(b => b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   const draw = () => {
     app.dataset.route = route;
-    app.replaceChildren(...screens[route](data()));
+    const parts = (route === 'home' && wide.matches ? desk : screens[route])(data());
+    if (route !== 'home' && wide.matches) {
+      const side = el('div'), main = el('div');
+      const [head, ...rest] = parts;
+      rest.forEach(n => (n.matches('.r-total,.r-panel,.r-chips,.r-add,.r-link') ? side : main).append(n));
+      app.replaceChildren(head, add(el('div', 'd-page'), side, main));
+    } else app.replaceChildren(...parts);
     mark(route === 'home' ? 'Home' : route === 'list' ? 'Checklist' : '');
   };
   const go = to => { route = to; filter = 'All'; sheet().hidden = true; document.body.classList.remove('r-tool'); draw(); window.scrollTo(0, 0); };
@@ -5907,6 +5948,7 @@ body{padding-left:216px}
   const originalRender = renderAll;
   renderAll = function () { originalRender(); draw(); };
   window.rDraw = draw;
+  wide.addEventListener('change', draw);
   ['btnActorFareen', 'btnActorHamza', 'btnGateOffline'].forEach(id => document.getElementById(id).addEventListener('click', draw));
   draw();
 })();
