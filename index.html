@@ -2385,7 +2385,8 @@
       const cardsUsedTotal = cardsList.filter(c => c.name.trim()).reduce((s, c) => s + c.effectiveUsed, 0);
 
       const totalOutflows = billsTotal + loansMonthlyTotal + cardsMonthlyTotal + cardsUsedBillTotal + tabbyMonthlyTotal + pkMonthlyTotal;
-      const netRemaining = grandIncome - totalOutflows;
+      const loggedExtra = window.countedSpending ? window.countedSpending().total : 0;
+      const netRemaining = grandIncome - totalOutflows - loggedExtra;
       const savingsRate = grandIncome > 0 ? (netRemaining / grandIncome) * 100 : 0;
 
       const checklist = [
@@ -2522,7 +2523,7 @@
       }).reduce((s, p) => s + (Number(p.monthly) || 0), 0);
       const baseTabbyRem = state.tabbyPlans.filter(p => p.name.trim()).reduce((s, p) => s + Math.max(0, (Number(p.total) || 0) - (Number(p.paid) || 0)) * (Number(p.monthly) || 0), 0);
 
-      return {
+      return { loggedExtra,
         baseFareen, baseHamza, baseTotal, extraFareen, extraHamza, grandIncome,
         baseProjection, baseMonthlyEmi, baseTabbyRem,
         tabbyActive, tabbyMonthlyTotal, tabbyFareenMonthly, tabbyHamzaMonthly, tabbyRemTotal,
@@ -5078,7 +5079,7 @@
 
     // Permanent Google Apps Script Sync (Zero OAuth expiry across all devices!)
     const GAS_URL_KEY = 'family_budget_gas_url_v1';
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbx8dx_-6taK2K6wn5Olu0iYLZk_KaWdbALiy2XXIr_0VwGO1jKpClGmyyZxINBNVIc8oA/exec';
+    const DEFAULT_GAS_URL = '';
     let gasUrl = DEFAULT_GAS_URL;
     try {
       const savedGas = localStorage.getItem(GAS_URL_KEY);
@@ -5089,24 +5090,42 @@
       if (p.get('syncUrl')) {
         gasUrl = p.get('syncUrl').trim();
         localStorage.setItem(GAS_URL_KEY, gasUrl);
+        const clean = new URL(window.location.href);
+        clean.searchParams.delete('syncUrl');
+        window.history.replaceState(null, '', clean);
       }
     } catch (e) {}
 
-    const GAS_SNIPPET = `function doGet() {
-  var files = DriveApp.getFilesByName('family-budget-sync.json');
-  var text = files.hasNext() ? files.next().getBlob().getDataAsString() : '{}';
+    const GAS_SNIPPET = `var KEY = '__KEY__';
+function reply(text) {
   return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.JSON);
 }
-function doPost(e) {
+function doGet(e) {
+  if (!e || e.parameter.key !== KEY) return reply('{"ok":false,"error":"key"}');
   var files = DriveApp.getFilesByName('family-budget-sync.json');
+  return reply(files.hasNext() ? files.next().getBlob().getDataAsString() : '{}');
+}
+function doPost(e) {
+  if (!e || e.parameter.key !== KEY) return reply('{"ok":false,"error":"key"}');
   var data = e.postData.contents;
+  if (!JSON.parse(data).salaries) return reply('{"ok":false,"error":"data"}');
+  var files = DriveApp.getFilesByName('family-budget-sync.json');
   if (files.hasNext()) { files.next().setContent(data); }
   else { DriveApp.createFile('family-budget-sync.json', data, MimeType.PLAIN_TEXT); }
-  return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);
+  return reply('{"ok":true}');
 }`;
+    function gasKey() {
+      let k = '';
+      try { k = localStorage.getItem('family_budget_gas_key_v1') || ''; } catch (e) {}
+      if (!k) {
+        k = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
+        try { localStorage.setItem('family_budget_gas_key_v1', k); } catch (e) {}
+      }
+      return k;
+    }
 
     document.getElementById('btnCopyGasCode').addEventListener('click', () => {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(GAS_SNIPPET).catch(() => {});
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(GAS_SNIPPET.replace('__KEY__', gasKey())).catch(() => {});
       showToast('Apps Script code copied!');
     });
 
@@ -5128,6 +5147,7 @@ function doPost(e) {
         const r = await fetch(gasUrl + (gasUrl.includes('?') ? '&' : '?') + '_t=' + Date.now(), { cache: 'no-store' });
         if (!r.ok) return;
         const inc = await r.json();
+        if (inc && inc.ok === false) { if (window.gasDenied) window.gasDenied(); return; }
         if (inc && inc.salaries) {
           const incTime = new Date(inc.lastSynced || 0).getTime();
           const curTime = new Date(state.lastSynced || 0).getTime();
@@ -5149,6 +5169,8 @@ function doPost(e) {
       isGasPushing = true;
       try {
         const r = await fetch(gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(state) });
+        const reply = r.ok ? await r.json().catch(() => null) : null;
+        if (reply && reply.ok === false) { if (window.gasDenied) window.gasDenied(); return false; }
         if (r.ok) {
           document.getElementById('driveStatusText').textContent = `Saved to Drive (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`;
           return true;
@@ -5698,6 +5720,9 @@ function doPost(e) {
     const current = all.filter(x => x.at >= start);
     const line = (a, b) => { const r = el('div', 'xcard'); r.append(el('span', '', a), el('b', '', b)); box.append(r); return r; };
     line('Spent this cycle', money(spent(current)));
+    const on = state.countLogged !== false;
+    box.append(btn('xcard', `Count spending in the budget: ${on ? 'On' : 'Off'}`, () => { state.countLogged = !on; commit(`Spending counting ${on ? 'off' : 'on'}`); historyScreen(); }));
+    box.append(el('p', 'm-note', 'Groceries, Food and Car count only above the budgets already in your bills.'));
     line('Spent last cycle', money(spent(all.filter(x => x.at >= before && x.at < start))));
     CATS.forEach(c => { const total = spent(current.filter(x => x.cat === c)); if (total) line(c, money(total)); });
     box.append(el('p', 'xhead', all.length ? 'Entries' : 'Nothing logged yet'));
@@ -5909,7 +5934,7 @@ button.r-item:hover,.d-kpi:hover,.r-tip:hover{filter:brightness(.97)}
     const isTamara = p => /tamara/i.test(p.name);
     const due = list => sum(list.filter(p => p.dueThisCycle), p => p.monthly);
     return { m, plans, loans, cards, bills, comm,
-      parts: [['Loans', m.loansMonthlyTotal, 'loans'], ['Bills', m.billsTotal, 'bills'], ['Tabby', due(plans.filter(p => !isTamara(p))), 'plans'], ['Tamara', due(plans.filter(isTamara)), 'plans'], ['Committees', m.pkMonthlyTotal, 'comm'], ['Cards', m.cardsMonthlyTotal, 'loans']].filter(x => x[1] > 0),
+      parts: [['Loans', m.loansMonthlyTotal, 'loans'], ['Bills', m.billsTotal, 'bills'], ['Tabby', due(plans.filter(p => !isTamara(p))), 'plans'], ['Tamara', due(plans.filter(isTamara)), 'plans'], ['Committees', m.pkMonthlyTotal, 'comm'], ['Logged spending', m.loggedExtra, 'spend'], ['Cards', m.cardsMonthlyTotal, 'loans']].filter(x => x[1] > 0),
       unpaid: m.checklist.filter(i => !state.paidMap[i.key]).sort((a, b) => (a.dueDateObj ? +new Date(a.dueDateObj) : 9e15) - (b.dueDateObj ? +new Date(b.dueDateObj) : 9e15)) };
   };
 
@@ -5940,7 +5965,7 @@ button.r-item:hover,.d-kpi:hover,.r-tip:hover{filter:brightness(.97)}
       const legend = el('div', 'r-legend');
       d.parts.forEach((x, i) => { const b = press('', undefined, () => go(x[2])), dot = el('i'); dot.style.background = colors[i % 6]; add(b, dot, el('span', '', x[0]), el('b', 'r-money', aed(x[1]))); legend.append(b); });
       chart.append(legend);
-      return [top, card, heading('Where it goes', 'Details', () => go('spend')), chart, heading('Due next', 'See all', () => go('list')), group(d.unpaid.slice(0, 4).map(dueRow), 'Everything is paid.'), heading('Your money'), grid];
+      return [top, card, heading('Where it goes', 'Details', () => go('spend')), chart, heading('Due next', 'See all', () => go('list')), group(d.unpaid.slice(0, 4).map(dueRow), 'Everything is paid.'), ...(window.moreHome ? window.moreHome(false) : []), heading('Your money'), grid];
     },
     list: d => {
       const chips = el('div', 'r-chips');
@@ -6005,7 +6030,7 @@ button.r-item:hover,.d-kpi:hover,.r-tip:hover{filter:brightness(.97)}
     const legend = d.parts.map((x, i) => { const r = row(x[2] === 'loans' ? 'loan' : x[2] === 'plans' ? 'bag' : x[2] === 'comm' ? 'group' : 'bill', x[0], `${Math.round(x[1] / all * 100)}%`, aed(x[1]), () => go(x[2])); r.firstChild.style.color = colors[i % 6]; return r; });
     const spend = box('Where it goes', 'Details', () => go('spend'), [donut, ...legend]);
     const plans = box('Tabby and Tamara', 'Open', () => go('plans'), [row('bag', 'Still to pay', `${d.plans.length} plans`, aed(sum(d.plans, p => p.rem)), () => go('plans'))]);
-    return [bar, kpis, add(el('div', 'd-cols'), add(el('div'), due), add(el('div'), spend, plans))];
+    return [bar, kpis, add(el('div', 'd-cols'), add(el('div'), due), add(el('div'), ...(window.moreHome ? window.moreHome(true) : []), spend, plans))];
   };
 
   const nav = el('nav'); nav.id = 'rNav';
@@ -6046,6 +6071,234 @@ button.r-item:hover,.d-kpi:hover,.r-tip:hover{filter:brightness(.97)}
   draw();
 })();
 </script>
+<script>
+(() => {
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; if (tag === 'button') n.type = 'button'; return n; };
+  const press = (cls, text, fn) => { const b = el('button', cls, text); b.addEventListener('click', e => { e.stopPropagation(); fn(b); }); return b; };
+  const num = v => Number(v) || 0;
+  const aed = v => (v < 0 ? '−' : '') + 'AED ' + Math.abs(num(v)).toLocaleString('en-US', { maximumFractionDigits: 0 });
+  const sum = (list, f) => list.reduce((t, x) => t + num(f(x)), 0);
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const cycleStart = () => { const [d, m, y] = String(state.cycleStart || '').split(' '); return new Date(num(y), MONTHS.indexOf(m), num(d)); };
+  const cycleName = n => { const s = cycleStart(), d = new Date(s.getFullYear(), s.getMonth() + n, 1); return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+
+  const BUDGETS = { Groceries: /grocer/i, Food: /dining|food delivery/i, Car: /fuel/i };
+  window.countedSpending = () => {
+    const out = { total: 0, logged: 0, on: state.countLogged !== false, by: {} };
+    const from = +cycleStart(), list = (state.expenses || []).filter(x => x.type === 'Expense' && x.at >= from);
+    out.logged = sum(list, x => x.amount);
+    list.forEach(x => { out.by[x.by] = (out.by[x.by] || 0) + num(x.amount); });
+    if (!out.on) return out;
+    const cats = {};
+    list.forEach(x => { cats[x.cat] = (cats[x.cat] || 0) + num(x.amount); });
+    out.total = Object.entries(cats).reduce((t, [cat, spent]) => {
+      const budget = BUDGETS[cat] ? sum((state.bills || []).filter(b => BUDGETS[cat].test(b.name)), b => b.amount) : 0;
+      return t + Math.max(0, spent - budget);
+    }, 0);
+    return out;
+  };
+
+  const sheet = (title, note) => {
+    const host = document.getElementById('xSheet'), box = el('div', 'xs'), head = el('div', 'xhead');
+    head.append(el('span', '', title), press('', '✕', () => { host.hidden = true; }));
+    box.append(head); if (note) box.append(el('p', 'm-note', note));
+    host.replaceChildren(box); host.hidden = false; return box;
+  };
+  const line = (box, a, b, small) => {
+    const r = el('div', 'xcard'), left = el('span', 'm-left', a);
+    if (small) left.append(el('small', '', small));
+    r.append(left, el('b', '', b)); box.append(r); return r;
+  };
+  const title = (box, text) => box.append(el('p', 'm-title', text));
+
+  /* 1. debt-free timeline */
+  const endings = () => {
+    const m = computeMetrics(), list = [];
+    const add = (name, monthly, left, wait, paidNow, debt) => {
+      if (left > 0 && monthly > 0) list.push({ name, monthly, n: left + wait + (paidNow ? 1 : 0), debt });
+    };
+    m.tabbyActive.filter(p => p.name.trim()).forEach(p => add(p.name, num(p.monthly), p.left, num(p.effectivePrepaid), state.paidMap[p.id], true));
+    m.loansActive.filter(l => l.name.trim()).forEach(l => add(l.name, num(l.monthlyEmi), l.leftMos, l.startOffset, state.paidMap[l.id], true));
+    m.cardsList.filter(c => c.name.trim()).forEach(c => c.computedInstalments.forEach(i => add(`${c.name}: ${i.name}`, i.emi, i.leftMos, i.startOffset, state.paidMap[i.id], true)));
+    m.commActive.filter(c => c.name.trim()).forEach(c => add(c.name, c.outflow, num(c.monthsLeft), 0, state.paidMap[c.id], false));
+    return list.sort((a, b) => a.n - b.n);
+  };
+  const timeline = () => {
+    const list = endings(), debts = list.filter(x => x.debt), box = sheet('Debt-free timeline', 'When each payment finishes, and what it frees up every month.');
+    if (!list.length) return line(box, 'Nothing left to pay off', '');
+    if (debts.length) line(box, 'Plans, loans and card instalments finish', cycleName(debts[debts.length - 1].n));
+    let freed = 0;
+    [...new Set(list.map(x => x.n))].forEach(n => {
+      const group = list.filter(x => x.n === n);
+      freed += sum(group, x => x.monthly);
+      title(box, `After ${cycleName(n)} · ${aed(freed)} a month freed in total`);
+      group.forEach(x => line(box, x.name, '+' + aed(x.monthly), x.debt ? 'Final payment' : 'Committee ends'));
+    });
+  };
+
+  /* 2. calendar reminders */
+  const reminders = () => {
+    const m = computeMetrics(), today = new Date(); today.setHours(0, 0, 0, 0);
+    const out = [];
+    const add = (id, name, amount, due, count, wait, paid) => {
+      const day = parseInt(due, 10);
+      if (!name.trim() || !(amount > 0) || !(day >= 1 && day <= 31) || count === 0) return;
+      const start = cycleStart();
+      let month = start.getMonth() + (day < start.getDate() ? 1 : 0) + wait + (paid ? 1 : 0);
+      const date = () => new Date(start.getFullYear(), month, Math.min(day, new Date(start.getFullYear(), month + 1, 0).getDate()));
+      while (date() < today && count !== 1) { month++; if (count) count--; }
+      if (date() < today) return;
+      out.push({ id, name, amount, day, date: date(), count });
+    };
+    state.bills.forEach(b => add(b.id, b.name, num(b.amount), b.due, null, 0, state.paidMap[b.id]));
+    m.tabbyActive.forEach(p => add(p.id, p.name, num(p.monthly), p.due, p.left, num(p.effectivePrepaid), state.paidMap[p.id]));
+    m.loansActive.forEach(l => add(l.id, l.name, num(l.monthlyEmi), l.dueDay || 5, l.leftMos, l.startOffset, state.paidMap[l.id]));
+    m.cardsList.forEach(c => {
+      c.computedInstalments.forEach(i => add(i.id, `${c.name}: ${i.name}`, i.emi, c.dueDay || 1, i.leftMos, i.startOffset, state.paidMap[i.id]));
+      if (!c.computedInstalments.length) add(c.id, c.name, num(c.monthlyInstalment), c.dueDay || 1, null, 0, state.paidMap[c.id]);
+    });
+    m.commActive.forEach(c => add(c.id, c.name, c.outflow, 1, num(c.monthsLeft), 0, state.paidMap[c.id]));
+    return out;
+  };
+  const ics = list => {
+    const d = x => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}${String(x.getDate()).padStart(2, '0')}`;
+    const esc = s => String(s).replace(/[\\;,]/g, '\\$&').replace(/\n/g, ' ');
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const events = list.map(x => {
+      const on = x.day > 28 ? `BYMONTHDAY=${Array.from({ length: x.day - 27 }, (_, i) => 28 + i).join(',')};BYSETPOS=-1` : `BYMONTHDAY=${x.day}`;
+      const next = new Date(x.date); next.setDate(next.getDate() + 1);
+      return ['BEGIN:VEVENT', `UID:${esc(x.id)}@family-budget`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d(x.date)}`, `DTEND;VALUE=DATE:${d(next)}`,
+        `RRULE:FREQ=MONTHLY;${on}${x.count ? `;COUNT=${x.count}` : ''}`, `SUMMARY:${esc(`Pay ${x.name} (AED ${x.amount.toFixed(2)})`)}`,
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Payment due tomorrow', 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT'].join('\r\n');
+    });
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Family Budget//EN', ...events, 'END:VCALENDAR'].join('\r\n') + '\r\n';
+  };
+  const reminderScreen = () => {
+    const list = reminders(), box = sheet('Due-date reminders', `${list.length} payments with a due day. Your calendar will alert you at 9:00 the day before. Amounts are as of today, so add them again after big changes.`);
+    box.append(press('xsave', 'Download calendar file', () => {
+      const a = el('a'); a.href = URL.createObjectURL(new Blob([ics(list)], { type: 'text/calendar' })); a.download = 'budget-reminders.ics';
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }));
+    box.append(el('p', 'm-note', 'iPhone or computer: open the file and add it to your calendar. Android: import it at calendar.google.com on a computer (Settings, then Import).'));
+    list.forEach(x => line(box, x.name, aed(x.amount), `Next: ${x.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`));
+  };
+
+  /* 3. cycle comparison */
+  const GROUPS = [['Loans', /Loan/], ['Tabby and Tamara', /Tabby/], ['Cards', /Card/], ['Committees', /Committee/], ['Bills', /^Bill$/]];
+  const summary = () => {
+    const m = computeMetrics(), parts = {};
+    GROUPS.forEach(([name, re]) => { parts[name] = sum(m.checklist.filter(i => re.test(i.type)), i => i.amount); });
+    parts['Logged spending'] = window.countedSpending().total;
+    const out = sum(Object.values(parts), v => v);
+    return { start: state.cycleStart, income: m.grandIncome, out, left: m.grandIncome - out, parts };
+  };
+  document.addEventListener('click', e => {
+    if (!e.target.closest || !e.target.closest('#btnConfirmRollover')) return;
+    state.cycleHistory = [summary(), ...(state.cycleHistory || []).filter(c => c.start !== state.cycleStart)].slice(0, 24);
+  }, true);
+  const compare = () => {
+    const now = summary(), past = (state.cycleHistory || []).filter(c => c.start !== now.start), before = past[0];
+    const next = computeMetrics().projection[1];
+    const box = sheet('Cycle comparison', before ? `This cycle against the one that started ${before.start}.` : 'Past cycles are saved from the next time you press "Start next cycle". Until then, here is this cycle against the forecast for the next one.');
+    const rows = before
+      ? [['Income', now.income, before.income], ['Going out', now.out, before.out], ['Left over', now.left, before.left], ...Object.keys(now.parts).map(k => [k, now.parts[k], before.parts[k]])]
+      : [['Income', now.income, next.baseTotal], ['Going out', now.out, next.baseTotal - next.leftOver], ['Left over', now.left, next.leftOver]];
+    rows.forEach(([name, a, b]) => {
+      const diff = before ? a - b : b - a;
+      line(box, name, aed(before ? a : b), `${before ? 'Last' : 'This cycle'}: ${aed(before ? b : a)} · ${Math.round(diff) ? (diff > 0 ? '▲ ' : '▼ ') + aed(Math.abs(diff)) : 'no change'}`);
+    });
+    if (past.length) { title(box, 'Saved cycles'); past.forEach(c => line(box, c.start, aed(c.left), `Left over · going out ${aed(c.out)}`)); }
+  };
+
+  /* 4. split between Hamza and Fareen */
+  const split = () => {
+    const m = computeMetrics(), spent = window.countedSpending(), box = sheet('Hamza and Fareen', 'Payments are grouped by the salary they are paid from.');
+    ['Hamza', 'Fareen'].forEach(who => {
+      const mine = m.checklist.filter(i => /fareen/i.test(i.salary || '') === (who === 'Fareen'));
+      const unpaid = mine.filter(i => !state.paidMap[i.key]);
+      const income = num(state.salaries[who.toLowerCase()]) + sum(state.extraIncome.filter(x => x.who === who.toUpperCase() && x.source.trim()), x => x.amount);
+      const extra = spent.logged ? spent.total * (spent.by[who] || 0) / spent.logged : 0;
+      title(box, who);
+      line(box, 'Income', aed(income));
+      line(box, 'Payments', aed(sum(mine, i => i.amount)), `${mine.length} items`);
+      line(box, 'Still to pay', aed(sum(unpaid, i => i.amount)), `${unpaid.length} unpaid`);
+      if (spent.by[who]) line(box, 'Logged spending', aed(spent.by[who]), `${aed(extra)} of it counts in the budget`);
+      line(box, 'Left', aed(income - sum(mine, i => i.amount) - extra));
+      const details = el('details'); details.append(el('summary', 'm-note', `Show what ${who} pays`));
+      mine.forEach(i => line(details, i.name, aed(i.amount), state.paidMap[i.key] ? 'Paid' : 'Unpaid'));
+      box.append(details);
+    });
+  };
+
+  /* secure sync setup */
+  let denied = false;
+  window.gasDenied = () => {
+    document.getElementById('driveStatusText').textContent = 'Sync refused: the secret link is missing or wrong';
+    if (!denied) { denied = true; window.rDraw(); }
+  };
+  const needsSetup = () => {
+    let saved = null;
+    try { saved = localStorage.getItem('family_budget_gas_url_v1'); } catch (e) {}
+    return denied || (gasUrl ? !/[?&]key=/.test(gasUrl) : saved === null);
+  };
+  const read = async url => (await fetch(url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now(), { cache: 'no-store' })).json();
+  const setup = () => {
+    const box = sheet('Secure sync', 'Your sync address now needs a secret key. One of you does steps 1 to 3 once; the other only does step 3, pasting the link you send.');
+    const status = el('p', 'm-note');
+    title(box, '1. Copy the new script');
+    box.append(press('xsave', 'Copy secure script', () => { document.getElementById('btnCopyGasCode').click(); status.textContent = 'Script copied.'; }));
+    title(box, '2. Update it at script.google.com');
+    box.append(el('p', 'm-note', 'Open your budget project, replace all the code, and Save. Then Deploy → Manage deployments → pencil → Version: New version → Deploy. Archive any other deployments. Keep this script private: it contains your key.'));
+    title(box, '3. Paste the web app address or your partner link');
+    const input = el('input', 'm-input'); input.placeholder = 'https://script.google.com/macros/s/…/exec';
+    const connect = press('xsave', 'Connect', async () => {
+      let url = input.value.trim();
+      try { url = new URL(url).searchParams.get('syncUrl') || url; } catch (e) {}
+      if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(url)) { status.textContent = 'Paste the address that ends in /exec.'; return; }
+      if (!/[?&]key=/.test(url)) url += (url.includes('?') ? '&' : '?') + 'key=' + gasKey();
+      connect.disabled = true; status.textContent = 'Checking…';
+      try {
+        const mine = await read(url);
+        if (mine && mine.ok === false) status.textContent = 'The script refused this key. Check step 2, or paste the partner link from the other device.';
+        else {
+          const open = await read(url.replace(/([?&])key=[^&]*/, '$1key=wrong'));
+          if (!(open && open.ok === false)) status.textContent = 'The old script is still running, so your data is still open. Redo step 2 and pick "New version".';
+          else {
+            denied = false;
+            document.getElementById('gasSyncUrlInput').value = url;
+            document.getElementById('btnConnectGas').click();
+            status.textContent = 'Connected and locked. Now send the partner link to the other device.';
+            window.rDraw();
+          }
+        }
+      } catch (e) { status.textContent = 'Could not reach the script. Check the address and that access is set to "Anyone".'; }
+      connect.disabled = false;
+    });
+    box.append(input, connect, status, press('xcard', 'Copy partner link', () => document.getElementById('btnCopyPartnerLink').click()));
+  };
+
+  window.moreHome = desktop => {
+    const items = [['Debt-free timeline', timeline], ['Due-date reminders', reminderScreen], ['Cycle comparison', compare], ['Hamza and Fareen split', split], ['Secure sync', setup]];
+    const group = el('div', desktop ? 'd-box' : 'r-group');
+    if (desktop) { const head = el('header'); head.append(el('span', '', 'Plan ahead')); group.append(head); }
+    items.forEach(([name, fn]) => { const b = press('r-item', undefined, fn); b.append(el('span', 'r-mid', name), el('span', '', '›')); group.append(b); });
+    const out = [];
+    if (needsSetup()) out.push(press('m-warn', 'Sync is off. Tap to set up your secret link.', setup));
+    if (desktop) return [...out, group];
+    const head = el('div', 'r-h'); head.append(el('span', '', 'Plan ahead'));
+    return [...out, head, group];
+  };
+  window.rDraw();
+  renderAll();
+})();
+</script>
+<style>
+.m-note{font-size:13px;opacity:.75;margin:6px 2px 10px}.m-title{font-weight:700;font-size:13px;margin:14px 2px 8px}
+.m-left{display:flex;flex-direction:column;min-width:0;text-align:left}.m-left small{opacity:.65;font-size:12px}.xcard b{white-space:nowrap}
+.m-input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;font-size:16px}
+.m-warn{display:block;width:calc(100% - 28px);margin:12px 14px 0;padding:12px 14px;border-radius:14px;background:#fff3cd;color:#5c4400;font-weight:700;font-size:13px;text-align:left}
+.d-cols .m-warn,.d-page .m-warn{width:100%;margin:0}
+</style>
 <script>
 (() => {
   const head = document.head;
