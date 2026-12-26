@@ -2037,6 +2037,7 @@
       if (channel) channel.postMessage({ type: 'BUDGET_SYNC', state });
       if (gasUrl) pushToGas();
       if (driveToken && driveCfg.fileId) pushToDrive();
+      else if (!gasUrl && driveCfg.fileId) { try { localStorage.setItem('family_budget_unsent_v1', '1'); } catch (e) {} }
       renderAll();
     }
 
@@ -5210,15 +5211,36 @@ function doPost(e) {
     } catch (e) {}
 
     try {
-      const sess = JSON.parse(sessionStorage.getItem(DRIVE_SESSION_KEY) || 'null');
-      if (sess && sess.token && sess.expiresAt && Date.now() < sess.expiresAt - 60000) {
+      const sess = JSON.parse(localStorage.getItem(DRIVE_SESSION_KEY) || 'null');
+      if (!gasUrl && sess && sess.token && sess.expiresAt && Date.now() < sess.expiresAt - 60000) {
         driveToken = sess.token;
       }
     } catch (e) {}
 
-    function saveDriveSession(token, expiresInSec) {
+    const SIGNIN_KEY = 'family_budget_signin_v1', UNSENT_KEY = 'family_budget_unsent_v1', BASE_KEY = 'family_budget_base_v1';
+    const store = {
+      get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+      del: k => { try { localStorage.removeItem(k); } catch (e) {} }
+    };
+    function signIn() {
       try {
-        sessionStorage.setItem(DRIVE_SESSION_KEY, JSON.stringify({
+        const s = JSON.parse(store.get(SIGNIN_KEY) || 'null');
+        return s && Date.now() - s.at < 86400000 ? s : null;
+      } catch (e) { return null; }
+    }
+
+    function saveDriveSession(token, expiresInSec) {
+      if (!signIn()) {
+        const at = Date.now();
+        store.set(SIGNIN_KEY, JSON.stringify({ at }));
+        fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${token}` } })
+          .then(r => r.ok ? r.json() : null)
+          .then(u => { if (u && u.email && signIn()) store.set(SIGNIN_KEY, JSON.stringify({ at, email: u.email })); })
+          .catch(() => {});
+      }
+      try {
+        localStorage.setItem(DRIVE_SESSION_KEY, JSON.stringify({
           token,
           expiresAt: Date.now() + ((Number(expiresInSec) || 3500) * 1000)
         }));
@@ -5319,6 +5341,10 @@ function doPost(e) {
         showToast(ok ? 'Saved & synced to Google Drive!' : 'Save failed — check Script URL');
         return;
       }
+      if (!driveToken && driveCfg.fileId && signIn() && driveTokenClient) {
+        renewSignIn();
+        return;
+      }
       if (!driveToken || !driveCfg.fileId) {
         if (driveCfg.clientId && driveCfg.fileId) {
           await startDriveAuth('select_account');
@@ -5352,7 +5378,7 @@ function doPost(e) {
 
     document.getElementById('btnDisconnectDrive').addEventListener('click', () => {
       driveToken = null;
-      try { sessionStorage.removeItem(DRIVE_SESSION_KEY); } catch (e) {}
+      try { localStorage.removeItem(DRIVE_SESSION_KEY); localStorage.removeItem(SIGNIN_KEY); } catch (e) {}
       clearInterval(drivePollTimer);
       updateDriveUiState();
       document.getElementById('driveStatusText').textContent = 'Disconnected';
@@ -5405,10 +5431,13 @@ function doPost(e) {
           headers: { Authorization: `Bearer ${driveToken}`, 'Content-Type': 'application/json' },
           body: JSON.stringify(state)
         });
-        if (r.status === 401 && driveTokenClient) {
-          driveTokenClient.requestAccessToken({ prompt: '' });
+        if (r.status === 401) {
+          driveToken = null;
+          store.set(UNSENT_KEY, '1');
           return false;
         } else if (r.ok) {
+          store.set(BASE_KEY, state.lastSynced || '');
+          store.del(UNSENT_KEY);
           document.getElementById('driveStatusText').textContent = `Saved & synced (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`;
           return true;
         } else if (r.status === 403 || r.status === 404) {
@@ -5420,6 +5449,7 @@ function doPost(e) {
     }
 
     async function pushToDrive(immediate = false) {
+      if (!gasUrl && !driveToken && driveCfg.fileId) store.set(UNSENT_KEY, '1');
       if (!driveToken || !driveCfg.fileId) return false;
       clearTimeout(pushDebounceTimer);
       if (immediate) {
@@ -5437,8 +5467,8 @@ function doPost(e) {
           headers: { Authorization: `Bearer ${driveToken}` },
           cache: 'no-store'
         });
-        if (r.status === 401 && driveTokenClient) {
-          driveTokenClient.requestAccessToken({ prompt: '' });
+        if (r.status === 401) {
+          driveToken = null;
           return;
         }
         if (!r.ok) {
@@ -5448,7 +5478,23 @@ function doPost(e) {
           return;
         }
         const inc = await r.json();
+        if (inc && inc.salaries && store.get(UNSENT_KEY)) {
+          const changedElsewhere = (inc.lastSynced || '') !== store.get(BASE_KEY);
+          if (changedElsewhere && confirm('Drive has changes saved from another device, and this device has changes not yet saved.\n\nOK: keep this device\'s copy\nCancel: use the Drive copy')) {
+            await executePushToDrive();
+          } else if (!changedElsewhere) {
+            await executePushToDrive();
+          } else {
+            store.del(UNSENT_KEY);
+            store.set(BASE_KEY, inc.lastSynced || '');
+            state = normalizeState(inc);
+            store.set(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+          }
+          return;
+        }
         if (inc && inc.salaries) {
+          store.set(BASE_KEY, inc.lastSynced || '');
           const incTime = new Date(inc.lastSynced || 0).getTime();
           const curTime = new Date(state.lastSynced || 0).getTime();
           if (forceUpdate || (state.version || 0) === 0 || incTime > curTime || (inc.version || 0) > (state.version || 0)) {
@@ -5547,6 +5593,40 @@ function doPost(e) {
         gateStatusMsg.textContent = 'Google Sign-In requires hosting on your GitHub Pages HTTPS URL.';
       }
     });
+
+    let renewing = 0;
+    function renewSignIn() {
+      if (Date.now() - renewing < 60000) return;
+      renewing = Date.now();
+      driveTokenClient.requestAccessToken({ prompt: '', login_hint: (signIn() || {}).email });
+    }
+    async function rememberSignIn() {
+      if (!signIn()) return;
+      startupGate.classList.add('hidden');
+      if (gasUrl || !driveCfg.clientId) return;
+      try {
+        await ensureGsiLoaded();
+        driveTokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: driveCfg.clientId,
+          scope: 'https://www.googleapis.com/auth/drive email profile',
+          login_hint: signIn().email,
+          callback: async resp => {
+            if (resp.error) return;
+            driveToken = resp.access_token;
+            saveDriveSession(driveToken, resp.expires_in);
+            renewing = 0;
+            await pullFromDrive(false);
+            startDrivePolling();
+            updateDriveUiState();
+          }
+        });
+      } catch (e) {}
+    }
+    rememberSignIn();
+    document.addEventListener('click', e => {
+      if (!gasUrl && !driveToken && driveCfg.fileId && driveTokenClient && signIn() && navigator.onLine && !e.target.closest('#startupSignInGate, #driveModal, #btnDisconnectDrive')) renewSignIn();
+    }, true);
+    setInterval(() => { if (!signIn() && store.get(SIGNIN_KEY)) { store.del(SIGNIN_KEY); driveToken = null; store.del(DRIVE_SESSION_KEY); startupGate.classList.remove('hidden'); } }, 30000);
 
     document.getElementById('btnGateOffline').addEventListener('click', () => {
       startupGate.classList.add('hidden');
